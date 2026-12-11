@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // 첫 방문 안내 시트는 별도 테스트에서 확인하고, 나머지 흐름에서는 건너뛴다.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem("linkle-intro-v1", "1"));
+  await page.addInitScript(() => window.localStorage.setItem("linkle-login-v2", "1"));
 });
 
 // 체험 모드(로그인 없음) 핵심 흐름. 상태는 브라우저 컨텍스트(localStorage)마다 새로 시작한다.

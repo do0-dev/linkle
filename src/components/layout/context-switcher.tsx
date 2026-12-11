@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { setDemoLoggedIn } from "@/demo/session";
 import { useState } from "react";
 import { OrgAvatar, PersonAvatar } from "@/components/shared/org-avatar";
 import { BottomSheet } from "@/components/ui/sheet";
@@ -217,6 +218,20 @@ export function ContextSwitcher({
             </ul>
           </div>
         ))}
+        {demo && (
+          <button
+            type="button"
+            onClick={() => {
+              setDemoLoggedIn(false);
+              setOpen(false);
+              router.push("/login");
+            }}
+            className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 py-3 text-label font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            <LogIn className="size-4" aria-hidden />
+            로그인 화면으로 가기
+          </button>
+        )}
       </div>
     </BottomSheet>
   );

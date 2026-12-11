@@ -1,9 +1,11 @@
 "use client";
 
-import { Info, RotateCcw } from "lucide-react";
+import { Info, LogIn, RotateCcw } from "lucide-react";
 import { Suspense, useState } from "react";
 import { useDemo } from "@/demo/store";
+import Link from "next/link";
 import { FirstVisitRedirect } from "@/components/demo/first-visit";
+import { setDemoLoggedIn } from "@/demo/session";
 
 /**
  * Supabase 미연결 시: 로그인 없이 모든 기능을 써보는 체험 모드.
@@ -30,6 +32,14 @@ export function PreviewBanner() {
             저장돼요.
           </span>
         </p>
+        <Link
+          href="/login"
+          onClick={() => setDemoLoggedIn(false)}
+          className="flex h-8 shrink-0 items-center gap-1 rounded-md bg-white/10 px-2.5 text-caption font-semibold text-white hover:bg-white/20"
+        >
+          <LogIn className="size-3.5" aria-hidden />
+          로그인
+        </Link>
         <button
           type="button"
           onClick={() => {
