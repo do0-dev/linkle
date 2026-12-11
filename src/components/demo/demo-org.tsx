@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChevronRight,
   Handshake,
+  LogOut,
   Megaphone,
   Plus,
   RotateCcw,
@@ -31,6 +32,7 @@ import {
 } from "@/demo/directory";
 import * as E from "@/demo/engine";
 import { useDemo } from "@/demo/store";
+import { setDemoLoggedIn } from "@/demo/session";
 import type { DCampaign, DemoState } from "@/demo/types";
 import { actorName } from "@/demo/viewer";
 import { serializeContext } from "@/lib/domain/context";
@@ -189,7 +191,7 @@ export function DemoManage() {
           <ul className="divide-y divide-gray-100">
             {pending.map((m) => (
               <li key={m.id} className="flex items-center gap-3 px-5 py-3">
-                <PersonAvatar name={personName(m.userId)} />
+                <PersonAvatar name={personName(m.userId)} seed={m.userId} />
                 <div className="min-w-0 flex-1">
                   <p className="text-label font-semibold text-gray-900">
                     {personName(m.userId)}
@@ -824,11 +826,23 @@ export function DemoMy() {
             </li>
           ))}
         </ul>
-        <div className="px-5 pt-3">
+        <div className="flex gap-1 px-5 pt-3">
           <Button
             variant="ghost"
             size="sm"
             className="-ml-2 text-gray-500"
+            onClick={() => {
+              setDemoLoggedIn(false);
+              router.push("/login");
+            }}
+          >
+            <LogOut aria-hidden />
+            로그아웃
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-gray-500"
             onClick={() => {
               if (window.confirm("체험 데이터를 처음 상태로 되돌릴까요?")) {
                 reset();

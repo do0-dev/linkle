@@ -1,6 +1,11 @@
+import { notionists } from "@dicebear/collection";
+import { createAvatar } from "@dicebear/core";
+import Image from "next/image";
+import { orgPhotoByName } from "@/lib/demo/media";
 import { cn } from "@/lib/utils";
+import { FillPhoto } from "./photo";
 
-// 로고가 없는 조직은 이름 첫 글자 + 카테고리 톤으로 표시한다. (AI 이미지·임의 로고 사용 금지)
+// 조직 아바타: 데모 동아리·업체는 대표 사진, 그 밖에는 이름 첫 글자 + 카테고리 톤.
 const TONES: Record<string, string> = {
   sports: "bg-[#e7f0ff] text-[#1c4fbf]",
   culture_arts: "bg-[#f1ecfb] text-[#5b3fa6]",
@@ -10,6 +15,12 @@ const TONES: Record<string, string> = {
   etc: "bg-gray-100 text-gray-600",
   business: "bg-navy-900 text-white",
 };
+
+const SIZE = {
+  sm: { box: "size-9 rounded-md text-label", px: "36px" },
+  md: { box: "size-12 rounded-lg text-title", px: "48px" },
+  lg: { box: "size-16 rounded-xl text-heading", px: "64px" },
+} as const;
 
 export function OrgAvatar({
   name,
@@ -22,41 +33,42 @@ export function OrgAvatar({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const photo = orgPhotoByName(name);
+  if (photo) {
+    return (
+      <div aria-hidden className={cn("relative shrink-0 overflow-hidden bg-gray-100", SIZE[size].box, className)}>
+        <FillPhoto photo={photo} sizes={SIZE[size].px} />
+      </div>
+    );
+  }
   const initial = Array.from(name.trim())[0] ?? "?";
   return (
     <div
       aria-hidden
-      className={cn(
-        "flex shrink-0 items-center justify-center font-bold",
-        TONES[tone] ?? TONES.etc,
-        size === "sm" && "size-9 rounded-md text-label",
-        size === "md" && "size-12 rounded-lg text-title",
-        size === "lg" && "size-16 rounded-xl text-heading",
-        className,
-      )}
+      className={cn("flex shrink-0 items-center justify-center font-bold", TONES[tone] ?? TONES.etc, SIZE[size].box, className)}
     >
       {initial}
     </div>
   );
 }
 
-export function PersonAvatar({
-  name,
-  className,
-}: {
-  name: string;
-  className?: string;
-}) {
-  const initial = Array.from(name.trim())[0] ?? "?";
+const BG = ["dbe7fd", "e6f4f1", "fdf1e4", "f1ecfb", "fbecef", "e9f8ef"];
+const cache = new Map<string, string>();
+
+/** 사람 아바타: 실존 인물 사진 대신 이름(또는 id)에서 만든 일러스트 (DiceBear Notionists, CC0) */
+function personAvatarUri(seed: string) {
+  let uri = cache.get(seed);
+  if (!uri) {
+    uri = createAvatar(notionists, { seed, backgroundColor: BG, radius: 50 }).toDataUri();
+    cache.set(seed, uri);
+  }
+  return uri;
+}
+
+export function PersonAvatar({ name, seed, className }: { name: string; seed?: string; className?: string }) {
   return (
-    <div
-      aria-hidden
-      className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-150 text-label font-bold text-gray-600",
-        className,
-      )}
-    >
-      {initial}
-    </div>
+    <span aria-hidden className={cn("relative inline-flex size-9 shrink-0 overflow-hidden rounded-full bg-gray-150", className)}>
+      <Image src={personAvatarUri(seed ?? name)} alt="" fill unoptimized className="object-cover" />
+    </span>
   );
 }

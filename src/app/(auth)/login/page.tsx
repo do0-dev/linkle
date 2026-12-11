@@ -1,4 +1,4 @@
-import { DemoAuthNotice } from "@/components/demo/demo-auth-notice";
+import { DemoLogin } from "@/components/demo/demo-login";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,7 +8,7 @@ import { LoginForm } from "./login-form";
 export const metadata = { title: "로그인" };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
-  if (!isSupabaseConfigured()) return <DemoAuthNotice />;
+  if (!isSupabaseConfigured()) return <DemoLogin />;
   return (
     <>
       <h1 className="text-display font-bold text-gray-900">로그인</h1>

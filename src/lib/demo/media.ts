@@ -84,6 +84,13 @@ const P = {
     "둥글게 모여 손을 포갠 사람들",
     "Hannah Busing",
   ),
+  // 업체
+  putting: photo("photo-1763111529348-311859d51d22", "xTVd_Hh9sj4", "실내 퍼팅 연습 매트와 골프공", "Chiputt Golf"),
+  pourOver: photo("photo-1764555470026-68c2bd8e200e", "K_fBw528-Bg", "드리퍼로 커피를 내리는 모습", "juan saav"),
+  protein: photo("photo-1775199603318-7f8a9a63b40d", "PSiWzYyLwuQ", "단백질 보충제 통과 셰이커", "Alex Saks"),
+  sportswear: photo("photo-1615387085385-f3c37037cde6", "E-HfF2S0S8E", "펼쳐 놓은 운동복", "Munbaik Cycling Clothing"),
+  pens: photo("photo-1774878520736-6cacbcce1b7b", "ddAn2tozJvk", "진열대에 꽂힌 색색의 펜", "Caroline"),
+  banchan: photo("photo-1562571708-527276a391ac", "NOAzwcMzZJA", "용기에 담긴 반찬과 도시락", "Kim Deachul"),
 };
 
 /** 동아리 slug → 대표 사진 */
@@ -96,6 +103,34 @@ const CLUB_PHOTOS: Record<string, DemoPhoto> = {
   "anam-invest": P.seminar,
   "seoul-dice": P.boardgame,
   "anam-ongi": P.hands,
+};
+
+/** 업체 slug → 대표 사진 */
+const BUSINESS_PHOTOS: Record<string, DemoPhoto> = {
+  "swinglab-anam": P.putting,
+  "morning-brew": P.pourOver,
+  "fiton-protein": P.protein,
+  "on-the-court": P.sportswear,
+  "book-and-note": P.pens,
+  "haru-hanki": P.banchan,
+};
+
+/** 프로필 사진(아바타)은 이름으로 찾는다 — 데모 동아리·업체 이름은 겹치지 않는다 */
+const BY_NAME: Record<string, DemoPhoto> = {
+  페어웨이: P.golf,
+  "안암 FC": P.futsal,
+  새벽달리기: P.dawnRun,
+  소리마당: P.band,
+  빛담: P.camera,
+  "안암 투자연구회": P.seminar,
+  주사위: P.boardgame,
+  온기: P.hands,
+  "스윙랩 스크린골프": P.putting,
+  "모닝브루 커피": P.pourOver,
+  "핏온 프로틴": P.protein,
+  온더코트: P.sportswear,
+  북앤노트: P.pens,
+  하루한끼: P.banchan,
 };
 
 /** 게시물 id → 사진 */
@@ -112,6 +147,8 @@ const POST_PHOTOS: Record<string, DemoPhoto> = {
 
 export const clubPhoto = (slug: string | null | undefined): DemoPhoto | null =>
   (slug && CLUB_PHOTOS[slug]) || null;
+export const businessPhoto = (slug: string | null | undefined): DemoPhoto | null => (slug && BUSINESS_PHOTOS[slug]) || null;
+export const orgPhotoByName = (name: string): DemoPhoto | null => BY_NAME[name.trim()] ?? null;
 export const postPhoto = (id: string): DemoPhoto | null =>
   POST_PHOTOS[id] ?? null;
 

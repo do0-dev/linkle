@@ -3,7 +3,7 @@
 import { Info, RotateCcw } from "lucide-react";
 import { Suspense, useState } from "react";
 import { useDemo } from "@/demo/store";
-import { WelcomeSheet } from "@/components/demo/welcome-sheet";
+import { FirstVisitRedirect } from "@/components/demo/first-visit";
 
 /**
  * Supabase 미연결 시: 로그인 없이 모든 기능을 써보는 체험 모드.
@@ -15,7 +15,7 @@ export function PreviewBanner() {
   return (
     <>
       <Suspense fallback={null}>
-        <WelcomeSheet />
+        <FirstVisitRedirect />
       </Suspense>
       <div
         role="note"

@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { CampaignRow, DemoBadge, RowList } from "@/components/shared/list-items";
 import { OrgAvatar } from "@/components/shared/org-avatar";
+import { FillPhoto, PhotoCredit } from "@/components/shared/photo";
+import { businessPhoto } from "@/lib/demo/media";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
@@ -33,11 +35,19 @@ async function BusinessContent({ params }: { params: PageProps<"/businesses/[slu
   const { slug } = await params;
   const b = await getBusinessBySlug(slug);
   if (!b) notFound();
+  const cover = b.isDemo ? businessPhoto(b.slug) : null;
   return (
     <>
+      {cover && (
+        <div className="relative aspect-[16/9] max-h-72 w-full bg-gray-100">
+          <FillPhoto photo={cover} sizes="(max-width: 640px) 100vw, 640px" priority />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent" />
+          <PhotoCredit photo={cover} tone="onImage" className="absolute bottom-2 right-2" />
+        </div>
+      )}
       <section className="bg-white px-5 pb-5 pt-5">
         <div className="flex items-start gap-4">
-          <OrgAvatar name={b.name} tone="business" size="lg" />
+          <OrgAvatar name={b.name} tone="business" size="lg" className={cover ? "relative z-10 -mt-12 ring-4 ring-white" : undefined} />
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-heading font-bold text-gray-900">{b.name}</h2>

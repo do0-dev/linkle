@@ -55,9 +55,12 @@ test.describe("공개 탐색 (비로그인)", () => {
     await expect(page.getByText("페이지를 찾을 수 없어요")).toBeVisible();
   });
 
-  test("체험 모드: 로그인 화면 대신 체험 안내", async ({ page }) => {
+  test("체험 모드: 비밀번호 없이 역할을 골라 들어가는 로그인 화면", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: "로그인 없이 체험해 보세요" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "로그인" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "일반 회원" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "동아리 운영진" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "업체" })).toBeVisible();
   });
 });
 
