@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// 첫 방문 안내 시트는 별도 테스트에서 확인하고, 나머지 흐름에서는 건너뛴다.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("linkle-intro-v1", "1"));
+});
+
 // 체험 모드(로그인 없음) 핵심 흐름. 상태는 브라우저 컨텍스트(localStorage)마다 새로 시작한다.
 
 async function switchRole(page: Page, option: RegExp) {
@@ -120,5 +125,32 @@ test.describe("체험 모드 · Bump", () => {
     // 같은 QR 재사용 → 이미 인증
     await page.goto(link!);
     await expect(page.getByText("이미 Bump 했어요")).toBeVisible();
+  });
+});
+
+test.describe("체험 모드 · 2차 기능", () => {
+  test("업체 홈에 협찬 성과 요약, 부원은 부원증을 띄울 수 있다", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^스윙랩 스크린골프/);
+    await expect(page.getByRole("heading", { name: "협찬 성과 요약" })).toBeVisible();
+    await expect(page.getByText("인증 1건당 협찬 가치")).toBeVisible();
+
+    await switchRole(page, /^이지훈/);
+    await page.goto("/partnerships");
+    await page.getByRole("button", { name: "부원증 보여주기" }).first().click();
+    await expect(page.getByText("LINKLE 인증 부원")).toBeVisible();
+  });
+
+  test("동아리 페이지에 함께한 업체와 다가오는 활동이 보인다", async ({ page }) => {
+    await page.goto("/clubs/fairway-golf");
+    await expect(page.getByRole("heading", { name: "함께한 업체" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "다가오는 활동" })).toBeVisible();
+  });
+
+  test("소개·Bump 설명 페이지", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.getByRole("heading", { name: /협찬의 실행을 증명해요/ })).toBeVisible();
+    await page.getByRole("link", { name: "Bump는 어떻게 인증하나요?" }).click();
+    await expect(page.getByText("원본 위치는 저장하지 않아요")).toBeVisible();
   });
 });

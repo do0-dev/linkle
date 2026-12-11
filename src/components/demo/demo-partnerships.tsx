@@ -11,6 +11,7 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { businessById, clubById, MEMBER_ID } from "@/demo/directory";
 import { pendingTerms } from "@/demo/engine";
 import { useDemo } from "@/demo/store";
+import { MemberPassButton } from "./member-pass";
 import type { DemoState, DPartnership } from "@/demo/types";
 import { PARTNERSHIP_TYPE_LABEL } from "@/lib/domain/labels";
 import { isTerminal } from "@/lib/domain/partnership";
@@ -91,6 +92,13 @@ export function DemoPartnerships() {
                     {t?.activityDate &&
                       ` · 활동일 ${formatDate(t.activityDate)}`}
                   </p>
+                  {p.type === "venue_partnership" && b && (
+                    <MemberPassButton
+                      clubId={p.clubId}
+                      businessName={b.name}
+                      benefit={t?.sponsoredItems ?? p.title}
+                    />
+                  )}
                 </li>
               );
             })}

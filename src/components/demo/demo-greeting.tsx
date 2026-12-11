@@ -371,7 +371,7 @@ function Guide() {
       <summary className="cursor-pointer list-none font-semibold text-gray-900 marker:hidden">
         체험 가이드{" "}
         <span className="font-normal text-gray-500">
-          — 위의 역할 버튼으로 바꿔가며 해보세요
+          — 역할 버튼으로 바꿔가며 해보세요
         </span>
       </summary>
       <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-4">
@@ -395,6 +395,14 @@ function Guide() {
           스캔
         </li>
       </ol>
+      <p className="mt-2 flex gap-3 text-caption">
+        <Link href="/about" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+          서비스 소개
+        </Link>
+        <Link href="/about/bump" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+          Bump 인증 방식
+        </Link>
+      </p>
     </details>
   );
 }

@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// 첫 방문 안내 시트는 별도 테스트에서 확인하고, 나머지 흐름에서는 건너뛴다.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("linkle-intro-v1", "1"));
+});
+
 test.describe("공개 탐색 (비로그인)", () => {
   test("홈에서 캠페인과 동아리 소식을 보여준다", async ({ page }) => {
     await page.goto("/");

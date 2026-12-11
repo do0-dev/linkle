@@ -31,7 +31,7 @@ import {
 } from "@/demo/directory";
 import * as E from "@/demo/engine";
 import { useDemo } from "@/demo/store";
-import type { DCampaign } from "@/demo/types";
+import type { DCampaign, DemoState } from "@/demo/types";
 import { actorName } from "@/demo/viewer";
 import { serializeContext } from "@/lib/domain/context";
 import { BIZ, CLUB } from "@/lib/demo/fixtures";
@@ -347,6 +347,7 @@ export function DemoBiz() {
           </Button>
         </div>
       </section>
+      <BizImpact state={state} bizId={bizId} />
       <Section title="내 캠페인" flush>
         {campaigns.length === 0 ? (
           <EmptyState title="등록한 캠페인이 없어요" className="py-8" />
@@ -807,6 +808,8 @@ export function DemoMy() {
         <ul className="divide-y divide-gray-100">
           {[
             ["/notifications", "알림"],
+            ["/about", "LINKLE 소개"],
+            ["/about/bump", "Bump 인증 방식"],
             ["/legal/terms", "이용약관"],
             ["/legal/privacy", "개인정보 처리방침 · 위치정보 안내"],
           ].map(([href, label]) => (
@@ -904,5 +907,93 @@ export function DemoNotifications() {
         );
       })}
     </ul>
+  );
+}
+
+/** 업체 관점 협찬 성과 요약 — 모두 Bump 기록·합의 조건에서 계산한 값 */
+function BizImpact({ state, bizId }: { state: DemoState; bizId: string }) {
+  const ps = state.partnerships.filter(
+    (p) =>
+      p.businessId === bizId &&
+      [
+        "in_progress",
+        "report_submitted",
+        "revision_requested",
+        "completed",
+      ].includes(p.status),
+  );
+  const rows = ps.map((p) => {
+    const st = E.partnershipStats(state, p.id);
+    const t = state.terms.find((x) => x.id === p.currentTermsId);
+    return { p, st, value: t?.valueKrw ?? 0 };
+  });
+  const clubs = new Set(ps.map((p) => p.clubId)).size;
+  const people = rows.reduce((a, r) => a + r.st.checkinCount, 0);
+  const sessions = rows.reduce((a, r) => a + r.st.sessions.length, 0);
+  const value = rows.reduce((a, r) => a + r.value, 0);
+  const perPerson =
+    people > 0 && value > 0 ? Math.round(value / people / 100) * 100 : null;
+  const max = Math.max(1, ...rows.map((r) => r.st.checkinCount));
+
+  return (
+    <section className="bg-white px-5 py-5">
+      <h2 className="text-title font-bold text-gray-900">협찬 성과 요약</h2>
+      <p className="mt-0.5 text-label text-gray-500">
+        진행·완료된 제휴의 현장 Bump 인증 기록을 합친 값이에요.
+      </p>
+      {rows.length === 0 ? (
+        <p className="mt-3 rounded-md bg-gray-50 px-4 py-3 text-label text-gray-600">
+          아직 진행 중인 제휴가 없어요. 활동이 시작되면 참여 인증이 여기에
+          모여요.
+        </p>
+      ) : (
+        <>
+          <dl className="mt-3 grid grid-cols-2 gap-2">
+            {[
+              ["함께한 동아리", `${clubs}곳`],
+              ["활동 세션", `${sessions}회`],
+              ["현장 참여 인증", `${people}건`],
+              [
+                "인증 1건당 협찬 가치",
+                perPerson ? `${perPerson.toLocaleString("ko-KR")}원` : "–",
+              ],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-md bg-gray-50 px-4 py-3">
+                <dt className="text-caption text-gray-500">{k}</dt>
+                <dd className="mt-0.5 text-title font-bold tabular text-gray-900">
+                  {v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="mt-4 flex flex-col gap-3">
+            {rows.map(({ p, st }) => (
+              <li key={p.id}>
+                <Link href={`/partnerships/${p.id}`} className="block">
+                  <div className="flex justify-between gap-2 text-label">
+                    <span className="truncate font-semibold text-gray-800">
+                      {clubById(p.clubId)?.name}
+                    </span>
+                    <span className="shrink-0 tabular text-gray-600">
+                      세션 {st.sessions.length}회 · 인증 {st.checkinCount}건
+                    </span>
+                  </div>
+                  <div className="mt-1 h-2 rounded-full bg-gray-100">
+                    <span
+                      className="block h-full rounded-full bg-brand-600"
+                      style={{ width: `${(st.checkinCount / max) * 100}%` }}
+                    />
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-caption text-gray-500">
+            협찬 가치는 합의된 조건에 적힌 금액이에요. 매출 기여나 SNS 노출 같은
+            확인되지 않은 수치는 포함하지 않아요.
+          </p>
+        </>
+      )}
+    </section>
   );
 }

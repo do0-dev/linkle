@@ -151,22 +151,17 @@ export function DemoReportView({ id }: { id: string }) {
           sub={`인증 ${stats.checkinCount}건`}
         />
       </div>
-      <p className="mt-2 text-label text-gray-700">
-        인증 방식: <b>자동(QR+위치) {stats.autoCount}건</b> · 운영진 수동 승인{" "}
-        {stats.manualCount}건
-      </p>
+      <MethodBar auto={stats.autoCount} manual={stats.manualCount} />
       {stats.perSession.length > 0 && (
-        <ul className="mt-2 divide-y divide-gray-100 text-label">
-          {stats.perSession.map(({ session, count }) => (
-            <li key={session.id} className="flex justify-between py-2">
-              <span className="text-gray-700">
-                {session.title} · {formatDate(session.opensAt)}{" "}
-                {formatTime(session.opensAt)}
-              </span>
-              <span className="font-semibold tabular">{count}명</span>
-            </li>
-          ))}
-        </ul>
+        <SessionBars
+          rows={stats.perSession.map(({ session, count }) => ({
+            id: session.id,
+            label: `${formatDate(session.opensAt)} ${formatTime(session.opensAt)}`,
+            title: session.title,
+            count,
+          }))}
+          target={target ?? null}
+        />
       )}
 
       <h3 className="mt-7 text-title font-bold text-gray-900">
@@ -365,5 +360,91 @@ function Stat({
       <p className="text-title font-bold text-gray-900 tabular">{value}</p>
       {sub && <p className="text-caption text-gray-400">{sub}</p>}
     </div>
+  );
+}
+
+/** 인증 방식 비율 (자동 QR+위치 / 운영진 수동 승인) */
+function MethodBar({ auto, manual }: { auto: number; manual: number }) {
+  const total = auto + manual;
+  const autoPct = total === 0 ? 0 : Math.round((auto / total) * 100);
+  return (
+    <div className="mt-3">
+      <div className="flex justify-between text-caption text-gray-600">
+        <span>
+          자동(QR+위치) <b className="text-gray-900 tabular">{auto}건</b>
+        </span>
+        <span>
+          운영진 수동 승인 <b className="text-gray-900 tabular">{manual}건</b>
+        </span>
+      </div>
+      <div
+        className="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-gray-100"
+        role="img"
+        aria-label={`인증 ${total}건 중 자동 ${auto}건, 수동 ${manual}건`}
+      >
+        {total > 0 && (
+          <>
+            <span
+              className="h-full bg-brand-600"
+              style={{ width: `${autoPct}%` }}
+            />
+            <span
+              className="h-full bg-warning-600/60"
+              style={{ width: `${100 - autoPct}%` }}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** 회차별 참여 인원 막대 (목표 인원 기준선 포함) */
+function SessionBars({
+  rows,
+  target,
+}: {
+  rows: { id: string; label: string; title: string; count: number }[];
+  target: number | null;
+}) {
+  const max = Math.max(1, target ?? 0, ...rows.map((r) => r.count));
+  return (
+    <figure className="mt-5">
+      <figcaption className="flex items-center justify-between text-caption text-gray-500">
+        <span className="font-semibold text-gray-700">회차별 참여 인원</span>
+        {target ? (
+          <span className="flex items-center gap-1">
+            <span aria-hidden className="inline-block h-3 w-px bg-gray-500" />
+            목표 {target}명
+          </span>
+        ) : null}
+      </figcaption>
+      <ul className="mt-2 flex flex-col gap-2.5">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <div className="flex justify-between gap-2 text-caption">
+              <span className="truncate text-gray-700">{r.title}</span>
+              <span className="shrink-0 font-semibold tabular text-gray-900">
+                {r.count}명
+              </span>
+            </div>
+            <div className="relative mt-1 h-3 rounded-sm bg-gray-100">
+              <span
+                className="absolute inset-y-0 left-0 rounded-sm bg-navy-900"
+                style={{ width: `${(r.count / max) * 100}%` }}
+              />
+              {target ? (
+                <span
+                  aria-hidden
+                  className="absolute -inset-y-0.5 w-px bg-gray-500"
+                  style={{ left: `${(target / max) * 100}%` }}
+                />
+              ) : null}
+            </div>
+            <p className="mt-0.5 text-[11px] text-gray-500">{r.label}</p>
+          </li>
+        ))}
+      </ul>
+    </figure>
   );
 }

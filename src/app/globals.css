@@ -166,3 +166,23 @@
     display: none;
   }
 }
+
+/* 디지털 부원증: 흐르는 빛 (캡처본과 구분) */
+.pass-shine {
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.18) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: pass-shine 2.6s linear infinite;
+}
+@keyframes pass-shine {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-shine {
+    animation: none;
+  }
+}

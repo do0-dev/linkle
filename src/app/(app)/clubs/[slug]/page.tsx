@@ -25,6 +25,7 @@ import {
 import { getViewer } from "@/server/viewer";
 import { JoinSheet } from "./join-cta";
 import { DemoClubCta } from "@/components/demo/demo-ctas";
+import { DemoClubActivity } from "@/components/demo/club-activity";
 
 export default function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
   return (
@@ -124,6 +125,8 @@ async function ClubContent({
       <Suspense fallback={<Skeleton className="mx-5 my-2 h-24" />}>
         <ActivityStats club={club} />
       </Suspense>
+
+      {!isSupabaseConfigured() && <DemoClubActivity clubId={club.id} />}
 
       {club.description && (
         <Section title="소개" className="mt-2">
