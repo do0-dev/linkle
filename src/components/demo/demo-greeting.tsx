@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowRight, ChevronRight, FileText, Handshake, QrCode, UserRoundPen, Users } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronRight,
+  FileText,
+  Handshake,
+  QrCode,
+  UserRoundPen,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { BumpGlyph } from "@/components/brand/bump-glyph";
 import { LeagueMini } from "@/components/bump/league";
@@ -35,26 +43,48 @@ export function DemoGreeting() {
 
 function MemberGreeting({ state }: { state: DemoState }) {
   const now = useNow(15000);
-  const myClubIds = state.memberships.filter((m) => m.userId === MEMBER_ID && m.status === "approved").map((m) => m.clubId);
+  const myClubIds = state.memberships
+    .filter((m) => m.userId === MEMBER_ID && m.status === "approved")
+    .map((m) => m.clubId);
   const myClubs = CLUBS.filter((c) => myClubIds.includes(c.id));
   const rows = leagueRows(state, new Date(now), "week", "points");
-  const bumped = new Set(state.checkins.filter((c) => c.userId === MEMBER_ID).map((c) => c.sessionId));
+  const bumped = new Set(
+    state.checkins
+      .filter((c) => c.userId === MEMBER_ID)
+      .map((c) => c.sessionId),
+  );
   const mySessions = state.sessions
     .filter((x) => myClubIds.includes(x.clubId) && x.status !== "cancelled")
     .sort((a, b) => a.opensAt.localeCompare(b.opensAt));
-  const available = mySessions.filter((x) => isSessionOpen(x, new Date(now)) && !bumped.has(x.id));
+  const available = mySessions.filter(
+    (x) => isSessionOpen(x, new Date(now)) && !bumped.has(x.id),
+  );
   const schedule = mySessions
-    .filter((x) => x.id !== DEMO_TRY_SESSION_ID && new Date(x.closesAt).getTime() > now && x.status !== "ended")
+    .filter(
+      (x) =>
+        x.id !== DEMO_TRY_SESSION_ID &&
+        new Date(x.closesAt).getTime() > now &&
+        x.status !== "ended",
+    )
     .slice(0, 3);
   const benefits = state.partnerships.filter(
-    (p) => myClubIds.includes(p.clubId) && ["confirmed", "in_progress", "report_submitted", "revision_requested"].includes(p.status),
+    (p) =>
+      myClubIds.includes(p.clubId) &&
+      [
+        "confirmed",
+        "in_progress",
+        "report_submitted",
+        "revision_requested",
+      ].includes(p.status),
   );
 
   return (
     <>
       <section className="bg-white pb-5 pt-4">
         <div className="px-5">
-          <p className="text-heading font-bold text-gray-900">{actorName(state)}님, 안녕하세요</p>
+          <p className="text-heading font-bold text-gray-900">
+            {actorName(state)}님, 안녕하세요
+          </p>
         </div>
 
         {available[0] && (
@@ -66,7 +96,9 @@ function MemberGreeting({ state }: { state: DemoState }) {
               <BumpGlyph className="size-6" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-body font-bold">지금 Bump 할 수 있어요</span>
+              <span className="block text-body font-bold">
+                지금 Bump 할 수 있어요
+              </span>
               <span className="block truncate text-caption text-white/80">
                 {clubById(available[0].clubId)?.name} · {available[0].title}
               </span>
@@ -75,7 +107,9 @@ function MemberGreeting({ state }: { state: DemoState }) {
           </Link>
         )}
 
-        <h2 className="mt-5 px-5 text-title font-bold text-gray-900">내 동아리</h2>
+        <h2 className="mt-5 px-5 text-title font-bold text-gray-900">
+          내 동아리
+        </h2>
         {myClubs.length === 0 ? (
           <p className="mx-5 mt-2 rounded-md bg-gray-50 px-4 py-3 text-label text-gray-600">
             아직 소속 동아리가 없어요. 아래에서 모집 중인 동아리를 찾아보세요.
@@ -84,22 +118,39 @@ function MemberGreeting({ state }: { state: DemoState }) {
           <ul className="no-scrollbar mt-3 flex snap-x gap-3 overflow-x-auto scroll-px-5 px-5">
             {myClubs.map((c) => {
               const r = rows.find((x) => x.clubId === c.id);
-              const next = mySessions.find((x) => x.clubId === c.id && new Date(x.opensAt).getTime() > now);
+              const next = mySessions.find(
+                (x) => x.clubId === c.id && new Date(x.opensAt).getTime() > now,
+              );
               const photo = clubPhoto(c.slug);
               return (
-                <li key={c.id} className="w-[78%] max-w-[300px] shrink-0 snap-start">
-                  <Link href={`/clubs/${c.slug}`} className="block overflow-hidden rounded-lg border border-gray-150">
+                <li
+                  key={c.id}
+                  className="w-[78%] max-w-[300px] shrink-0 snap-start"
+                >
+                  <Link
+                    href={`/clubs/${c.slug}`}
+                    className="block overflow-hidden rounded-lg border border-gray-150"
+                  >
                     <div className="relative h-28 bg-gray-100">
                       {photo && <FillPhoto photo={photo} sizes="300px" />}
-                      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-                      <p className="absolute bottom-2.5 left-3.5 text-title font-bold text-white">{c.name}</p>
+                      <div
+                        aria-hidden
+                        className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent"
+                      />
+                      <p className="absolute bottom-2.5 left-3.5 text-title font-bold text-white">
+                        {c.name}
+                      </p>
                     </div>
                     <div className="px-3.5 py-3">
                       <p className="text-label text-gray-800">
-                        이번 주 <b className="text-gray-900">{r?.rank ?? "-"}위</b> · {r?.points.toLocaleString("ko-KR") ?? 0}점
+                        이번 주{" "}
+                        <b className="text-gray-900">{r?.rank ?? "-"}위</b> ·{" "}
+                        {r?.points.toLocaleString("ko-KR") ?? 0}점
                       </p>
                       <p className="mt-0.5 truncate text-caption text-gray-500">
-                        {next ? `다음 활동 ${formatDate(next.opensAt)} ${formatTime(next.opensAt)} · ${next.title}` : "예정된 활동이 아직 없어요"}
+                        {next
+                          ? `다음 활동 ${formatDate(next.opensAt)} ${formatTime(next.opensAt)} · ${next.title}`
+                          : "예정된 활동이 아직 없어요"}
                       </p>
                     </div>
                   </Link>
@@ -119,19 +170,44 @@ function MemberGreeting({ state }: { state: DemoState }) {
               const live = isSessionOpen(x, new Date(now));
               return (
                 <li key={x.id}>
-                  <Link href={live ? `/bump/check/${x.id}` : `/clubs/${clubById(x.clubId)?.slug}`} className="flex items-center gap-3.5">
+                  <Link
+                    href={
+                      live
+                        ? `/bump/check/${x.id}`
+                        : `/clubs/${clubById(x.clubId)?.slug}`
+                    }
+                    className="flex items-center gap-3.5"
+                  >
                     <span className="flex w-11 shrink-0 flex-col items-center rounded-md bg-gray-50 py-1.5">
-                      <span className="text-[11px] font-semibold text-gray-500">{d.toLocaleDateString("ko-KR", { month: "numeric", timeZone: "Asia/Seoul" })}</span>
-                      <span className="text-title font-bold leading-tight tabular text-gray-900">{d.toLocaleDateString("ko-KR", { day: "numeric", timeZone: "Asia/Seoul" }).replace("일", "")}</span>
+                      <span className="text-[11px] font-semibold text-gray-500">
+                        {d.toLocaleDateString("ko-KR", {
+                          month: "numeric",
+                          timeZone: "Asia/Seoul",
+                        })}
+                      </span>
+                      <span className="text-title font-bold leading-tight tabular text-gray-900">
+                        {d
+                          .toLocaleDateString("ko-KR", {
+                            day: "numeric",
+                            timeZone: "Asia/Seoul",
+                          })
+                          .replace("일", "")}
+                      </span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-label font-semibold text-gray-900">{x.title}</span>
+                      <span className="block truncate text-label font-semibold text-gray-900">
+                        {x.title}
+                      </span>
                       <span className="block truncate text-caption text-gray-500">
                         {clubById(x.clubId)?.name} · {formatTime(x.opensAt)}
                         {x.placeName ? ` · ${x.placeName}` : ""}
                       </span>
                     </span>
-                    {live && <span className="text-caption font-bold text-brand-700">진행 중</span>}
+                    {live && (
+                      <span className="text-caption font-bold text-brand-700">
+                        진행 중
+                      </span>
+                    )}
                   </Link>
                 </li>
               );
@@ -145,8 +221,13 @@ function MemberGreeting({ state }: { state: DemoState }) {
       {benefits.length > 0 && (
         <section className="mt-2 bg-white px-5 py-5">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-title font-bold text-gray-900">우리 동아리 혜택</h2>
-            <Link href="/partnerships" className="text-label font-medium text-gray-500 hover:text-gray-800">
+            <h2 className="text-title font-bold text-gray-900">
+              우리 동아리 혜택
+            </h2>
+            <Link
+              href="/partnerships"
+              className="text-label font-medium text-gray-500 hover:text-gray-800"
+            >
               전체
             </Link>
           </div>
@@ -156,15 +237,23 @@ function MemberGreeting({ state }: { state: DemoState }) {
               const t = state.terms.find((x) => x.id === p.currentTermsId);
               return (
                 <li key={p.id}>
-                  <Link href="/partnerships" className="flex items-center gap-3 rounded-lg border border-gray-150 px-3.5 py-3">
+                  <Link
+                    href="/partnerships"
+                    className="flex items-center gap-3 rounded-lg border border-gray-150 px-3.5 py-3"
+                  >
                     <OrgAvatar name={b?.name ?? ""} tone="business" size="sm" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-label font-semibold text-gray-900">{t?.sponsoredItems ?? p.title}</span>
+                      <span className="block truncate text-label font-semibold text-gray-900">
+                        {t?.sponsoredItems ?? p.title}
+                      </span>
                       <span className="block truncate text-caption text-gray-500">
                         {b?.name} · {clubById(p.clubId)?.name} 부원 혜택
                       </span>
                     </span>
-                    <ChevronRight className="size-4 shrink-0 text-gray-400" aria-hidden />
+                    <ChevronRight
+                      className="size-4 shrink-0 text-gray-400"
+                      aria-hidden
+                    />
                   </Link>
                 </li>
               );
@@ -328,19 +417,44 @@ function OrgGreeting({ state }: { state: DemoState }) {
       )}
 
       {isClub && club ? (
-        <nav aria-label="동아리 관리" className="mx-5 mt-4 grid grid-cols-4 gap-1">
+        <nav
+          aria-label="동아리 관리"
+          className="mx-5 mt-4 grid grid-cols-4 gap-1"
+        >
           {[
-            { href: "/manage", label: "부원 관리", icon: <Users className="size-5" aria-hidden />, badge: pendingApps },
-            { href: `/clubs/${club.slug}`, label: "프로필", icon: <UserRoundPen className="size-5" aria-hidden />, badge: 0 },
-            { href: "/bump", label: "Bump 세션", icon: <QrCode className="size-5" aria-hidden />, badge: 0 },
-            { href: "/partnerships", label: "제휴 관리", icon: <Handshake className="size-5" aria-hidden />, badge: negotiating },
+            {
+              href: "/manage",
+              label: "부원 관리",
+              icon: <Users className="size-5" aria-hidden />,
+              badge: pendingApps,
+            },
+            {
+              href: `/clubs/${club.slug}`,
+              label: "프로필",
+              icon: <UserRoundPen className="size-5" aria-hidden />,
+              badge: 0,
+            },
+            {
+              href: "/bump",
+              label: "Bump 세션",
+              icon: <QrCode className="size-5" aria-hidden />,
+              badge: 0,
+            },
+            {
+              href: "/partnerships",
+              label: "제휴 관리",
+              icon: <Handshake className="size-5" aria-hidden />,
+              badge: negotiating,
+            },
           ].map((q) => (
             <Link
               key={q.label}
               href={q.href}
               className="relative flex flex-col items-center gap-1.5 rounded-md py-2.5 text-caption font-medium text-gray-700 hover:bg-gray-50"
             >
-              <span className="flex size-11 items-center justify-center rounded-full bg-gray-100 text-gray-700">{q.icon}</span>
+              <span className="flex size-11 items-center justify-center rounded-full bg-gray-100 text-gray-700">
+                {q.icon}
+              </span>
               {q.label}
               {q.badge > 0 && (
                 <span className="absolute right-3 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-[#e5484d] px-1 text-[10px] font-bold text-white">
@@ -355,7 +469,9 @@ function OrgGreeting({ state }: { state: DemoState }) {
           {stats.map((s) => (
             <div key={s.label} className="px-2 text-center">
               <dt className="text-caption text-gray-500">{s.label}</dt>
-              <dd className="mt-0.5 text-title font-bold text-gray-900 tabular">{s.value}</dd>
+              <dd className="mt-0.5 text-title font-bold text-gray-900 tabular">
+                {s.value}
+              </dd>
             </div>
           ))}
         </dl>

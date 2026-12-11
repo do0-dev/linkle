@@ -39,8 +39,8 @@ test.describe("공개 탐색 (비로그인)", () => {
   test("동아리 상세: Bump 집계 기반 활동 지표를 보여준다", async ({ page }) => {
     await page.goto("/clubs/fairway-golf");
     await expect(page.getByRole("heading", { name: "페어웨이" })).toBeVisible();
-    await expect(page.getByText("최근 90일 활동")).toBeVisible();
-    await expect(page.getByText("현장 Bump 인증 기록을 집계한 값")).toBeVisible();
+    await expect(page.getByText("리그 순위")).toBeVisible();
+    await expect(page.getByText(/현장 참여 인증 기록을 집계한 값/)).toBeVisible();
   });
 
   test("캠페인 상세: 조건과 이행 항목을 보여준다", async ({ page }) => {

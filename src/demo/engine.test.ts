@@ -158,3 +158,32 @@ describe("체험 모드 엔진 · 가입과 Bump", () => {
     expect(s.checkins.find((c) => c.sessionId === DEMO_TRY_SESSION_ID)).toMatchObject({ method: "manual", manualReason: "지하라 GPS가 안 잡혀요" });
   });
 });
+
+describe("게시물·관심 저장", () => {
+  it("운영진만 자기 동아리 게시물을 작성·수정·삭제한다", () => {
+    let s = createInitialState(); // 페어웨이 운영진
+    const before = s.posts.length;
+    s = E.createPost(s, { clubId: CLUB.fairway, body: "이번 주 라운딩 모집합니다", image: null });
+    expect(s.posts.length).toBe(before + 1);
+    const id = s.posts[0].id;
+    s = E.updatePost(s, id, "이번 주 라운딩 마감했어요");
+    expect(s.posts[0].body).toBe("이번 주 라운딩 마감했어요");
+    expect(s.posts[0].editedAt).not.toBeNull();
+    expect(() => E.createPost(s, { clubId: CLUB.running, body: "다른 동아리 글", image: null })).toThrow("FORBIDDEN");
+    expect(() => E.createPost(s, { clubId: CLUB.fairway, body: "짧", image: null })).toThrow("POST_TOO_SHORT");
+    const asMemberState = E.setRole(s, { kind: "member" });
+    expect(() => E.deletePost(asMemberState, id)).toThrow("FORBIDDEN");
+    s = E.deletePost(s, id);
+    expect(s.posts.some((p) => p.id === id)).toBe(false);
+  });
+
+  it("관심 저장은 계정(역할)별로 따로 저장된다", () => {
+    let s = asMember();
+    s = E.toggleFavorite(s, "clubs", CLUB.band);
+    expect(E.isFavorite(s, "clubs", CLUB.band)).toBe(true);
+    const asClub = E.setRole(s, club(CLUB.fairway));
+    expect(E.isFavorite(asClub, "clubs", CLUB.band)).toBe(false);
+    s = E.toggleFavorite(s, "clubs", CLUB.band);
+    expect(E.isFavorite(s, "clubs", CLUB.band)).toBe(false);
+  });
+});

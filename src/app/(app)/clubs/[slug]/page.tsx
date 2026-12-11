@@ -25,7 +25,7 @@ import {
 import { getViewer } from "@/server/viewer";
 import { JoinSheet } from "./join-cta";
 import { DemoClubCta } from "@/components/demo/demo-ctas";
-import { DemoClubActivity } from "@/components/demo/club-activity";
+import { DemoClubProfile } from "@/components/demo/club-profile";
 
 export default function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
   return (
@@ -79,7 +79,9 @@ async function ClubContent({
             name={club.name}
             tone={club.category}
             size="lg"
-            className={cover ? "relative z-10 -mt-12 ring-4 ring-white" : undefined}
+            className={
+              cover ? "relative z-10 -mt-12 ring-4 ring-white" : undefined
+            }
           />
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -122,29 +124,45 @@ async function ClubContent({
         </div>
       </section>
 
-      <Suspense fallback={<Skeleton className="mx-5 my-2 h-24" />}>
-        <ActivityStats club={club} />
-      </Suspense>
+      {isSupabaseConfigured() ? (
+        <>
+          <Suspense fallback={<Skeleton className="mx-5 my-2 h-24" />}>
+            <ActivityStats club={club} />
+          </Suspense>
 
-      {!isSupabaseConfigured() && <DemoClubActivity clubId={club.id} />}
-
-      {club.description && (
-        <Section title="소개" className="mt-2">
-          <p className="whitespace-pre-line text-body text-gray-700">
-            {club.description}
-          </p>
-          {club.foundedYear && (
-            <p className="mt-3 text-label text-gray-500">
-              {club.foundedYear}년 창립
-            </p>
+          {club.description && (
+            <Section title="소개" className="mt-2">
+              <p className="whitespace-pre-line text-body text-gray-700">
+                {club.description}
+              </p>
+              {club.foundedYear && (
+                <p className="mt-3 text-label text-gray-500">
+                  {club.foundedYear}년 창립
+                </p>
+              )}
+            </Section>
           )}
-        </Section>
+
+          <Suspense fallback={null}>
+            <RecentPosts clubId={club.id} />
+          </Suspense>
+        </>
+      ) : (
+        <DemoClubProfile
+          club={{
+            id: club.id,
+            name: club.name,
+            category: club.category,
+            description: club.description,
+            foundedYear: club.foundedYear,
+            memberCount: club.memberCount,
+            region: club.region,
+            schoolName: club.schoolName,
+            isIntercollegiate: club.isIntercollegiate,
+            tags: club.tags,
+          }}
+        />
       )}
-
-      <Suspense fallback={null}>
-        <RecentPosts clubId={club.id} />
-      </Suspense>
-
       <Suspense fallback={null}>
         <JoinArea club={club} />
       </Suspense>

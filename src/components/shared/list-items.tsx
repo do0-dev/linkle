@@ -7,7 +7,7 @@ import {
   formatKrw,
   PARTNERSHIP_TYPE_LABEL,
 } from "@/lib/domain/labels";
-import { formatDday } from "@/lib/utils";
+import { cn, formatDday } from "@/lib/utils";
 import type {
   BusinessListItem,
   CampaignListItem,
@@ -30,12 +30,25 @@ function Verified({ label }: { label: string }) {
   );
 }
 
-export function ClubRow({ club }: { club: ClubListItem }) {
+export function ClubRow({
+  club,
+  trailing,
+  note,
+}: {
+  club: ClubListItem;
+  /** 링크 바깥에 겹쳐 놓는 버튼(관심 저장 등) */
+  trailing?: React.ReactNode;
+  /** 보조 정보 한 줄 (예: 이번 주 Bump 점수) */
+  note?: React.ReactNode;
+}) {
   return (
-    <li>
+    <li className="relative">
       <Link
         href={`/clubs/${club.slug}`}
-        className="flex gap-3 px-5 py-4 transition-colors hover:bg-gray-50 active:bg-gray-100"
+        className={cn(
+          "flex gap-3 px-5 py-4 transition-colors hover:bg-gray-50 active:bg-gray-100",
+          trailing && "pr-14",
+        )}
       >
         <ClubThumb slug={club.slug} name={club.name} category={club.category} />
         <div className="min-w-0 flex-1">
@@ -69,8 +82,14 @@ export function ClubRow({ club }: { club: ClubListItem }) {
               </Badge>
             )}
           </div>
+          {note && <p className="mt-1 text-caption text-gray-600">{note}</p>}
         </div>
       </Link>
+      {trailing && (
+        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+          {trailing}
+        </div>
+      )}
     </li>
   );
 }

@@ -36,7 +36,14 @@ export function OrgAvatar({
   const photo = orgPhotoByName(name);
   if (photo) {
     return (
-      <div aria-hidden className={cn("relative shrink-0 overflow-hidden bg-gray-100", SIZE[size].box, className)}>
+      <div
+        aria-hidden
+        className={cn(
+          "relative shrink-0 overflow-hidden bg-gray-100",
+          SIZE[size].box,
+          className,
+        )}
+      >
         <FillPhoto photo={photo} sizes={SIZE[size].px} />
       </div>
     );
@@ -45,7 +52,12 @@ export function OrgAvatar({
   return (
     <div
       aria-hidden
-      className={cn("flex shrink-0 items-center justify-center font-bold", TONES[tone] ?? TONES.etc, SIZE[size].box, className)}
+      className={cn(
+        "flex shrink-0 items-center justify-center font-bold",
+        TONES[tone] ?? TONES.etc,
+        SIZE[size].box,
+        className,
+      )}
     >
       {initial}
     </div>
@@ -59,16 +71,40 @@ const cache = new Map<string, string>();
 function personAvatarUri(seed: string) {
   let uri = cache.get(seed);
   if (!uri) {
-    uri = createAvatar(notionists, { seed, backgroundColor: BG, radius: 50 }).toDataUri();
+    uri = createAvatar(notionists, {
+      seed,
+      backgroundColor: BG,
+      radius: 50,
+    }).toDataUri();
     cache.set(seed, uri);
   }
   return uri;
 }
 
-export function PersonAvatar({ name, seed, className }: { name: string; seed?: string; className?: string }) {
+export function PersonAvatar({
+  name,
+  seed,
+  className,
+}: {
+  name: string;
+  seed?: string;
+  className?: string;
+}) {
   return (
-    <span aria-hidden className={cn("relative inline-flex size-9 shrink-0 overflow-hidden rounded-full bg-gray-150", className)}>
-      <Image src={personAvatarUri(seed ?? name)} alt="" fill unoptimized className="object-cover" />
+    <span
+      aria-hidden
+      className={cn(
+        "relative inline-flex size-9 shrink-0 overflow-hidden rounded-full bg-gray-150",
+        className,
+      )}
+    >
+      <Image
+        src={personAvatarUri(seed ?? name)}
+        alt=""
+        fill
+        unoptimized
+        className="object-cover"
+      />
     </span>
   );
 }

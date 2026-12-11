@@ -10,17 +10,44 @@ import { setRole } from "@/demo/engine";
 import { setDemoLoggedIn } from "@/demo/session";
 import { useDemo } from "@/demo/store";
 import { CLUB, BIZ, DEMO_ACCOUNTS } from "@/lib/demo/fixtures";
-import { CLUB_CATEGORY_LABEL, BUSINESS_CATEGORY_LABEL } from "@/lib/domain/labels";
+import {
+  CLUB_CATEGORY_LABEL,
+  BUSINESS_CATEGORY_LABEL,
+} from "@/lib/domain/labels";
 import type { ActiveContext } from "@/lib/domain/context";
 import { contextHome } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 type Kind = "member" | "club" | "business";
 
-const TABS: { kind: Kind; label: string; cta: string; icon: typeof UserRound; desc: string }[] = [
-  { kind: "member", label: "일반 회원", cta: "일반 회원으로 로그인", icon: UserRound, desc: "동아리 가입, 현장 Bump 인증, 제휴 혜택" },
-  { kind: "club", label: "동아리 운영진", cta: "동아리 운영진으로 로그인", icon: Building2, desc: "협찬 찾기·조건 협의, Bump 세션, 성과 리포트" },
-  { kind: "business", label: "업체", cta: "업체로 로그인", icon: Store, desc: "캠페인 등록, 동아리 제안 검토, 성과 확인" },
+const TABS: {
+  kind: Kind;
+  label: string;
+  cta: string;
+  icon: typeof UserRound;
+  desc: string;
+}[] = [
+  {
+    kind: "member",
+    label: "일반 회원",
+    cta: "일반 회원으로 로그인",
+    icon: UserRound,
+    desc: "동아리 가입, 현장 Bump 인증, 제휴 혜택",
+  },
+  {
+    kind: "club",
+    label: "동아리 운영진",
+    cta: "동아리 운영진으로 로그인",
+    icon: Building2,
+    desc: "협찬 찾기·조건 협의, Bump 세션, 성과 리포트",
+  },
+  {
+    kind: "business",
+    label: "업체",
+    cta: "업체로 로그인",
+    icon: Store,
+    desc: "캠페인 등록, 동아리 제안 검토, 성과 확인",
+  },
 ];
 
 /** 체험용 로그인: 실제 인증 없이 역할을 골라 접속한다. 로그인 후에도 상단 역할 버튼으로 바꿀 수 있다. */
@@ -35,12 +62,22 @@ export function DemoLogin() {
     kind === "member"
       ? { name: DEMO_ACCOUNTS.member.name, email: DEMO_ACCOUNTS.member.email }
       : kind === "club"
-        ? { name: personName(CLUBS.find((c) => c.id === clubId)?.ownerId), email: DEMO_ACCOUNTS.clubStaff.email }
-        : { name: personName(BUSINESSES.find((b) => b.id === bizId)?.ownerId), email: DEMO_ACCOUNTS.business.email };
+        ? {
+            name: personName(CLUBS.find((c) => c.id === clubId)?.ownerId),
+            email: DEMO_ACCOUNTS.clubStaff.email,
+          }
+        : {
+            name: personName(BUSINESSES.find((b) => b.id === bizId)?.ownerId),
+            email: DEMO_ACCOUNTS.business.email,
+          };
 
   const login = () => {
     const ctx: ActiveContext =
-      kind === "member" ? { kind: "member" } : kind === "club" ? { kind: "club", clubId } : { kind: "business", businessId: bizId };
+      kind === "member"
+        ? { kind: "member" }
+        : kind === "club"
+          ? { kind: "club", clubId }
+          : { kind: "business", businessId: bizId };
     run((s) => setRole(s, ctx));
     setDemoLoggedIn(true);
     router.push(kind === "club" ? "/" : contextHome(kind));
@@ -49,9 +86,15 @@ export function DemoLogin() {
   return (
     <>
       <h1 className="text-display font-bold text-gray-900">로그인</h1>
-      <p className="mt-1.5 text-body text-gray-600">어떤 입장으로 들어갈지 골라 주세요.</p>
+      <p className="mt-1.5 text-body text-gray-600">
+        어떤 입장으로 들어갈지 골라 주세요.
+      </p>
 
-      <div role="tablist" aria-label="회원 유형" className="mt-6 grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1">
+      <div
+        role="tablist"
+        aria-label="회원 유형"
+        className="mt-6 grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1"
+      >
         {TABS.map((t) => (
           <button
             key={t.kind}
@@ -61,7 +104,9 @@ export function DemoLogin() {
             onClick={() => setKind(t.kind)}
             className={cn(
               "flex flex-col items-center gap-1 rounded-md py-2.5 text-label font-semibold transition-colors",
-              kind === t.kind ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700",
+              kind === t.kind
+                ? "bg-white text-gray-900 shadow-sm"
+                : "text-gray-500 hover:text-gray-700",
             )}
           >
             <t.icon className="size-4" aria-hidden />
@@ -69,11 +114,15 @@ export function DemoLogin() {
           </button>
         ))}
       </div>
-      <p className="mt-2 text-center text-caption text-gray-500">{TABS.find((t) => t.kind === kind)?.desc}</p>
+      <p className="mt-2 text-center text-caption text-gray-500">
+        {TABS.find((t) => t.kind === kind)?.desc}
+      </p>
 
       {kind === "club" && (
         <fieldset className="mt-5">
-          <legend className="text-label font-semibold text-gray-700">운영하는 동아리</legend>
+          <legend className="text-label font-semibold text-gray-700">
+            운영하는 동아리
+          </legend>
           <ul className="mt-2 grid grid-cols-2 gap-2">
             {CLUBS.map((c) => (
               <li key={c.id}>
@@ -83,13 +132,19 @@ export function DemoLogin() {
                   onClick={() => setClubId(c.id)}
                   className={cn(
                     "flex w-full items-center gap-2 rounded-md border px-2.5 py-2 text-left",
-                    clubId === c.id ? "border-brand-600 bg-brand-50" : "border-gray-200 hover:bg-gray-50",
+                    clubId === c.id
+                      ? "border-brand-600 bg-brand-50"
+                      : "border-gray-200 hover:bg-gray-50",
                   )}
                 >
                   <OrgAvatar name={c.name} tone={c.category} size="sm" />
                   <span className="min-w-0">
-                    <span className="block truncate text-label font-semibold text-gray-900">{c.name}</span>
-                    <span className="block truncate text-[11px] text-gray-500">{CLUB_CATEGORY_LABEL[c.category]}</span>
+                    <span className="block truncate text-label font-semibold text-gray-900">
+                      {c.name}
+                    </span>
+                    <span className="block truncate text-[11px] text-gray-500">
+                      {CLUB_CATEGORY_LABEL[c.category]}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -99,7 +154,9 @@ export function DemoLogin() {
       )}
       {kind === "business" && (
         <fieldset className="mt-5">
-          <legend className="text-label font-semibold text-gray-700">업체</legend>
+          <legend className="text-label font-semibold text-gray-700">
+            업체
+          </legend>
           <ul className="mt-2 grid grid-cols-2 gap-2">
             {BUSINESSES.map((b) => (
               <li key={b.id}>
@@ -109,13 +166,19 @@ export function DemoLogin() {
                   onClick={() => setBizId(b.id)}
                   className={cn(
                     "flex w-full items-center gap-2 rounded-md border px-2.5 py-2 text-left",
-                    bizId === b.id ? "border-brand-600 bg-brand-50" : "border-gray-200 hover:bg-gray-50",
+                    bizId === b.id
+                      ? "border-brand-600 bg-brand-50"
+                      : "border-gray-200 hover:bg-gray-50",
                   )}
                 >
                   <OrgAvatar name={b.name} tone="business" size="sm" />
                   <span className="min-w-0">
-                    <span className="block truncate text-label font-semibold text-gray-900">{b.name}</span>
-                    <span className="block truncate text-[11px] text-gray-500">{BUSINESS_CATEGORY_LABEL[b.category]}</span>
+                    <span className="block truncate text-label font-semibold text-gray-900">
+                      {b.name}
+                    </span>
+                    <span className="block truncate text-[11px] text-gray-500">
+                      {BUSINESS_CATEGORY_LABEL[b.category]}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -130,14 +193,17 @@ export function DemoLogin() {
           <p className="text-body font-bold text-gray-900">{account.name}</p>
           <p className="truncate text-caption text-gray-500">{account.email}</p>
         </div>
-        <span className="rounded-sm border border-gray-200 px-1.5 py-0.5 text-[11px] font-semibold text-gray-500">체험 계정</span>
+        <span className="rounded-sm border border-gray-200 px-1.5 py-0.5 text-[11px] font-semibold text-gray-500">
+          체험 계정
+        </span>
       </div>
 
       <Button size="lg" block className="mt-4" onClick={login}>
         {TABS.find((t) => t.kind === kind)?.cta}
       </Button>
       <p className="mt-3 text-center text-caption text-gray-500">
-        체험용 화면이라 비밀번호 없이 바로 들어가요. 로그인 후에도 상단 역할 버튼으로 입장을 바꿀 수 있어요.
+        체험용 화면이라 비밀번호 없이 바로 들어가요. 로그인 후에도 상단 역할
+        버튼으로 입장을 바꿀 수 있어요.
       </p>
     </>
   );

@@ -104,6 +104,8 @@ export type PublicPost = {
   clubSlug: string;
   clubCategory: ClubCategory;
   isDemo: boolean;
+  /** 체험 모드에서 사용자가 올린 사진(data URL) */
+  image?: string | null;
 };
 
 export type ClubFilters = {
@@ -293,7 +295,12 @@ export async function listClubs(
           (!filters.region || c.region === filters.region),
       )
       .filter((c) => (filters.recruiting ? c.isRecruiting : true))
-      .filter((c) => matches([c.name, c.shortDescription, ...c.tags], q))
+      .filter((c) =>
+        matches(
+          [c.name, c.shortDescription, c.region, c.schoolName ?? "", ...c.tags],
+          q,
+        ),
+      )
       .sort((a, b) => b.memberCount - a.memberCount)
       .slice(0, limit);
   }

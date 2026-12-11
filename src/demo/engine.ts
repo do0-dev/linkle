@@ -29,6 +29,9 @@ export const DEMO_ERROR_LABEL: Record<string, string> = {
   ALREADY_CHECKED_IN: "이미 이 활동에 Bump 했어요.",
   INVALID_INPUT: "입력값을 확인해 주세요.",
   CANNOT_APPROVE_SELF: "자기 자신의 요청은 승인할 수 없어요.",
+  POST_TOO_SHORT: "내용을 5자 이상 적어 주세요.",
+  POST_TOO_LONG: "1,000자 이하로 적어 주세요.",
+  NOT_FOUND: "찾을 수 없어요. 이미 삭제됐을 수 있어요.",
 };
 
 const now = () => new Date().toISOString();
@@ -584,4 +587,68 @@ export function contextName(ctx: ActiveContext) {
   if (ctx.kind === "club") return clubById(ctx.clubId)?.name ?? "동아리";
   if (ctx.kind === "business") return businessById(ctx.businessId)?.name ?? "업체";
   return MEMBER_NAME;
+}
+
+
+// -----------------------------------------------------------------------------
+// 게시물 (동아리 운영진만 작성·수정·삭제)
+
+function assertPostBody(body: string) {
+  const t = body.trim();
+  if (t.length < 5) throw new DemoError("POST_TOO_SHORT");
+  if (t.length > 1000) throw new DemoError("POST_TOO_LONG");
+  return t;
+}
+
+export function createPost(state: DemoState, input: { clubId: string; body: string; image: string | null }): DemoState {
+  if (state.role.kind !== "club" || state.role.clubId !== input.clubId) throw new DemoError("FORBIDDEN");
+  const s = clone(state);
+  s.posts.unshift({
+    id: uid(),
+    clubId: input.clubId,
+    authorId: clubById(input.clubId)?.ownerId ?? MEMBER_ID,
+    body: assertPostBody(input.body),
+    image: input.image,
+    createdAt: now(),
+    editedAt: null,
+    isDemo: true,
+  });
+  return s;
+}
+
+export function updatePost(state: DemoState, postId: string, body: string): DemoState {
+  const p = state.posts.find((x) => x.id === postId);
+  if (!p) throw new DemoError("NOT_FOUND");
+  if (state.role.kind !== "club" || state.role.clubId !== p.clubId) throw new DemoError("FORBIDDEN");
+  const s = clone(state);
+  const t = s.posts.find((x) => x.id === postId)!;
+  t.body = assertPostBody(body);
+  t.editedAt = now();
+  return s;
+}
+
+export function deletePost(state: DemoState, postId: string): DemoState {
+  const p = state.posts.find((x) => x.id === postId);
+  if (!p) throw new DemoError("NOT_FOUND");
+  if (state.role.kind !== "club" || state.role.clubId !== p.clubId) throw new DemoError("FORBIDDEN");
+  const s = clone(state);
+  s.posts = s.posts.filter((x) => x.id !== postId);
+  return s;
+}
+
+// -----------------------------------------------------------------------------
+// 관심 저장 (계정별)
+
+export const favKey = (state: DemoState) => serializeContext(state.role);
+
+export function isFavorite(state: DemoState, kind: "clubs" | "businesses", id: string): boolean {
+  return state.favorites[favKey(state)]?.[kind].includes(id) ?? false;
+}
+
+export function toggleFavorite(state: DemoState, kind: "clubs" | "businesses", id: string): DemoState {
+  const s = clone(state);
+  const k = favKey(s);
+  const f = (s.favorites[k] ??= { clubs: [], businesses: [] });
+  f[kind] = f[kind].includes(id) ? f[kind].filter((x) => x !== id) : [id, ...f[kind]];
+  return s;
 }

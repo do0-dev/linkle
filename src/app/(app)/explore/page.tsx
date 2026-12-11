@@ -29,6 +29,10 @@ import {
 import { DemoCreatedCampaigns } from "@/components/demo/demo-org";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DemoRoleGate } from "@/components/demo/role-gate";
+import {
+  DemoClubResults,
+  type ClubSort,
+} from "@/components/demo/explore-clubs";
 
 export const metadata = { title: "탐색" };
 
@@ -39,6 +43,7 @@ type Params = {
   category?: string;
   type?: PartnershipType;
   recruiting?: boolean;
+  sort: ClubSort;
 };
 
 function parse(sp: Record<string, string | string[] | undefined>): Params {
@@ -55,6 +60,10 @@ function parse(sp: Record<string, string | string[] | undefined>): Params {
         ? type
         : undefined,
     recruiting: one("recruiting") === "1",
+    sort:
+      one("sort") === "bump" || one("sort") === "recent"
+        ? (one("sort") as ClubSort)
+        : "members",
   };
 }
 
@@ -66,6 +75,7 @@ function href(p: Params, patch: Partial<Params>) {
   if (next.category) s.set("category", next.category);
   if (next.type && next.tab === "campaigns") s.set("type", next.type);
   if (next.recruiting && next.tab === "clubs") s.set("recruiting", "1");
+  if (next.sort !== "members" && next.tab === "clubs") s.set("sort", next.sort);
   return `/explore?${s.toString()}`;
 }
 
@@ -128,6 +138,9 @@ async function Controls({
     <div className="sticky top-[calc(var(--top-bar-height)+env(safe-area-inset-top))] z-20 border-b border-gray-150 bg-white">
       <form action="/explore" className="px-5 pt-3" role="search">
         <input type="hidden" name="tab" value={p.tab} />
+        {p.sort !== "members" && (
+          <input type="hidden" name="sort" value={p.sort} />
+        )}
         <label htmlFor="explore-q" className="sr-only">
           검색어
         </label>
@@ -144,7 +157,7 @@ async function Controls({
             defaultValue={p.q}
             placeholder={
               p.tab === "clubs"
-                ? "동아리 이름, 활동 키워드"
+                ? "동아리 이름, 학교, 지역, 키워드"
                 : p.tab === "campaigns"
                   ? "제품, 업체, 혜택"
                   : "업체 이름"
@@ -164,6 +177,7 @@ async function Controls({
                 category: undefined,
                 type: undefined,
                 recruiting: false,
+                sort: "members",
               })}
               aria-current={p.tab === t.key ? "page" : undefined}
               className={cn(
@@ -354,6 +368,20 @@ async function Results({
       : undefined,
   });
   if (items.length === 0) return empty;
+  if (!isSupabaseConfigured()) {
+    return (
+      <DemoClubResults
+        items={items}
+        sort={p.sort}
+        showTop={!p.q && !p.category && !p.recruiting}
+        sortHref={{
+          members: href(p, { sort: "members" }),
+          bump: href(p, { sort: "bump" }),
+          recent: href(p, { sort: "recent" }),
+        }}
+      />
+    );
+  }
   return (
     <>
       <ResultCount n={items.length} unit="개 동아리" />

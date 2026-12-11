@@ -7,7 +7,8 @@ import { DemoError, DEMO_ERROR_LABEL } from "./engine";
 import { createInitialState } from "./initial";
 import type { DemoState } from "./types";
 
-const KEY = "linkle-demo-v2";
+// v3: 게시물·관심 저장이 상태에 들어가며 형식이 바뀜 (이전 체험 데이터는 새로 시작)
+const KEY = "linkle-demo-v3";
 let current: DemoState | null = null;
 const listeners = new Set<() => void>();
 
@@ -16,7 +17,7 @@ function load(): DemoState {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed && parsed.v === 1 && Array.isArray(parsed.partnerships)) return parsed;
+      if (parsed && parsed.v === 2 && Array.isArray(parsed.posts)) return parsed;
     }
   } catch {
     // 저장소 접근 불가(사생활 보호 모드 등) → 메모리에서만 동작

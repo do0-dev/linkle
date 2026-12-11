@@ -32,7 +32,8 @@ export function DemoChip() {
       <div className="px-5 pb-6">
         {state && (
           <p className="rounded-md bg-gray-50 px-4 py-3 text-label text-gray-700">
-            지금 <b className="text-gray-900">{actorName(state)}</b> 계정으로 보고 있어요. 상단 역할 버튼으로 언제든 바꿀 수 있어요.
+            지금 <b className="text-gray-900">{actorName(state)}</b> 계정으로
+            보고 있어요. 상단 역할 버튼으로 언제든 바꿀 수 있어요.
           </p>
         )}
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -70,7 +71,10 @@ export function DemoChip() {
             "동아리·업체·인물은 모두 가상의 예시예요. 사진은 Unsplash 무료 사진이에요.",
           ].map((t) => (
             <li key={t} className="flex gap-2">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-gray-400" aria-hidden />
+              <Info
+                className="mt-0.5 size-3.5 shrink-0 text-gray-400"
+                aria-hidden
+              />
               {t}
             </li>
           ))}

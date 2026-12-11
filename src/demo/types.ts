@@ -163,7 +163,7 @@ export type DCampaign = {
 export type DNotification = { id: string; to: string; title: string; body: string | null; link: string | null; at: string; read: boolean };
 
 export type DemoState = {
-  v: 1;
+  v: 2;
   createdAt: string;
   role: ActiveContext;
   memberships: DMembership[];
@@ -178,7 +178,23 @@ export type DemoState = {
   manualRequests: DManualRequest[];
   campaigns: DCampaign[];
   notifications: DNotification[];
+  /** 동아리 활동 게시물 (예시 게시물 포함, 운영진이 작성·수정·삭제) */
+  posts: DPost[];
+  /** 관심 저장: 계정(역할 문자열)별 동아리·업체 id */
+  favorites: Record<string, { clubs: string[]; businesses: string[] }>;
   seq: number;
+};
+
+export type DPost = {
+  id: string;
+  clubId: string;
+  authorId: string;
+  body: string;
+  /** 사용자가 올린 사진(축소된 data URL). 예시 게시물 사진은 media.ts 의 postPhoto(id) */
+  image: string | null;
+  createdAt: string;
+  editedAt: string | null;
+  isDemo: boolean;
 };
 
 export type OrgRef = { id: string; slug: string; name: string; category: ClubCategory | BusinessCategory; region: string };

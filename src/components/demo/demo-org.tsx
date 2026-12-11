@@ -3,12 +3,9 @@
 import {
   Bell,
   CalendarClock,
-  ChevronRight,
   Handshake,
-  LogOut,
   Megaphone,
   Plus,
-  RotateCcw,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -27,12 +24,10 @@ import {
   allCampaigns,
   businessById,
   clubById,
-  MEMBER_ID,
   personName,
 } from "@/demo/directory";
 import * as E from "@/demo/engine";
 import { useDemo } from "@/demo/store";
-import { setDemoLoggedIn } from "@/demo/session";
 import type { DCampaign, DemoState } from "@/demo/types";
 import { actorName } from "@/demo/viewer";
 import { serializeContext } from "@/lib/domain/context";
@@ -727,138 +722,6 @@ export function DemoCreatedCampaign({ id }: { id: string }) {
 // ---------------------------------------------------------------------------
 // MY · 알림
 // ---------------------------------------------------------------------------
-export function DemoMy() {
-  const { state, reset } = useDemo();
-  const router = useRouter();
-  if (!state) return <ListSkeleton rows={5} />;
-  const role = state.role;
-  const myClubs = state.memberships.filter(
-    (m) =>
-      m.userId === MEMBER_ID &&
-      (m.status === "approved" || m.status === "pending"),
-  );
-  const bumps = state.checkins.filter((c) => c.userId === MEMBER_ID).length;
-  return (
-    <div className="flex flex-col gap-2">
-      <section className="bg-white px-5 py-5">
-        <div className="flex items-center gap-3">
-          <PersonAvatar
-            name={actorName(state)}
-            className="size-14 text-title"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-title font-bold text-gray-900">
-              {actorName(state)}
-            </p>
-            <p className="text-label text-gray-500">
-              {role.kind === "member"
-                ? "일반 부원 · 고려대학교"
-                : role.kind === "club"
-                  ? `${clubById(role.clubId)?.name} 운영진`
-                  : `${businessById(role.businessId)?.name} 담당자`}
-            </p>
-          </div>
-          <DemoBadge />
-        </div>
-        {role.kind === "member" && (
-          <dl className="mt-5 grid grid-cols-2 divide-x divide-gray-100 rounded-md bg-gray-50 py-3 text-center">
-            <div>
-              <dt className="text-caption text-gray-500">소속 동아리</dt>
-              <dd className="text-title font-bold tabular">
-                {myClubs.filter((m) => m.status === "approved").length}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-caption text-gray-500">누적 Bump</dt>
-              <dd className="text-title font-bold tabular">{bumps}</dd>
-            </div>
-          </dl>
-        )}
-      </section>
-      {role.kind === "member" && (
-        <Section title="내 동아리" flush>
-          <ul className="divide-y divide-gray-100">
-            {myClubs.map((m) => {
-              const c = clubById(m.clubId)!;
-              return (
-                <li key={m.id}>
-                  <Link
-                    href={`/clubs/${c.slug}`}
-                    className="flex items-center gap-3 px-5 py-3 hover:bg-gray-50"
-                  >
-                    <OrgAvatar name={c.name} tone={c.category} size="sm" />
-                    <span className="flex-1 text-body font-medium text-gray-900">
-                      {c.name}
-                    </span>
-                    {m.status === "pending" ? (
-                      <Badge tone="warning">승인 대기</Badge>
-                    ) : (
-                      <Badge>부원</Badge>
-                    )}
-                    <ChevronRight
-                      className="size-4 text-gray-400"
-                      aria-hidden
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
-      )}
-      <Section flush>
-        <ul className="divide-y divide-gray-100">
-          {[
-            ["/notifications", "알림"],
-            ["/about", "링클 소개"],
-            ["/about/bump", "Bump 인증 방식"],
-            ["/legal/terms", "이용약관"],
-            ["/legal/privacy", "개인정보 처리방침 · 위치정보 안내"],
-          ].map(([href, label]) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className="flex h-12 items-center justify-between px-5 text-body text-gray-800 hover:bg-gray-50"
-              >
-                {label}
-                <ChevronRight className="size-4 text-gray-400" aria-hidden />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="flex gap-1 px-5 pt-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="-ml-2 text-gray-500"
-            onClick={() => {
-              setDemoLoggedIn(false);
-              router.push("/login");
-            }}
-          >
-            <LogOut aria-hidden />
-            로그아웃
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-gray-500"
-            onClick={() => {
-              if (window.confirm("체험 데이터를 처음 상태로 되돌릴까요?")) {
-                reset();
-                router.push("/");
-              }
-            }}
-          >
-            <RotateCcw aria-hidden />
-            체험 데이터 초기화
-          </Button>
-        </div>
-      </Section>
-    </div>
-  );
-}
-
 export function DemoNotifications() {
   const { state, run } = useDemo();
   const to = state ? serializeContext(state.role) : "";

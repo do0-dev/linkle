@@ -1,6 +1,9 @@
 "use client";
 
-import { BumpSuccess, type BumpSuccessInfo } from "@/components/bump/bump-success";
+import {
+  BumpSuccess,
+  type BumpSuccessInfo,
+} from "@/components/bump/bump-success";
 import { bumpedWith, leagueRows } from "@/demo/league";
 
 import {
@@ -99,8 +102,12 @@ export function BumpCheckFlow({
     let success: BumpSuccessInfo | undefined;
     if (o.status === "success" && before && after && ses) {
       const now = new Date();
-      const b = leagueRows(before, now, "week", "points").find((r) => r.clubId === ses.clubId);
-      const a = leagueRows(after, now, "week", "points").find((r) => r.clubId === ses.clubId);
+      const b = leagueRows(before, now, "week", "points").find(
+        (r) => r.clubId === ses.clubId,
+      );
+      const a = leagueRows(after, now, "week", "points").find(
+        (r) => r.clubId === ses.clubId,
+      );
       success = {
         clubName: clubById(ses.clubId)?.name ?? "",
         sessionTitle: ses.title,

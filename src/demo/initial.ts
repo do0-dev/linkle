@@ -151,7 +151,7 @@ export function createInitialState(now: Date = new Date()): DemoState {
   }
 
   return {
-    v: 1,
+    v: 2,
     createdAt: iso,
     role: { kind: "club", clubId: CLUB.fairway },
     memberships,
@@ -186,6 +186,17 @@ export function createInitialState(now: Date = new Date()): DemoState {
     checkins,
     manualRequests: [],
     campaigns: [],
+    posts: rows("posts").map((p) => ({
+      id: String(p.id),
+      clubId: String(p.club_id),
+      authorId: String(p.author_id),
+      body: String(p.body),
+      image: null,
+      createdAt: String(p.created_at),
+      editedAt: null,
+      isDemo: true,
+    })),
+    favorites: {},
     notifications: [
       { id: "n1", to: `club:${CLUB.running}`, title: "새 제휴 제안이 도착했어요", body: "새벽달리기 × 핏온 러닝데이 시음", link: `/partnerships/${PARTNERSHIP.runningFiton}`, at: new Date(now.getTime() - 86400000).toISOString(), read: false },
       { id: "n2", to: `club:${CLUB.futsal}`, title: "제휴 조건 수정 제안이 왔어요", body: "안암 FC × 온더코트 유니폼", link: `/partnerships/${PARTNERSHIP.futsalOncourt}`, at: new Date(now.getTime() - 2 * 86400000).toISOString(), read: false },

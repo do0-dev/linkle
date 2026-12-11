@@ -15,7 +15,7 @@ export const EVIDENCE_LABEL: Record<DEvidence["type"], string> = {
 };
 
 /** 사진을 기기 저장 용량에 맞게 줄인다 (긴 변 900px, JPEG) */
-async function shrinkImage(file: File): Promise<string> {
+export async function shrinkImage(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("NOT_IMAGE");
   if (file.size > 15 * 1024 * 1024) throw new Error("TOO_LARGE");
   const bitmap = await createImageBitmap(file);
@@ -124,8 +124,8 @@ export function ReportEditor({ s, p }: { s: DemoState; p: DPartnership }) {
             직접 입력 수치 (검증되지 않음)
           </p>
           <p className="text-caption text-gray-500">
-            SNS 노출 수처럼 링클이 확인할 수 없는 값은 리포트에 ‘직접
-            입력’으로 구분해 표시돼요.
+            SNS 노출 수처럼 링클이 확인할 수 없는 값은 리포트에 ‘직접 입력’으로
+            구분해 표시돼요.
           </p>
           <div className="mt-3 grid grid-cols-[1fr_2fr] gap-3">
             <Field label="노출·도달 수" htmlFor="r-reach" optional>

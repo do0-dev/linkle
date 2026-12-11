@@ -21,19 +21,34 @@ import { isTerminal } from "@/lib/domain/partnership";
 import { formatDate, relativeTime } from "@/lib/utils";
 
 /** 제휴 상태별로 '지금 무엇을 하면 되는지' 한 줄 */
-export function nextStep(s: DemoState, p: DPartnership, side: "club" | "business"): string | null {
+export function nextStep(
+  s: DemoState,
+  p: DPartnership,
+  side: "club" | "business",
+): string | null {
   if (isTerminal(p.status)) return null;
   const t = pendingTerms(s, p.id);
-  if (t) return t.proposedBy === side ? "상대가 조건을 검토하고 있어요" : "조건 제안에 답해 주세요";
+  if (t)
+    return t.proposedBy === side
+      ? "상대가 조건을 검토하고 있어요"
+      : "조건 제안에 답해 주세요";
   switch (p.status) {
     case "confirmed":
-      return side === "club" ? "활동을 시작하고 Bump 세션을 열어 주세요" : "동아리가 활동을 준비하고 있어요";
+      return side === "club"
+        ? "활동을 시작하고 Bump 세션을 열어 주세요"
+        : "동아리가 활동을 준비하고 있어요";
     case "in_progress":
-      return side === "club" ? "활동이 끝나면 성과 리포트를 제출해 주세요" : "활동이 진행 중이에요";
+      return side === "club"
+        ? "활동이 끝나면 성과 리포트를 제출해 주세요"
+        : "활동이 진행 중이에요";
     case "report_submitted":
-      return side === "business" ? "제출된 성과 리포트를 검토해 주세요" : "업체가 리포트를 검토하고 있어요";
+      return side === "business"
+        ? "제출된 성과 리포트를 검토해 주세요"
+        : "업체가 리포트를 검토하고 있어요";
     case "revision_requested":
-      return side === "club" ? "수정 요청을 반영해 다시 제출해 주세요" : "동아리가 리포트를 고치고 있어요";
+      return side === "club"
+        ? "수정 요청을 반영해 다시 제출해 주세요"
+        : "동아리가 리포트를 고치고 있어요";
     default:
       return null;
   }
@@ -193,7 +208,15 @@ export function DemoPartnerships() {
     </div>
   );
   if (side === "business") return manage;
-  return <ClubPartnershipTabs state={state} clubId={orgId} manage={manage} pending={action.length} total={items.length} />;
+  return (
+    <ClubPartnershipTabs
+      state={state}
+      clubId={orgId}
+      manage={manage}
+      pending={action.length}
+      total={items.length}
+    />
+  );
 }
 
 function List({
@@ -226,7 +249,13 @@ function List({
                 {p.title}
               </p>
               {nextStep(s, p, side) && (
-                <p className={highlight ? "mt-1 text-label font-semibold text-brand-700" : "mt-1 text-label text-gray-700"}>
+                <p
+                  className={
+                    highlight
+                      ? "mt-1 text-label font-semibold text-brand-700"
+                      : "mt-1 text-label text-gray-700"
+                  }
+                >
                   {nextStep(s, p, side)}
                 </p>
               )}
@@ -261,10 +290,16 @@ function ClubPartnershipTabs({
   pending: number;
   total: number;
 }) {
-  const [tab, setTab] = useState<"market" | "mine">(pending > 0 ? "mine" : "market");
+  const [tab, setTab] = useState<"market" | "mine">(
+    pending > 0 ? "mine" : "market",
+  );
   return (
     <>
-      <div role="tablist" aria-label="제휴" className="sticky top-[var(--header-height,56px)] z-20 flex border-b border-gray-150 bg-white px-2">
+      <div
+        role="tablist"
+        aria-label="제휴"
+        className="sticky top-[var(--header-height,56px)] z-20 flex border-b border-gray-150 bg-white px-2"
+      >
         {(
           [
             ["market", "협찬 마켓"],
@@ -277,15 +312,34 @@ function ClubPartnershipTabs({
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={cn("relative h-12 flex-1 text-body font-semibold", tab === k ? "text-gray-900" : "text-gray-400")}
+            className={cn(
+              "relative h-12 flex-1 text-body font-semibold",
+              tab === k ? "text-gray-900" : "text-gray-400",
+            )}
           >
             {l}
-            {k === "mine" && pending > 0 && <span className="ml-1 inline-flex size-2 rounded-full bg-[#e5484d] align-middle" aria-label="응답 필요" />}
-            {tab === k && <span aria-hidden className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-gray-900" />}
+            {k === "mine" && pending > 0 && (
+              <span
+                className="ml-1 inline-flex size-2 rounded-full bg-[#e5484d] align-middle"
+                aria-label="응답 필요"
+              />
+            )}
+            {tab === k && (
+              <span
+                aria-hidden
+                className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-gray-900"
+              />
+            )}
           </button>
         ))}
       </div>
-      <div className="pt-2">{tab === "market" ? <Marketplace state={state} clubId={clubId} /> : manage}</div>
+      <div className="pt-2">
+        {tab === "market" ? (
+          <Marketplace state={state} clubId={clubId} />
+        ) : (
+          manage
+        )}
+      </div>
     </>
   );
 }

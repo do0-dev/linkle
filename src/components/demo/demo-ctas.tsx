@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { BottomSheet } from "@/components/ui/sheet";
 import { MEMBER_ID } from "@/demo/directory";
-import { applyToClub } from "@/demo/engine";
+import { applyToClub, isSessionOpen } from "@/demo/engine";
+import { FavoriteButton } from "@/components/shared/favorite-button";
 import { useDemo } from "@/demo/store";
 
 function Note({ children }: { children: React.ReactNode }) {
@@ -31,14 +32,16 @@ export function DemoClubCta({
   if (!state) return null;
   const role = state.role;
 
+  const heart = <FavoriteButton kind="clubs" id={clubId} name={clubName} />;
   if (role.kind === "business") {
     return (
       <StickyCta>
-        <Button asChild size="lg" block>
-          <Link href={`/partnerships/new?club=${clubId}`}>
-            이 동아리에 제휴 제안하기
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          {heart}
+          <Button asChild size="lg" block>
+            <Link href={`/partnerships/new?club=${clubId}`}>제휴 제안하기</Link>
+          </Button>
+        </div>
       </StickyCta>
     );
   }
@@ -46,11 +49,18 @@ export function DemoClubCta({
     return (
       <StickyCta>
         {role.clubId === clubId ? (
-          <Button asChild size="lg" block variant="secondary">
-            <Link href="/manage">운영 대시보드로 가기</Link>
-          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button asChild size="lg" variant="outline">
+              <Link href="/manage">프로필·부원 관리</Link>
+            </Button>
+            <Button asChild size="lg">
+              <a href="#compose">활동 작성</a>
+            </Button>
+          </div>
         ) : (
-          <Note>가입 신청은 부원 역할에서 해볼 수 있어요.</Note>
+          <Note>
+            다른 동아리 페이지예요. 가입 신청은 부원 역할에서 해볼 수 있어요.
+          </Note>
         )}
       </StickyCta>
     );
@@ -60,12 +70,30 @@ export function DemoClubCta({
     (x) => x.clubId === clubId && x.userId === MEMBER_ID,
   );
   if (m?.status === "approved") {
+    const live = state.sessions.find(
+      (x) => x.clubId === clubId && isSessionOpen(x),
+    );
+    const done =
+      live &&
+      state.checkins.some(
+        (c) => c.sessionId === live.id && c.userId === MEMBER_ID,
+      );
     return (
       <StickyCta>
-        <p className="flex h-12 items-center justify-center gap-1.5 rounded-md bg-gray-100 text-label font-semibold text-gray-700">
-          <Users className="size-4" aria-hidden />
-          가입한 동아리예요
-        </p>
+        <div className="flex gap-2">
+          <p className="flex h-12 shrink-0 items-center gap-1.5 rounded-md bg-gray-100 px-3.5 text-label font-semibold text-gray-700">
+            <Users className="size-4" aria-hidden />내 동아리
+          </p>
+          {live && !done ? (
+            <Button asChild size="lg" block>
+              <Link href={`/bump/check/${live.id}`}>지금 Bump 하기</Link>
+            </Button>
+          ) : (
+            <Button asChild size="lg" block variant="outline">
+              <Link href="/bump/league">이번 주 리그 보기</Link>
+            </Button>
+          )}
+        </div>
       </StickyCta>
     );
   }
@@ -81,58 +109,66 @@ export function DemoClubCta({
   if (!recruiting) {
     return (
       <StickyCta>
-        <Note>지금은 부원을 모집하지 않아요.</Note>
+        <div className="flex items-center gap-2">
+          {heart}
+          <p className="flex-1 text-center text-label text-gray-600">
+            지금은 부원을 모집하지 않아요. 관심 저장해 두세요.
+          </p>
+        </div>
       </StickyCta>
     );
   }
   return (
     <StickyCta>
-      <BottomSheet
-        open={open}
-        onOpenChange={setOpen}
-        title={`${clubName}에 가입 신청`}
-        description="운영진이 승인하면 부원으로 활동하고 Bump 인증에 참여할 수 있어요."
-        trigger={
-          <Button size="lg" block>
-            가입 신청하기
-          </Button>
-        }
-      >
-        <form
-          className="flex flex-col gap-3 px-3 pb-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const r = run((s) =>
-              applyToClub(s, clubId, message.trim() || null),
-            );
-            if (r.ok) setOpen(false);
-            else setError(r.message);
-          }}
+      <div className="flex gap-2">
+        {heart}
+        <BottomSheet
+          open={open}
+          onOpenChange={setOpen}
+          title={`${clubName}에 가입 신청`}
+          description="운영진이 승인하면 부원으로 활동하고 Bump 인증에 참여할 수 있어요."
+          trigger={
+            <Button size="lg" block>
+              가입 신청하기
+            </Button>
+          }
         >
-          <label
-            htmlFor="join-message"
-            className="text-label font-semibold text-gray-700"
+          <form
+            className="flex flex-col gap-3 px-3 pb-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const r = run((s) =>
+                applyToClub(s, clubId, message.trim() || null),
+              );
+              if (r.ok) setOpen(false);
+              else setError(r.message);
+            }}
           >
-            운영진에게 한마디{" "}
-            <span className="font-normal text-gray-400">(선택)</span>
-          </label>
-          <Textarea
-            id="join-message"
-            maxLength={300}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="예: 입문자인데 함께하고 싶어요!"
-          />
-          {error && (
-            <p role="alert" className="text-label text-danger-600">
-              {error}
-            </p>
-          )}
-          <Button type="submit" size="lg" block>
-            신청 보내기
-          </Button>
-        </form>
-      </BottomSheet>
+            <label
+              htmlFor="join-message"
+              className="text-label font-semibold text-gray-700"
+            >
+              운영진에게 한마디{" "}
+              <span className="font-normal text-gray-400">(선택)</span>
+            </label>
+            <Textarea
+              id="join-message"
+              maxLength={300}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="예: 입문자인데 함께하고 싶어요!"
+            />
+            {error && (
+              <p role="alert" className="text-label text-danger-600">
+                {error}
+              </p>
+            )}
+            <Button type="submit" size="lg" block>
+              신청 보내기
+            </Button>
+          </form>
+        </BottomSheet>
+      </div>
     </StickyCta>
   );
 }
@@ -194,16 +230,34 @@ export function DemoCampaignCta({
   );
 }
 
-export function DemoBusinessCta({ businessId }: { businessId: string }) {
+export function DemoBusinessCta({
+  businessId,
+  businessName,
+}: {
+  businessId: string;
+  businessName: string;
+}) {
   const { state } = useDemo();
-  if (!state || state.role.kind !== "club") return null;
+  if (!state || state.role.kind === "business") return null;
+  const heart = (
+    <FavoriteButton kind="businesses" id={businessId} name={businessName} />
+  );
   return (
     <StickyCta>
-      <Button asChild size="lg" block>
-        <Link href={`/partnerships/new?business=${businessId}`}>
-          이 업체에 제휴 제안하기
-        </Link>
-      </Button>
+      <div className="flex gap-2">
+        {heart}
+        {state.role.kind === "club" ? (
+          <Button asChild size="lg" block>
+            <Link href={`/partnerships/new?business=${businessId}`}>
+              이 업체에 제휴 제안하기
+            </Link>
+          </Button>
+        ) : (
+          <p className="flex flex-1 items-center text-label text-gray-600">
+            관심 업체로 저장하면 MY에서 다시 볼 수 있어요.
+          </p>
+        )}
+      </div>
     </StickyCta>
   );
 }

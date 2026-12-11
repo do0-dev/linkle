@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CLUB_CATEGORY_LABEL } from "@/lib/domain/labels";
 import { postPhoto } from "@/lib/demo/media";
@@ -30,12 +31,22 @@ export function FeedCard({
   post: PublicPost;
   showClub?: boolean;
 }) {
-  const photo = postPhoto(post.id);
+  const photo = post.image ? null : postPhoto(post.id);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-lg border border-gray-150 bg-white">
-      {photo && (
+      {(photo || post.image) && (
         <div className="relative aspect-[4/3] bg-gray-100">
-          <FillPhoto photo={photo} sizes="(max-width: 480px) 78vw, 300px" />
+          {photo ? (
+            <FillPhoto photo={photo} sizes="(max-width: 480px) 78vw, 300px" />
+          ) : (
+            <Image
+              src={post.image!}
+              alt="활동 사진"
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          )}
         </div>
       )}
       <div className="flex flex-1 flex-col px-3.5 pb-3 pt-3">

@@ -146,10 +146,13 @@ test.describe("체험 모드 · 2차 기능", () => {
     await expect(page.getByText("링클 인증 부원")).toBeVisible();
   });
 
-  test("동아리 페이지에 함께한 업체와 다가오는 활동이 보인다", async ({ page }) => {
+  test("동아리 페이지 일정·제휴 이력 탭", async ({ page }) => {
     await page.goto("/clubs/fairway-golf");
-    await expect(page.getByRole("heading", { name: "함께한 업체" })).toBeVisible();
+    await page.getByRole("tab", { name: "일정" }).click();
     await expect(page.getByRole("heading", { name: "다가오는 활동" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "지난 활동" })).toBeVisible();
+    await page.getByRole("tab", { name: "제휴 이력" }).click();
+    await expect(page.getByText(/현장 인증 \d+건/).first()).toBeVisible();
   });
 
   test("소개·Bump 설명 페이지", async ({ page }) => {
@@ -191,5 +194,58 @@ test.describe("Phase 2 · Bump League·마켓", () => {
     await page.goto("/");
     await page.getByRole("navigation", { name: "하단 메뉴" }).getByRole("link", { name: "Bump" }).click();
     await expect(page).toHaveURL(/\/bump$/);
+  });
+});
+
+test.describe("Phase 3 · 상세·탐색·MY", () => {
+  test("운영진이 동아리 프로필에서 활동 소식을 올리고 고치고 지운다", async ({ page }) => {
+    page.on("dialog", (d) => d.accept());
+    await page.goto("/clubs/fairway-golf");
+    await expect(page.getByRole("tab", { name: "활동" })).toHaveAttribute("aria-selected", "true");
+    await page.getByLabel("활동 소식 올리기").fill("이번 주 스크린 라운드 정말 즐거웠어요. 다음에도 함께해요!");
+    await page.getByRole("button", { name: "올리기" }).click();
+    const post = page.locator("article").filter({ hasText: "이번 주 스크린 라운드" });
+    await expect(post).toBeVisible();
+
+    await post.getByRole("button", { name: "게시물 관리" }).click();
+    await page.getByRole("button", { name: "수정하기" }).click();
+    await post.getByLabel("게시물 내용 수정").fill("이번 주 스크린 라운드 후기: 다음 주 토요일에 또 모여요.");
+    await post.getByRole("button", { name: "저장" }).click();
+    await expect(page.getByText("다음 주 토요일에 또 모여요")).toBeVisible();
+    await expect(post.getByText(/수정됨/)).toBeVisible();
+
+    await post.getByRole("button", { name: "게시물 관리" }).click();
+    await page.getByRole("button", { name: "삭제하기" }).click();
+    await expect(page.getByText("다음 주 토요일에 또 모여요")).toHaveCount(0);
+
+    await page.getByRole("tab", { name: "제휴 이력" }).click();
+    await expect(page.getByText(/현장 인증/).first()).toBeVisible();
+  });
+
+  test("부원은 동아리를 관심 저장하고 MY에서 다시 본다", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^이지훈/);
+    await page.goto("/explore?tab=clubs&sort=bump");
+    await expect(page.getByRole("heading", { name: "이번 주 Bump 상위 동아리" })).toBeVisible();
+    await expect(page.getByText(/이번 주 Bump .*점 · \d+위/).first()).toBeVisible();
+    await page.getByRole("button", { name: "안암 FC 관심 저장" }).click();
+    await expect(page.getByRole("button", { name: "안암 FC 관심 해제" })).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/my");
+    await expect(page.getByRole("list", { name: "활동 배지" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /안암 FC/ })).toBeVisible();
+  });
+
+  test("캠페인 상세: 혜택·진행 절차", async ({ page }) => {
+    await page.goto("/partnerships");
+    await page.getByRole("tab", { name: "협찬 마켓" }).click();
+    await page.getByRole("link", { name: /단백질 음료/ }).first().click();
+    await expect(page.getByText("우리 동아리가 받는 혜택")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "진행 절차" })).toBeVisible();
+  });
+
+  test("운영진 MY: 운영 메뉴", async ({ page }) => {
+    await page.goto("/my");
+    await expect(page.getByRole("link", { name: /부원 관리/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /활동 소식 올리기/ })).toBeVisible();
   });
 });
