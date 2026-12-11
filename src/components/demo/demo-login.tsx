@@ -57,6 +57,8 @@ export function DemoLogin() {
   const [kind, setKind] = useState<Kind>("club");
   const [clubId, setClubId] = useState<string>(CLUB.fairway);
   const [bizId, setBizId] = useState<string>(BIZ.swinglab);
+  const [moreClubs, setMoreClubs] = useState(false);
+  const [moreBiz, setMoreBiz] = useState(false);
 
   const account =
     kind === "member"
@@ -124,7 +126,10 @@ export function DemoLogin() {
             운영하는 동아리
           </legend>
           <ul className="mt-2 grid grid-cols-2 gap-2">
-            {CLUBS.map((c) => (
+            {(moreClubs
+              ? CLUBS
+              : CLUBS.filter((c, i) => i < 8 || c.id === clubId)
+            ).map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
@@ -150,6 +155,15 @@ export function DemoLogin() {
               </li>
             ))}
           </ul>
+          {!moreClubs && CLUBS.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setMoreClubs(true)}
+              className="mt-2 h-10 w-full rounded-md text-label font-semibold text-brand-700 hover:bg-brand-50"
+            >
+              동아리 {CLUBS.length - 8}곳 더 보기
+            </button>
+          )}
         </fieldset>
       )}
       {kind === "business" && (
@@ -158,7 +172,10 @@ export function DemoLogin() {
             업체
           </legend>
           <ul className="mt-2 grid grid-cols-2 gap-2">
-            {BUSINESSES.map((b) => (
+            {(moreBiz
+              ? BUSINESSES
+              : BUSINESSES.filter((b, i) => i < 6 || b.id === bizId)
+            ).map((b) => (
               <li key={b.id}>
                 <button
                   type="button"
@@ -184,6 +201,15 @@ export function DemoLogin() {
               </li>
             ))}
           </ul>
+          {!moreBiz && BUSINESSES.length > 6 && (
+            <button
+              type="button"
+              onClick={() => setMoreBiz(true)}
+              className="mt-2 h-10 w-full rounded-md text-label font-semibold text-brand-700 hover:bg-brand-50"
+            >
+              업체 {BUSINESSES.length - 6}곳 더 보기
+            </button>
+          )}
         </fieldset>
       )}
 

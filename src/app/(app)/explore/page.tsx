@@ -1,4 +1,4 @@
-import { Search, SearchX } from "lucide-react";
+import { Search, SearchX, X } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/layout/app-header";
@@ -162,9 +162,18 @@ async function Controls({
                   ? "제품, 업체, 혜택"
                   : "업체 이름"
             }
-            className="h-11 border-transparent bg-gray-100 pl-10 hover:border-transparent focus:bg-white"
+            className="h-11 border-transparent bg-gray-100 pl-10 pr-10 hover:border-transparent focus:bg-white"
             maxLength={40}
           />
+          {p.q && (
+            <Link
+              href={href(p, { q: undefined })}
+              aria-label="검색어 지우기"
+              className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600"
+            >
+              <X className="size-4" aria-hidden />
+            </Link>
+          )}
         </div>
       </form>
       <nav aria-label="탐색 대상" className="mt-2 flex px-3">
@@ -292,16 +301,35 @@ async function Results({
   searchParams: PageProps<"/explore">["searchParams"];
 }) {
   const p = parse(await searchParams);
+  const suggestions =
+    p.tab === "businesses"
+      ? ["카페", "대관", "인쇄", "클라이밍"]
+      : p.tab === "campaigns"
+        ? ["대관", "음료", "간식", "장비"]
+        : ["테니스", "댄스", "창업", "독서", "고려대학교", "연합"];
   const empty = (
-    <EmptyState
-      icon={SearchX}
-      title="조건에 맞는 결과가 없어요"
-      description={
-        p.q
-          ? `'${p.q}' 검색 결과가 없어요. 다른 키워드로 찾아보세요.`
-          : "필터를 바꿔 다시 찾아보세요."
-      }
-    />
+    <div className="pb-8">
+      <EmptyState
+        icon={SearchX}
+        title="조건에 맞는 결과가 없어요"
+        description={
+          p.q
+            ? `'${p.q}' 검색 결과가 없어요. 다른 키워드로 찾아보세요.`
+            : "필터를 바꿔 다시 찾아보세요."
+        }
+      />
+      <div className="flex flex-wrap justify-center gap-1.5 px-5">
+        {suggestions.map((k) => (
+          <Link
+            key={k}
+            href={href(p, { q: k, category: undefined, recruiting: false })}
+            className="flex h-8 items-center rounded-full border border-gray-200 bg-white px-3 text-label text-gray-700 hover:bg-gray-50"
+          >
+            {k}
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 
   if (p.tab === "campaigns") {

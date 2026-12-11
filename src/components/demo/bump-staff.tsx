@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import { Expand, LocateFixed, Lock, Square } from "lucide-react";
 import QRCode from "qrcode";
 import Link from "next/link";
@@ -111,7 +112,10 @@ function CreateForm({ s, clubId }: { s: DemoState; clubId: string }) {
       return startNow ? E.startSession(c.state, c.id) : c.state;
     });
     if (!r.ok) setError(r.message);
-    else router.push(`/bump/sessions/${id}`);
+    else {
+      toast("Bump 세션을 만들었어요");
+      router.push(`/bump/sessions/${id}`);
+    }
   };
 
   return (

@@ -2,6 +2,7 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { NavProvider } from "@/components/layout/nav-context";
 import { PreviewBanner } from "@/components/layout/preview-banner";
 import { Sidebar } from "@/components/layout/sidebar";
+import { Toaster } from "@/components/ui/toast";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getViewer, toNavViewer } from "@/server/viewer";
 
@@ -21,6 +22,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </div>
       <BottomNav />
+      <Toaster />
     </NavProvider>
   );
 }

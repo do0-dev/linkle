@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import { ArrowLeftRight, CheckCircle2, FileText, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -26,7 +27,14 @@ import {
   processStepIndex,
   type PartySide,
 } from "@/lib/domain/partnership";
-import { cn, formatDate, formatTime, relativeTime } from "@/lib/utils";
+import {
+  cn,
+  formatDate,
+  formatTime,
+  josa,
+  relativeTime,
+  withRo,
+} from "@/lib/utils";
 import { ReportEditor } from "./report-editor";
 import { EMPTY_TERMS, TermsFields, termsOf, TermsView } from "./terms";
 
@@ -175,7 +183,7 @@ function Detail({ s, p }: { s: DemoState; p: DPartnership }) {
       {pending && (
         <Section
           title={`응답 대기 중인 조건 · v${pending.version}`}
-          description={`${pending.proposedBy === "club" ? club.name : biz.name}이(가) ${relativeTime(pending.createdAt)} 제안${current ? " · 현재 합의 조건과 다른 항목을 표시했어요" : ""}`}
+          description={`${josa(pending.proposedBy === "club" ? club.name : biz.name, "이", "가")} ${relativeTime(pending.createdAt)} 제안${current ? " · 현재 합의 조건과 다른 항목을 표시했어요" : ""}`}
         >
           <TermsView
             terms={termsOf(pending)}
@@ -309,12 +317,13 @@ function ActionPanel({
   const pending = E.pendingTerms(s, p.id);
   const current = s.terms.find((t) => t.id === p.currentTermsId) ?? null;
 
-  const act = (fn: (st: DemoState) => DemoState) => {
+  const act = (fn: (st: DemoState) => DemoState, done?: string) => {
     const r = run(fn);
     setError(r.ok ? null : r.message);
     if (r.ok) {
       setSheet(null);
       setText("");
+      if (done) toast(done);
     }
   };
 
@@ -331,7 +340,7 @@ function ActionPanel({
           />
           <SwitchRoleButton
             ctx={bizCtx}
-            label={`${businessById(p.businessId)?.name}(으)로`}
+            label={withRo(businessById(p.businessId)?.name ?? "업체")}
           />
         </div>
       </section>
@@ -363,7 +372,9 @@ function ActionPanel({
         key="accept"
         size="lg"
         block
-        onClick={() => act((st) => E.acceptTerms(st, p.id, pending.id))}
+        onClick={() =>
+          act((st) => E.acceptTerms(st, p.id, pending.id), "조건에 합의했어요")
+        }
       >
         <CheckCircle2 aria-hidden />
         {current ? "변경된 조건 승인" : "이 조건으로 합의하기"}
@@ -399,7 +410,12 @@ function ActionPanel({
         key="start"
         size="lg"
         block
-        onClick={() => act((st) => E.startPartnership(st, p.id))}
+        onClick={() =>
+          act(
+            (st) => E.startPartnership(st, p.id),
+            "활동을 시작했어요. 이제 Bump 세션을 열 수 있어요",
+          )
+        }
       >
         오프라인 활동 시작
       </Button>,
@@ -430,8 +446,10 @@ function ActionPanel({
         size="lg"
         block
         onClick={() =>
-          act((st) =>
-            E.reviewReport(st, p.id, true, "확인했습니다. 수고하셨어요!"),
+          act(
+            (st) =>
+              E.reviewReport(st, p.id, true, "확인했습니다. 수고하셨어요!"),
+            "리포트를 승인했어요",
           )
         }
       >
@@ -475,7 +493,7 @@ function ActionPanel({
     pending && pending.proposedBy === side
       ? `${otherName}의 응답을 기다리고 있어요.`
       : p.status === "report_submitted" && side === "club"
-        ? `${otherName}이(가) 리포트를 검토하고 있어요.`
+        ? `${josa(otherName ?? "업체", "이", "가")} 리포트를 검토하고 있어요.`
         : p.status === "confirmed" && side === "business"
           ? "동아리가 활동을 시작하면 Bump 참여 인원이 집계돼요."
           : p.status === "in_progress" && side === "business"
@@ -525,7 +543,7 @@ function ActionPanel({
           className="flex flex-col gap-4 px-3 pb-2"
           onSubmit={(e) => {
             e.preventDefault();
-            act((st) => E.counter(st, p.id, terms));
+            act((st) => E.counter(st, p.id, terms), "수정한 조건을 보냈어요");
           }}
         >
           <TermsFields value={terms} onChange={setTerms} />
@@ -557,10 +575,20 @@ function ActionPanel({
           onSubmit={(e) => {
             e.preventDefault();
             if (sheet === "revision")
-              act((st) => E.reviewReport(st, p.id, false, text));
+              act(
+                (st) => E.reviewReport(st, p.id, false, text),
+                "리포트 수정을 요청했어요",
+              );
             else if (sheet === "decline")
-              act((st) => E.decline(st, p.id, text || null));
-            else act((st) => E.cancel(st, p.id, text || null));
+              act(
+                (st) => E.decline(st, p.id, text || null),
+                "제안을 거절했어요",
+              );
+            else
+              act(
+                (st) => E.cancel(st, p.id, text || null),
+                "제휴를 취소했어요",
+              );
           }}
         >
           <Textarea

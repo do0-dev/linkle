@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import {
   Bell,
   CalendarClock,
@@ -197,14 +198,20 @@ export function DemoManage() {
                 </div>
                 <Button
                   size="sm"
-                  onClick={() => run((s) => E.decideMembership(s, m.id, true))}
+                  onClick={() => {
+                    if (run((s) => E.decideMembership(s, m.id, true)).ok)
+                      toast(`${personName(m.userId)}님 가입을 승인했어요`);
+                  }}
                 >
                   승인
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => run((s) => E.decideMembership(s, m.id, false))}
+                  onClick={() => {
+                    if (run((s) => E.decideMembership(s, m.id, false)).ok)
+                      toast("가입 신청을 거절했어요");
+                  }}
                 >
                   거절
                 </Button>
@@ -453,8 +460,10 @@ export function DemoCampaignForm() {
             activityEnd: null,
           }),
         );
-        if (r.ok) router.push("/biz");
-        else setError(r.message);
+        if (r.ok) {
+          toast("캠페인을 등록했어요");
+          router.push("/biz");
+        } else setError(r.message);
       }}
     >
       <section className="flex flex-col gap-4 bg-white px-5 py-5">

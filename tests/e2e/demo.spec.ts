@@ -230,6 +230,7 @@ test.describe("Phase 3 · 상세·탐색·MY", () => {
     await expect(page.getByText(/이번 주 Bump .*점 · \d+위/).first()).toBeVisible();
     await page.getByRole("button", { name: "안암 FC 관심 저장" }).click();
     await expect(page.getByRole("button", { name: "안암 FC 관심 해제" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("status").getByText("안암 FC를 관심 저장했어요")).toBeVisible();
     await page.goto("/my");
     await expect(page.getByRole("list", { name: "활동 배지" })).toBeVisible();
     await expect(page.getByRole("link", { name: /안암 FC/ })).toBeVisible();
@@ -247,5 +248,34 @@ test.describe("Phase 3 · 상세·탐색·MY", () => {
     await page.goto("/my");
     await expect(page.getByRole("link", { name: /부원 관리/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /활동 소식 올리기/ })).toBeVisible();
+  });
+});
+
+test.describe("Phase 4 · 데이터·검색·피드백", () => {
+  test("탐색: 확장된 동아리, 검색어 지우기, 결과 없을 때 추천 키워드", async ({ page }) => {
+    await page.goto("/explore?tab=clubs");
+    await expect(page.getByText(/^\d+개 동아리$/)).toHaveText(/2[5-9]개 동아리|3\d개 동아리/);
+    await page.goto("/explore?tab=clubs&q=테니스");
+    await expect(page.getByRole("link", { name: /세컨드서브/ })).toBeVisible();
+    await page.getByRole("link", { name: "검색어 지우기" }).click();
+    await expect(page).toHaveURL(/tab=clubs$/);
+    await page.goto("/explore?tab=clubs&q=없는키워드");
+    await expect(page.getByText("조건에 맞는 결과가 없어요")).toBeVisible();
+    await page.getByRole("link", { name: "독서" }).click();
+    await expect(page.getByRole("link", { name: /책갈피/ })).toBeVisible();
+  });
+
+  test("운영진이 소식을 올리면 결과 안내가 뜬다", async ({ page }) => {
+    await page.goto("/clubs/fairway-golf");
+    await page.getByLabel("활동 소식 올리기").fill("다음 주 라운딩 조 편성 공지 올렸어요.");
+    await page.getByRole("button", { name: "올리기" }).click();
+    await expect(page.getByRole("status").getByText("활동 소식을 올렸어요")).toBeVisible();
+  });
+
+  test("로그인 화면의 동아리 목록은 더 보기로 펼친다", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByRole("button", { name: /동아리 \d+곳 더 보기/ })).toBeVisible();
+    await page.getByRole("button", { name: /동아리 \d+곳 더 보기/ }).click();
+    await expect(page.getByRole("button", { name: /한솥/ })).toBeVisible();
   });
 });

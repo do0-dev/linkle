@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import { Info, LogIn, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -54,6 +55,7 @@ export function DemoChip() {
             onClick={() => {
               if (window.confirm("체험 데이터를 처음 상태로 되돌릴까요?")) {
                 reset();
+                toast("체험 데이터를 처음 상태로 되돌렸어요");
                 setOpen(false);
                 router.push("/");
               }

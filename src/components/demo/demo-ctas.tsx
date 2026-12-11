@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import { Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -140,8 +141,10 @@ export function DemoClubCta({
               const r = run((s) =>
                 applyToClub(s, clubId, message.trim() || null),
               );
-              if (r.ok) setOpen(false);
-              else setError(r.message);
+              if (r.ok) {
+                setOpen(false);
+                toast("가입 신청을 보냈어요. 운영진이 확인하면 알려드려요");
+              } else setError(r.message);
             }}
           >
             <label

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import {
   CalendarClock,
   Camera,
@@ -198,6 +199,7 @@ function Composer({ clubId }: { clubId: string }) {
         e.preventDefault();
         const r = run((s) => E.createPost(s, { clubId, body, image }));
         if (r.ok) {
+          toast("활동 소식을 올렸어요");
           setBody("");
           setImage(null);
           setError(null);
@@ -342,6 +344,7 @@ function PostItem({ post, canEdit }: { post: DPost; canEdit: boolean }) {
                   ) {
                     run((s) => E.deletePost(s, post.id));
                     setMenu(false);
+                    toast("게시물을 삭제했어요");
                   }
                 }}
               >
@@ -357,8 +360,10 @@ function PostItem({ post, canEdit }: { post: DPost; canEdit: boolean }) {
           onSubmit={(e) => {
             e.preventDefault();
             const r = run((s) => E.updatePost(s, post.id, draft));
-            if (r.ok) setEditing(false);
-            else setError(r.message);
+            if (r.ok) {
+              setEditing(false);
+              toast("게시물을 고쳤어요");
+            } else setError(r.message);
           }}
         >
           <Textarea

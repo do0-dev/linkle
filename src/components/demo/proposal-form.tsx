@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -111,7 +112,10 @@ function ProposalFormInner() {
       return next;
     });
     if (!r.ok) setError(r.message);
-    else router.push(`/partnerships/${newId}`);
+    else {
+      toast("제휴 제안을 보냈어요. 상대가 답하면 알림으로 알려드려요");
+      router.push(`/partnerships/${newId}`);
+    }
   };
 
   return (

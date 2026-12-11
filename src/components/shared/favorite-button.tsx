@@ -3,7 +3,8 @@
 import { Heart } from "lucide-react";
 import { isFavorite, toggleFavorite } from "@/demo/engine";
 import { useDemo } from "@/demo/store";
-import { cn } from "@/lib/utils";
+import { toast } from "@/components/ui/toast";
+import { cn, josa } from "@/lib/utils";
 
 /** 관심 저장 하트 (체험 모드: 계정별 저장) */
 export function FavoriteButton({
@@ -30,13 +31,20 @@ export function FavoriteButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        run((s) => toggleFavorite(s, kind, id));
+        const r = run((s) => toggleFavorite(s, kind, id));
+        if (r.ok)
+          toast(
+            on
+              ? `${josa(name, "을", "를")} 관심 목록에서 뺐어요`
+              : `${josa(name, "을", "를")} 관심 저장했어요`,
+            on ? {} : { action: { label: "MY에서 보기", href: "/my" } },
+          );
       }}
       className={cn(
         "flex shrink-0 items-center justify-center transition-colors",
         variant === "outline"
           ? "size-12 rounded-md border border-gray-200 bg-white hover:bg-gray-50"
-          : "size-9 rounded-full hover:bg-gray-100",
+          : "size-11 rounded-full hover:bg-gray-100",
         className,
       )}
     >

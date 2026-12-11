@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { BIZ, CLUB, DEMO_ACCOUNTS, PARTNERSHIP } from "@/lib/demo/fixtures";
+import { BIZ, CLUB, DEMO_ACCOUNTS, demoTable, PARTNERSHIP } from "@/lib/demo/fixtures";
 import { closePool, createUser, hasDb, tx } from "./helpers";
 
 const MEMBER = DEMO_ACCOUNTS.member.id;
@@ -13,11 +13,11 @@ describe.skipIf(!hasDb)("RLS · 비로그인(anon)", () => {
   it("공개 동아리·공개 캠페인·업체는 볼 수 있다", () =>
     tx(async (t) => {
       await t.as(null);
-      expect((await t.q("select id from clubs")).length).toBe(8);
+      expect((await t.q("select id from clubs")).length).toBe(demoTable("clubs").length);
       const campaigns = await t.q<{ status: string }>("select status from campaigns");
       expect(campaigns.length).toBeGreaterThan(0);
       expect(campaigns.every((c) => c.status === "open" || c.status === "closed")).toBe(true);
-      expect((await t.q("select id from businesses")).length).toBe(6);
+      expect((await t.q("select id from businesses")).length).toBe(demoTable("businesses").length);
     }));
 
   it("제휴·멤버십·프로필·Bump 기록에는 접근할 수 없다", () =>
@@ -99,7 +99,7 @@ describe.skipIf(!hasDb)("RLS · 조직별 권한 분리", () => {
       expect(await t.q(`select id from partnerships where id = $1`, [PARTNERSHIP.fairwaySwinglab])).toHaveLength(1);
       expect(await t.q(`select id from partnerships where id = $1`, [PARTNERSHIP.runningFiton])).toHaveLength(0);
       await t.as(ADMIN);
-      expect((await t.q(`select id from partnerships`)).length).toBe(3);
+      expect((await t.q(`select id from partnerships`)).length).toBe(demoTable("partnerships").length);
     }));
 
   it("업체는 Bump 개인 기록 대신 집계만 받는다", () =>

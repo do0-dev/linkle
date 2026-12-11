@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import {
   Bell,
   CalendarClock,
@@ -448,6 +449,7 @@ function Footer() {
           onClick={() => {
             if (window.confirm("체험 데이터를 처음 상태로 되돌릴까요?")) {
               reset();
+              toast("체험 데이터를 처음 상태로 되돌렸어요");
               router.push("/");
             }
           }}

@@ -40,6 +40,10 @@ type Option = {
 };
 
 /** 운영진/업체 권한이 있는 사용자(체험 모드는 모두)에게 보인다. */
+/** 그룹별로 처음에 보여 줄 개수 (나머지는 더 보기) */
+const COLLAPSE_AT: Record<string, number> = { "동아리 운영진": 8, 제휴업체: 6 };
+const limitOf = (label: string) => COLLAPSE_AT[label] ?? 99;
+
 export function ContextSwitcher({
   viewer,
   variant = "pill",
@@ -48,6 +52,7 @@ export function ContextSwitcher({
   variant?: "pill" | "row";
 }) {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const router = useRouter();
   const { run } = useDemo();
   const demo = isDemoMode();
@@ -157,7 +162,14 @@ export function ContextSwitcher({
               {g.label}
             </p>
             <ul className="flex flex-col">
-              {g.options.map((o) => {
+              {(expanded[g.label] || g.options.length <= limitOf(g.label) + 2
+                ? g.options
+                : g.options.filter(
+                    (o, i) =>
+                      i < limitOf(g.label) ||
+                      sameContext(o.ctx, viewer.context),
+                  )
+              ).map((o) => {
                 const selected = sameContext(o.ctx, viewer.context);
                 const inner = (
                   <>
@@ -216,6 +228,15 @@ export function ContextSwitcher({
                 );
               })}
             </ul>
+            {!expanded[g.label] && g.options.length > limitOf(g.label) + 2 && (
+              <button
+                type="button"
+                onClick={() => setExpanded((e) => ({ ...e, [g.label]: true }))}
+                className="mx-3 mt-1 flex h-10 items-center text-label font-semibold text-brand-700"
+              >
+                {g.options.length - limitOf(g.label)}곳 더 보기
+              </button>
+            )}
           </div>
         ))}
         {demo && (
