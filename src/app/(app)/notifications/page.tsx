@@ -10,13 +10,15 @@ import { cn, relativeTime } from "@/lib/utils";
 import { markAllNotificationsRead } from "@/server/actions/profile";
 import { listNotifications } from "@/server/queries/member";
 import { getViewer } from "@/server/viewer";
+import { DemoNotifications } from "@/components/demo/demo-org";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "알림" };
 
 export default function NotificationsPage() {
   return (
     <>
-      <AppHeader title="알림" backHref="/my" tools={false} />
+      <AppHeader title="알림" backHref="/my" />
       <Suspense fallback={<ListSkeleton rows={5} />}>
         <Content />
       </Suspense>
@@ -25,6 +27,7 @@ export default function NotificationsPage() {
 }
 
 async function Content() {
+  if (!isSupabaseConfigured()) return <DemoNotifications />;
   const viewer = await getViewer();
   if (!viewer) {
     return (

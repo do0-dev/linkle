@@ -10,6 +10,8 @@ import { Section } from "@/components/ui/section";
 import { ListSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { BUSINESS_CATEGORY_LABEL } from "@/lib/domain/labels";
 import { getBusinessBySlug, listBusinessCampaigns } from "@/server/queries/public";
+import { DemoBusinessCta } from "@/components/demo/demo-ctas";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export default function BusinessPage({ params }: PageProps<"/businesses/[slug]">) {
   return (
@@ -87,6 +89,7 @@ async function BusinessContent({ params }: { params: PageProps<"/businesses/[slu
           <Campaigns businessId={b.id} />
         </Suspense>
       </Section>
+      {!isSupabaseConfigured() && <DemoBusinessCta businessId={b.id} />}
     </>
   );
 }

@@ -1,8 +1,11 @@
+import { DemoAuthNotice } from "@/components/demo/demo-auth-notice";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SignupForm } from "./signup-form";
 
 export const metadata = { title: "회원가입" };
 
 export default function SignupPage() {
+  if (!isSupabaseConfigured()) return <DemoAuthNotice />;
   return (
     <>
       <h1 className="text-display font-bold text-gray-900">회원가입</h1>

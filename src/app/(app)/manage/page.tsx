@@ -10,6 +10,8 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { formatDate, formatTime } from "@/lib/utils";
 import { getClubDashboard } from "@/server/queries/org";
 import { getViewer } from "@/server/viewer";
+import { DemoManage } from "@/components/demo/demo-org";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "동아리 운영" };
 
@@ -25,6 +27,7 @@ export default function ManagePage() {
 }
 
 async function Content() {
+  if (!isSupabaseConfigured()) return <DemoManage />;
   const viewer = await getViewer();
   if (!viewer) redirect("/login?next=/manage");
   if (viewer.context.kind !== "club") {

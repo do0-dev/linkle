@@ -8,7 +8,7 @@ import { isActive, navItemsFor } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { ContextSwitcher } from "./context-switcher";
 import { Logo } from "./logo";
-import { useNavViewer } from "./nav-context";
+import { isDemoMode, useNavViewer } from "./nav-context";
 import { NAV_ICONS } from "./nav-icons";
 
 /** 데스크톱(lg 이상) 전용 좌측 내비게이션 */
@@ -73,7 +73,7 @@ function SidebarBody({
         </ul>
       </nav>
       <div className="mt-auto px-3">
-        {resolved && !viewer && (
+        {resolved && !viewer && !isDemoMode() && (
           <div className="flex flex-col gap-2">
             <p className="text-label text-gray-500">로그인하면 가입 신청, Bump 인증, 제휴 제안을 할 수 있어요.</p>
             <Button asChild block>

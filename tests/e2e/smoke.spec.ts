@@ -6,6 +6,8 @@ test.describe("공개 탐색 (비로그인)", () => {
     await expect(page.getByRole("heading", { name: "마감 임박 협찬·제휴" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "부원 모집 중인 동아리" })).toBeVisible();
     await expect(page.getByText("데모").first()).toBeVisible();
+    await expect(page.getByText("체험 모드")).toBeVisible();
+    await expect(page.getByText("세종")).toHaveCount(0);
   });
 
   test("탐색: 탭 전환·필터·검색이 URL 상태로 동작한다", async ({ page }) => {
@@ -48,18 +50,9 @@ test.describe("공개 탐색 (비로그인)", () => {
     await expect(page.getByText("페이지를 찾을 수 없어요")).toBeVisible();
   });
 
-  test("로그인 필요 화면은 로그인 안내를 보여준다", async ({ page }) => {
-    await page.goto("/bump");
-    await expect(page.getByText("로그인하고 Bump 하세요")).toBeVisible();
-  });
-
-  test("회원가입: 필수 약관 미동의 시 오류 (서버 검증)", async ({ page }) => {
-    await page.goto("/signup");
-    await page.getByLabel("이름(활동명)").fill("테스트");
-    await page.getByLabel("이메일").fill("e2e@example.com");
-    await page.getByLabel("비밀번호").fill("password123");
-    await page.getByRole("button", { name: "가입하기" }).click();
-    await expect(page.getByText("필수 약관에 동의해 주세요.")).toBeVisible();
+  test("체험 모드: 로그인 화면 대신 체험 안내", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByRole("heading", { name: "로그인 없이 체험해 보세요" })).toBeVisible();
   });
 });
 

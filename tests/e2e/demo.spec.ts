@@ -1,0 +1,107 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// 체험 모드(로그인 없음) 핵심 흐름. 상태는 브라우저 컨텍스트(localStorage)마다 새로 시작한다.
+
+async function switchRole(page: Page, option: RegExp) {
+  await page.getByRole("button", { name: /역할 바꾸기/ }).filter({ visible: true }).first().click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: option }).click();
+  await expect(sheet).toBeHidden();
+}
+
+test.describe("체험 모드 · 역할 전환", () => {
+  test("부원 → 동아리 운영진 → 업체로 바꾸면 내비게이션이 바뀐다", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("이서준님, 안녕하세요")).toBeVisible();
+    await switchRole(page, /^페어웨이/);
+    await expect(page).toHaveURL(/\/manage$/);
+    await expect(page.getByRole("heading", { name: "페어웨이" })).toBeVisible();
+    await switchRole(page, /^스윙랩 스크린골프/);
+    await expect(page).toHaveURL(/\/biz$/);
+    await expect(page.getByRole("heading", { name: "스윙랩 스크린골프" })).toBeVisible();
+  });
+});
+
+test.describe("체험 모드 · 제휴", () => {
+  test("동아리가 캠페인에 신청 → 업체가 합의 → 확정", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^주사위/);
+    await page.goto("/campaigns/ca000000-0000-4000-8000-000000000004");
+    await page.getByRole("link", { name: "제휴 신청서 작성하기" }).click();
+    await expect(page.getByLabel("협찬 품목·서비스")).toHaveValue("스터디룸 무료 대관");
+    await page.getByRole("button", { name: "제안 보내기" }).click();
+    await expect(page).toHaveURL(/\/partnerships\/[0-9a-f-]{36}$/);
+    await expect(page.getByText("응답을 기다리고 있어요")).toBeVisible();
+
+    await page.getByRole("button", { name: /모닝브루 커피 역할로 응답해보기/ }).click();
+    await page.getByRole("button", { name: "이 조건으로 합의하기" }).click();
+    await expect(page.getByText("제휴 확정").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /합의된 조건 · v1/ })).toBeVisible();
+  });
+
+  test("리포트 작성·제출 → 업체 수정 요청 → 재제출 → 승인", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^페어웨이/);
+    await page.goto("/partnerships/da000000-0000-4000-8000-000000000001");
+    await page.getByLabel("활동 결과 설명").fill("정기 라운딩 1회차에 18명이 참여했고 클리닉을 진행했어요.");
+    await page.getByLabel("노출·도달 수").fill("1500");
+    await page.getByRole("button", { name: "제출하기" }).click();
+    await expect(page.getByText(/리포트를 검토하고 있어요/)).toBeVisible();
+
+    await switchRole(page, /^스윙랩 스크린골프/);
+    await page.goto("/partnerships/da000000-0000-4000-8000-000000000001");
+    await page.getByRole("button", { name: "수정 요청" }).click();
+    await page.getByRole("dialog").getByRole("textbox").fill("단체 사진을 추가해 주세요");
+    await page.getByRole("button", { name: "수정 요청 보내기" }).click();
+    await expect(page.getByText("리포트 수정 요청").first()).toBeVisible();
+
+    await switchRole(page, /^페어웨이/);
+    await page.goto("/partnerships/da000000-0000-4000-8000-000000000001");
+    await expect(page.getByText("업체 수정 요청: 단체 사진을 추가해 주세요")).toBeVisible();
+    await page.getByRole("button", { name: "제출하기" }).click();
+
+    await switchRole(page, /^스윙랩 스크린골프/);
+    await page.goto("/partnerships/da000000-0000-4000-8000-000000000001/report");
+    await expect(page.getByText("1,500 (직접 입력)")).toBeVisible();
+    await expect(page.getByText(/자동\(QR\+위치\) \d+건/)).toBeVisible();
+    await page.getByRole("button", { name: "승인 · 제휴 완료" }).click();
+    await expect(page.getByText("제휴 완료").first()).toBeVisible();
+  });
+});
+
+test.describe("체험 모드 · Bump", () => {
+  test.use({ geolocation: { latitude: 37.5864, longitude: 127.0291, accuracy: 20 }, permissions: ["geolocation"] });
+
+  test("부원: 체험 세션에서 QR 확인 → 위치 확인 → 인증 완료, 재인증 불가", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /지금 Bump 해보기/ }).click();
+    await page.getByRole("button", { name: /체험 세션: QR 확인을 체험용으로/ }).click();
+    await expect(page.getByText("Bump 완료")).toBeVisible();
+    await page.goto("/bump");
+    await expect(page.getByText("인증 완료").first()).toBeVisible();
+  });
+
+  test("운영진: 현재 위치로 세션 열기 → 15초 QR 표시 → 부원이 링크로 인증", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^페어웨이/);
+    await page.goto("/bump/sessions/new");
+    await page.getByRole("button", { name: "현재 위치로 설정" }).click();
+    await expect(page.getByText(/설정됨/)).toBeVisible();
+    await page.getByRole("button", { name: "세션 열기" }).click();
+    await expect(page).toHaveURL(/\/bump\/sessions\//);
+    const qr = page.getByRole("img", { name: /15초마다 바뀌는 Bump 인증 QR/ });
+    await expect(qr).toBeVisible();
+    await expect(page.getByText(/초 후 새 QR/)).toBeVisible();
+
+    // QR 이 담은 링크로 부원 인증 (카메라 앱으로 찍은 것과 같은 진입)
+    const link = await qr.getAttribute("data-token-url");
+    expect(link).toMatch(/\/bump\/scan\?t=D1\./);
+    await switchRole(page, /^이서준/);
+    await page.goto(link!);
+    await expect(page.getByText("Bump 완료")).toBeVisible();
+
+    // 같은 QR 재사용 → 이미 인증
+    await page.goto(link!);
+    await expect(page.getByText("이미 Bump 했어요")).toBeVisible();
+  });
+});

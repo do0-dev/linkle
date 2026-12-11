@@ -16,6 +16,7 @@ import { formatDate, relativeTime } from "@/lib/utils";
 import { getClubActivityStats, getClubBySlug, listClubPosts, type ClubDetail } from "@/server/queries/public";
 import { getViewer } from "@/server/viewer";
 import { JoinSheet } from "./join-cta";
+import { DemoClubCta } from "@/components/demo/demo-ctas";
 
 export default function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
   return (
@@ -134,7 +135,7 @@ async function RecentPosts({ clubId }: { clubId: string }) {
 }
 
 async function JoinArea({ club }: { club: ClubDetail }) {
-  if (!isSupabaseConfigured()) return null;
+  if (!isSupabaseConfigured()) return <DemoClubCta clubId={club.id} clubName={club.name} recruiting={club.isRecruiting} />;
   const viewer = await getViewer();
   if (!viewer) {
     return (

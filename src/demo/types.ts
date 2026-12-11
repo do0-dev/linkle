@@ -1,0 +1,184 @@
+// 체험 모드 상태. 실서비스 DB 스키마(supabase/migrations)를 화면에 필요한 만큼 단순화한 구조다.
+// 데이터는 방문자 기기(localStorage)에만 저장되며 서버로 전송되지 않는다.
+import type { ActiveContext } from "@/lib/domain/context";
+import type { BusinessCategory, ClubCategory, PartnershipType } from "@/lib/domain/labels";
+import type { PartnershipStatus, PartySide } from "@/lib/domain/partnership";
+
+export type DMembership = {
+  id: string;
+  clubId: string;
+  userId: string;
+  role: "owner" | "manager" | "member";
+  status: "pending" | "approved" | "rejected" | "left";
+  message: string | null;
+  at: string;
+};
+
+export type DPartnership = {
+  id: string;
+  clubId: string;
+  businessId: string;
+  campaignId: string | null;
+  type: PartnershipType;
+  title: string;
+  message: string | null;
+  initiatedBy: PartySide;
+  status: PartnershipStatus;
+  currentTermsId: string | null;
+  confirmedAt: string | null;
+  completedAt: string | null;
+  closedReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TermsInput = {
+  sponsoredItems: string;
+  quantity: number | null;
+  valueKrw: number | null;
+  activityDate: string | null;
+  targetParticipants: number | null;
+  snsPosts: number;
+  productPhotos: number;
+  otherConditions: string | null;
+  submissionDeadline: string | null;
+  note: string | null;
+};
+
+export type DTerms = TermsInput & {
+  id: string;
+  partnershipId: string;
+  version: number;
+  proposedBy: PartySide;
+  status: "proposed" | "accepted" | "rejected" | "superseded";
+  createdAt: string;
+  respondedAt: string | null;
+};
+
+export type DHistory = {
+  id: string;
+  partnershipId: string;
+  from: PartnershipStatus | null;
+  to: PartnershipStatus;
+  side: PartySide | null;
+  note: string | null;
+  at: string;
+};
+
+export type DReport = {
+  partnershipId: string;
+  status: "draft" | "submitted" | "revision_requested" | "approved";
+  summary: string;
+  selfReach: number | null;
+  selfNote: string | null;
+  feedback: string | null;
+  revisionCount: number;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+};
+
+export type DEvidence = {
+  id: string;
+  partnershipId: string;
+  type: "product_photo" | "group_photo" | "sns_post";
+  url: string | null;
+  image: string | null; // 축소한 data URL (기기 내 저장)
+  caption: string | null;
+  at: string;
+};
+
+export type DMessage = { id: string; partnershipId: string; side: PartySide; author: string; body: string; at: string };
+
+export type DSession = {
+  id: string;
+  clubId: string;
+  partnershipId: string | null;
+  title: string;
+  placeName: string | null;
+  lat: number | null;
+  lng: number | null;
+  radiusM: number;
+  maxAccuracyM: number;
+  opensAt: string;
+  closesAt: string;
+  expected: number | null;
+  status: "scheduled" | "active" | "ended" | "cancelled";
+  startedAt: string | null;
+  endedAt: string | null;
+  /** 체험용: 활동 장소 좌표가 없으면 첫 위치 측정 지점을 활동 장소로 사용 (화면에 명시) */
+  anchorOnFirstCheckin: boolean;
+  /** 다른 기기의 운영진 QR로 알게 된 세션 */
+  external: boolean;
+};
+
+export type DCheckin = {
+  id: string;
+  sessionId: string;
+  clubId: string;
+  userId: string;
+  method: "qr_gps" | "manual";
+  distanceM: number | null;
+  accuracyM: number | null;
+  at: string;
+  manualReason: string | null;
+  approvedBy: string | null;
+};
+
+export type DManualRequest = {
+  id: string;
+  sessionId: string;
+  clubId: string;
+  userId: string;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  at: string;
+  decidedAt: string | null;
+  note: string | null;
+};
+
+export type DCampaign = {
+  id: string;
+  businessId: string;
+  title: string;
+  type: PartnershipType;
+  summary: string;
+  description: string | null;
+  offerItems: string;
+  offerValueKrw: number | null;
+  quantity: number | null;
+  targetCategories: ClubCategory[];
+  targetRegions: string[];
+  minMembers: number | null;
+  targetParticipants: number | null;
+  snsPostsRequired: number;
+  productPhotosRequired: number;
+  slots: number | null;
+  applyDeadline: string | null;
+  activityStart: string | null;
+  activityEnd: string | null;
+  status: "open" | "closed";
+  createdAt: string;
+};
+
+export type DNotification = { id: string; to: string; title: string; body: string | null; link: string | null; at: string; read: boolean };
+
+export type DemoState = {
+  v: 1;
+  createdAt: string;
+  role: ActiveContext;
+  memberships: DMembership[];
+  partnerships: DPartnership[];
+  terms: DTerms[];
+  history: DHistory[];
+  reports: DReport[];
+  evidence: DEvidence[];
+  messages: DMessage[];
+  sessions: DSession[];
+  checkins: DCheckin[];
+  manualRequests: DManualRequest[];
+  campaigns: DCampaign[];
+  notifications: DNotification[];
+  seq: number;
+};
+
+export type OrgRef = { id: string; slug: string; name: string; category: ClubCategory | BusinessCategory; region: string };

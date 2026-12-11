@@ -15,6 +15,8 @@ import { formatDate, relativeTime } from "@/lib/utils";
 import { listMyBenefits } from "@/server/queries/member";
 import { listPartnerships, type PartnershipListItem } from "@/server/queries/org";
 import { getViewer } from "@/server/viewer";
+import { DemoPartnerships } from "@/components/demo/demo-partnerships";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "제휴" };
 
@@ -30,6 +32,7 @@ export default function PartnershipsPage() {
 }
 
 async function Content() {
+  if (!isSupabaseConfigured()) return <DemoPartnerships />;
   const viewer = await getViewer();
   if (!viewer) {
     return (
@@ -122,7 +125,6 @@ function OrgPartnerships({ items, side, orgName }: { items: PartnershipListItem[
           <List items={closed} />
         </Section>
       )}
-      <p className="px-5 py-3 text-caption text-gray-500">제휴 상세 화면(조건 협의·리포트)은 다음 업데이트에서 열려요.</p>
     </div>
   );
 }

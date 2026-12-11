@@ -17,6 +17,8 @@ import {
 } from "@/lib/domain/labels";
 import { cn } from "@/lib/utils";
 import { listBusinesses, listClubs, listOpenCampaigns } from "@/server/queries/public";
+import { DemoCreatedCampaigns } from "@/components/demo/demo-org";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "탐색" };
 
@@ -190,6 +192,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/explore">["
     const now = new Date();
     return (
       <>
+        {!isSupabaseConfigured() && <DemoCreatedCampaigns />}
         <ResultCount n={items.length} unit="개 캠페인" />
         <RowList>
           {items.map((c) => (

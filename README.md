@@ -11,12 +11,14 @@
 - Node.js 20.9 이상 (22 권장), npm
 - Supabase: 로컬 개발은 [Supabase CLI](https://supabase.com/docs/guides/local-development) + Docker, 또는 supabase.com 프로젝트
 
-## 1) 바로 화면 보기 — 미리보기 모드 (DB 없이)
+## 1) 바로 써보기 — 체험 모드 (DB 없이, 로그인 없이)
 ```bash
 npm install
 npm run dev        # http://localhost:3000
 ```
-환경변수가 없으면 가상 데모 데이터를 읽기 전용으로 보여줍니다(상단 배너 표시). 로그인·신청은 동작하지 않습니다.
+Supabase 환경변수가 없으면 **체험 모드**로 실행됩니다. 상단 역할 버튼으로 부원·동아리 운영진·업체를 바꿔가며 가입, 제휴 제안·협의, Bump 인증, 리포트 작성·검토까지 모두 써볼 수 있고, 데이터는 브라우저(localStorage)에만 저장됩니다. 배포 주소: https://linkle-pablo1128-5138s-projects.vercel.app
+
+> 위치(Bump)·카메라(QR 스캔)는 https 또는 localhost 에서만 동작합니다.
 
 ## 2) 로컬 Supabase 로 전체 기능 실행 (권장)
 ```bash

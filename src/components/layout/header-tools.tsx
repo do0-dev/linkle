@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { ContextSwitcher } from "./context-switcher";
-import { useNavViewer } from "./nav-context";
+import { isDemoMode, useNavViewer } from "./nav-context";
 
 export function HeaderTools() {
   return (
@@ -17,6 +17,7 @@ export function HeaderTools() {
 
 function Resolved() {
   const viewer = useNavViewer();
+  if (!viewer && isDemoMode()) return <div className="h-8 w-8" />;
   if (!viewer) {
     return (
       <Button asChild size="sm" variant="secondary">

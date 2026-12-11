@@ -9,6 +9,8 @@ import { ListSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { listClubs, listOpenCampaigns } from "@/server/queries/public";
 import { getMemberHome } from "@/server/queries/member";
 import { getViewer } from "@/server/viewer";
+import { DemoGreeting } from "@/components/demo/demo-greeting";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { formatDate, formatTime } from "@/lib/utils";
 
 export default function HomePage() {
@@ -35,6 +37,7 @@ export default function HomePage() {
 }
 
 async function Greeting() {
+  if (!isSupabaseConfigured()) return <DemoGreeting />;
   const viewer = await getViewer();
   if (!viewer) {
     return (

@@ -11,6 +11,8 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { formatDate, formatTime } from "@/lib/utils";
 import { getMyBumpStats, listMySessions, type SessionSummary } from "@/server/queries/member";
 import { getViewer } from "@/server/viewer";
+import { DemoBumpHome } from "@/components/demo/bump-home";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "Bump" };
 
@@ -26,6 +28,7 @@ export default function BumpPage() {
 }
 
 async function BumpContent() {
+  if (!isSupabaseConfigured()) return <DemoBumpHome />;
   const viewer = await getViewer();
   if (!viewer) {
     return (

@@ -1,3 +1,5 @@
+import { DemoAuthNotice } from "@/components/demo/demo-auth-notice";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,6 +12,7 @@ import { OnboardingForm } from "./onboarding-form";
 export const metadata = { title: "프로필 설정" };
 
 export default function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
+  if (!isSupabaseConfigured()) return <DemoAuthNotice />;
   return (
     <>
       <h1 className="text-display font-bold text-gray-900">반가워요!</h1>

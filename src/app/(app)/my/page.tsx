@@ -11,6 +11,8 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { signOut } from "@/server/actions/auth";
 import { getMyBumpStats } from "@/server/queries/member";
 import { getViewer } from "@/server/viewer";
+import { DemoMy } from "@/components/demo/demo-org";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "MY" };
 
@@ -29,6 +31,7 @@ export default function MyPage() {
 }
 
 async function Content() {
+  if (!isSupabaseConfigured()) return <DemoMy />;
   const viewer = await getViewer();
   if (!viewer) {
     return (

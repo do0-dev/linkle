@@ -15,6 +15,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { formatDate, formatDday } from "@/lib/utils";
 import { getCampaign, type CampaignDetail } from "@/server/queries/public";
 import { getViewer } from "@/server/viewer";
+import { DemoCampaignCta } from "@/components/demo/demo-ctas";
+import { DemoCreatedCampaign } from "@/components/demo/demo-org";
 
 export default function CampaignPage({ params }: PageProps<"/campaigns/[id]">) {
   return (
@@ -35,6 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/campaigns/[id]">)
 async function CampaignContent({ params }: { params: PageProps<"/campaigns/[id]">["params"] }) {
   const { id } = await params;
   const c = await getCampaign(id);
+  if (!c && !isSupabaseConfigured()) return <DemoCreatedCampaign id={id} />;
   if (!c) notFound();
   const dday = formatDday(c.applyDeadline);
   const closed = c.status !== "open" || dday === "마감";
@@ -119,10 +122,14 @@ async function CampaignContent({ params }: { params: PageProps<"/campaigns/[id]"
         </Section>
       )}
 
-      {!closed && (
-        <Suspense fallback={null}>
-          <ApplyArea campaign={c} />
-        </Suspense>
+      {!isSupabaseConfigured() ? (
+        <DemoCampaignCta campaignId={c.id} businessId={c.business.id} closed={closed} />
+      ) : (
+        !closed && (
+          <Suspense fallback={null}>
+            <ApplyArea campaign={c} />
+          </Suspense>
+        )
       )}
     </>
   );

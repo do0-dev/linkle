@@ -11,6 +11,8 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { formatDday } from "@/lib/utils";
 import { getBusinessDashboard } from "@/server/queries/org";
 import { getViewer } from "@/server/viewer";
+import { DemoBiz } from "@/components/demo/demo-org";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "업체 대시보드" };
 
@@ -28,6 +30,7 @@ export default function BizPage() {
 }
 
 async function Content() {
+  if (!isSupabaseConfigured()) return <DemoBiz />;
   const viewer = await getViewer();
   if (!viewer) redirect("/login?next=/biz");
   if (viewer.context.kind !== "business") {
