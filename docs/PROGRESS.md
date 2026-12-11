@@ -1,6 +1,14 @@
 # 진행 상황
 
-마지막 갱신: 2026-12-11 · 현재 단계: **Phase 1 완료 → Phase 2 준비**
+마지막 갱신: 2026-12-12 · 현재 단계: **Phase 1 완료 → Phase 2 준비**
+
+## 배포
+- GitHub: `do0-dev/linkle` (private, main)
+- Vercel: 프로젝트 `linkle` → https://linkle-pablo1128-5138s-projects.vercel.app (main 푸시 시 자동 배포)
+  - Deployment Protection: Vercel Authentication 은 Preview 배포에만 적용, Production 은 공개 (발표 시연용)
+  - Hobby 플랜은 커밋 작성자가 계정 소유자 GitHub 계정이어야 자동 배포된다
+- Supabase: 미연결 (Vercel 환경변수 없음 → 미리보기 모드로 동작)
+- 데모 데이터: 서울·고려대 기준 (2026-12-12 변경)
 
 ## 완료 (실제로 동작·검증됨)
 | 영역 | 내용 | 검증 |
