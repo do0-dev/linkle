@@ -1,5 +1,11 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// globals.css 의 글자 크기 토큰(text-body 등)을 글자 크기로 알려 준다.
+// 알려 주지 않으면 tailwind-merge 가 색으로 착각해 text-white 같은 색 클래스를 지운다.
+const twMerge = extendTailwindMerge({
+  extend: { theme: { text: ["caption", "label", "body", "title", "heading", "display"] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
