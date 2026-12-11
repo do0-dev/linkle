@@ -10,9 +10,25 @@ async function switchRole(page: Page, option: RegExp) {
 }
 
 test.describe("체험 모드 · 역할 전환", () => {
+  test("첫 화면은 페어웨이 운영진(김도영), 부원에게는 협찬 캠페인이 보이지 않는다", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("김도영님, 안녕하세요")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "지금 할 일 1" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "마감 임박 협찬·제휴" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "동아리 소식" })).toBeVisible();
+
+    await switchRole(page, /^이지훈/);
+    await expect(page.getByText("이지훈님, 안녕하세요")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "부원 모집 중인 동아리" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "마감 임박 협찬·제휴" })).toHaveCount(0);
+    await page.goto("/explore?tab=campaigns");
+    await expect(page.getByText("협찬·제휴는 운영진 화면이에요")).toBeVisible();
+  });
+
   test("부원 → 동아리 운영진 → 업체로 바꾸면 내비게이션이 바뀐다", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("이서준님, 안녕하세요")).toBeVisible();
+    await switchRole(page, /^이지훈/);
+    await expect(page.getByText("이지훈님, 안녕하세요")).toBeVisible();
     await switchRole(page, /^페어웨이/);
     await expect(page).toHaveURL(/\/manage$/);
     await expect(page.getByRole("heading", { name: "페어웨이" })).toBeVisible();
@@ -74,6 +90,7 @@ test.describe("체험 모드 · Bump", () => {
 
   test("부원: 체험 세션에서 QR 확인 → 위치 확인 → 인증 완료, 재인증 불가", async ({ page }) => {
     await page.goto("/");
+    await switchRole(page, /^이지훈/);
     await page.getByRole("link", { name: /지금 Bump 해보기/ }).click();
     await page.getByRole("button", { name: /체험 세션: QR 확인을 체험용으로/ }).click();
     await expect(page.getByText("Bump 완료")).toBeVisible();
@@ -96,7 +113,7 @@ test.describe("체험 모드 · Bump", () => {
     // QR 이 담은 링크로 부원 인증 (카메라 앱으로 찍은 것과 같은 진입)
     const link = await qr.getAttribute("data-token-url");
     expect(link).toMatch(/\/bump\/scan\?t=D1\./);
-    await switchRole(page, /^이서준/);
+    await switchRole(page, /^이지훈/);
     await page.goto(link!);
     await expect(page.getByText("Bump 완료")).toBeVisible();
 

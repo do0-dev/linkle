@@ -1,7 +1,13 @@
 import { Badge } from "@/components/ui/badge";
-import { PARTNERSHIP_STATUS_LABEL, type PartnershipStatus } from "@/lib/domain/partnership";
+import {
+  PARTNERSHIP_STATUS_LABEL,
+  type PartnershipStatus,
+} from "@/lib/domain/partnership";
 
-const TONE: Record<PartnershipStatus, "neutral" | "brand" | "success" | "warning" | "danger" | "outline"> = {
+const TONE: Record<
+  PartnershipStatus,
+  "neutral" | "brand" | "success" | "warning" | "danger" | "outline"
+> = {
   proposed: "warning",
   negotiating: "warning",
   confirmed: "brand",
@@ -13,7 +19,11 @@ const TONE: Record<PartnershipStatus, "neutral" | "brand" | "success" | "warning
   cancelled: "outline",
 };
 
-export function PartnershipStatusBadge({ status }: { status: PartnershipStatus }) {
+export function PartnershipStatusBadge({
+  status,
+}: {
+  status: PartnershipStatus;
+}) {
   return (
     <Badge tone={TONE[status]} size="md">
       {PARTNERSHIP_STATUS_LABEL[status]}

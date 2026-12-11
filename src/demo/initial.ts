@@ -136,7 +136,7 @@ export function createInitialState(now: Date = new Date()): DemoState {
   return {
     v: 1,
     createdAt: iso,
-    role: { kind: "member" },
+    role: { kind: "club", clubId: CLUB.fairway },
     memberships,
     partnerships,
     terms,

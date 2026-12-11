@@ -2,7 +2,12 @@ import { Search, SearchX } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/layout/app-header";
-import { BusinessRow, CampaignRow, ClubRow, RowList } from "@/components/shared/list-items";
+import {
+  BusinessRow,
+  CampaignRow,
+  ClubRow,
+  RowList,
+} from "@/components/shared/list-items";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { ListSkeleton, Skeleton } from "@/components/ui/skeleton";
@@ -16,24 +21,39 @@ import {
   type PartnershipType,
 } from "@/lib/domain/labels";
 import { cn } from "@/lib/utils";
-import { listBusinesses, listClubs, listOpenCampaigns } from "@/server/queries/public";
+import {
+  listBusinesses,
+  listClubs,
+  listOpenCampaigns,
+} from "@/server/queries/public";
 import { DemoCreatedCampaigns } from "@/components/demo/demo-org";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { DemoRoleGate } from "@/components/demo/role-gate";
 
 export const metadata = { title: "탐색" };
 
 type Tab = "clubs" | "campaigns" | "businesses";
-type Params = { tab: Tab; q?: string; category?: string; type?: PartnershipType; recruiting?: boolean };
+type Params = {
+  tab: Tab;
+  q?: string;
+  category?: string;
+  type?: PartnershipType;
+  recruiting?: boolean;
+};
 
 function parse(sp: Record<string, string | string[] | undefined>): Params {
-  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  const one = (k: string) =>
+    typeof sp[k] === "string" ? (sp[k] as string) : undefined;
   const tab = one("tab");
   const type = one("type");
   return {
     tab: tab === "campaigns" || tab === "businesses" ? tab : "clubs",
     q: one("q")?.slice(0, 40),
     category: one("category"),
-    type: type === "product_sponsorship" || type === "venue_partnership" ? type : undefined,
+    type:
+      type === "product_sponsorship" || type === "venue_partnership"
+        ? type
+        : undefined,
     recruiting: one("recruiting") === "1",
   };
 }
@@ -71,17 +91,37 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "businesses", label: "업체" },
 ];
 
-async function Controls({ searchParams }: { searchParams: PageProps<"/explore">["searchParams"] }) {
+async function Controls({
+  searchParams,
+}: {
+  searchParams: PageProps<"/explore">["searchParams"];
+}) {
   const p = parse(await searchParams);
   const chips: { key: string | undefined; label: string; href: string }[] =
     p.tab === "businesses"
       ? [
-          { key: undefined, label: "전체", href: href(p, { category: undefined }) },
-          ...BUSINESS_CATEGORIES.map((c) => ({ key: c, label: BUSINESS_CATEGORY_LABEL[c], href: href(p, { category: c }) })),
+          {
+            key: undefined,
+            label: "전체",
+            href: href(p, { category: undefined }),
+          },
+          ...BUSINESS_CATEGORIES.map((c) => ({
+            key: c,
+            label: BUSINESS_CATEGORY_LABEL[c],
+            href: href(p, { category: c }),
+          })),
         ]
       : [
-          { key: undefined, label: "전체", href: href(p, { category: undefined }) },
-          ...CLUB_CATEGORIES.map((c) => ({ key: c, label: CLUB_CATEGORY_LABEL[c], href: href(p, { category: c }) })),
+          {
+            key: undefined,
+            label: "전체",
+            href: href(p, { category: undefined }),
+          },
+          ...CLUB_CATEGORIES.map((c) => ({
+            key: c,
+            label: CLUB_CATEGORY_LABEL[c],
+            href: href(p, { category: c }),
+          })),
         ];
 
   return (
@@ -92,47 +132,97 @@ async function Controls({ searchParams }: { searchParams: PageProps<"/explore">[
           검색어
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-gray-400"
+            aria-hidden
+          />
           <Input
             id="explore-q"
             name="q"
             type="search"
             enterKeyHint="search"
             defaultValue={p.q}
-            placeholder={p.tab === "clubs" ? "동아리 이름, 활동 키워드" : p.tab === "campaigns" ? "제품, 업체, 혜택" : "업체 이름"}
+            placeholder={
+              p.tab === "clubs"
+                ? "동아리 이름, 활동 키워드"
+                : p.tab === "campaigns"
+                  ? "제품, 업체, 혜택"
+                  : "업체 이름"
+            }
             className="h-11 border-transparent bg-gray-100 pl-10 hover:border-transparent focus:bg-white"
             maxLength={40}
           />
         </div>
       </form>
       <nav aria-label="탐색 대상" className="mt-2 flex px-3">
-        {TABS.map((t) => (
-          <Link
-            key={t.key}
-            href={href(p, { tab: t.key, category: undefined, type: undefined, recruiting: false })}
-            aria-current={p.tab === t.key ? "page" : undefined}
-            className={cn(
-              "relative flex h-11 flex-1 items-center justify-center text-body font-semibold transition-colors",
-              p.tab === t.key ? "text-gray-900" : "text-gray-400 hover:text-gray-600",
-            )}
-          >
-            {t.label}
-            {p.tab === t.key && <span className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-gray-900" aria-hidden />}
-          </Link>
-        ))}
+        {TABS.map((t) => {
+          const link = (
+            <Link
+              key={t.key}
+              href={href(p, {
+                tab: t.key,
+                category: undefined,
+                type: undefined,
+                recruiting: false,
+              })}
+              aria-current={p.tab === t.key ? "page" : undefined}
+              className={cn(
+                "relative flex h-11 flex-1 items-center justify-center text-body font-semibold transition-colors",
+                p.tab === t.key
+                  ? "text-gray-900"
+                  : "text-gray-400 hover:text-gray-600",
+              )}
+            >
+              {t.label}
+              {p.tab === t.key && (
+                <span
+                  className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-gray-900"
+                  aria-hidden
+                />
+              )}
+            </Link>
+          );
+          // 협찬·제휴 캠페인은 동아리 운영진과 업체를 위한 화면이라 체험 모드의 부원에게는 숨긴다.
+          return t.key === "campaigns" && !isSupabaseConfigured() ? (
+            <DemoRoleGate key={t.key} roles={["club", "business"]}>
+              {link}
+            </DemoRoleGate>
+          ) : (
+            link
+          );
+        })}
       </nav>
       <div className="scrollbar-none flex gap-1.5 overflow-x-auto border-t border-gray-100 px-5 py-2.5">
         {p.tab === "clubs" && (
-          <Chip href={href(p, { recruiting: !p.recruiting })} active={Boolean(p.recruiting)}>
+          <Chip
+            href={href(p, { recruiting: !p.recruiting })}
+            active={Boolean(p.recruiting)}
+          >
             모집 중
           </Chip>
         )}
         {p.tab === "campaigns" && (
           <>
-            <Chip href={href(p, { type: p.type === "product_sponsorship" ? undefined : "product_sponsorship" })} active={p.type === "product_sponsorship"}>
+            <Chip
+              href={href(p, {
+                type:
+                  p.type === "product_sponsorship"
+                    ? undefined
+                    : "product_sponsorship",
+              })}
+              active={p.type === "product_sponsorship"}
+            >
               물품 협찬
             </Chip>
-            <Chip href={href(p, { type: p.type === "venue_partnership" ? undefined : "venue_partnership" })} active={p.type === "venue_partnership"}>
+            <Chip
+              href={href(p, {
+                type:
+                  p.type === "venue_partnership"
+                    ? undefined
+                    : "venue_partnership",
+              })}
+              active={p.type === "venue_partnership"}
+            >
               시설 제휴
             </Chip>
             <span className="mx-1 w-px shrink-0 bg-gray-200" aria-hidden />
@@ -148,14 +238,24 @@ async function Controls({ searchParams }: { searchParams: PageProps<"/explore">[
   );
 }
 
-function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+function Chip({
+  href,
+  active,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
       aria-pressed={active}
       className={cn(
         "flex h-8 shrink-0 items-center rounded-full border px-3 text-label font-medium transition-colors",
-        active ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50",
+        active
+          ? "border-gray-900 bg-gray-900 text-white"
+          : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50",
       )}
     >
       {children}
@@ -172,13 +272,21 @@ function ControlsSkeleton() {
   );
 }
 
-async function Results({ searchParams }: { searchParams: PageProps<"/explore">["searchParams"] }) {
+async function Results({
+  searchParams,
+}: {
+  searchParams: PageProps<"/explore">["searchParams"];
+}) {
   const p = parse(await searchParams);
   const empty = (
     <EmptyState
       icon={SearchX}
       title="조건에 맞는 결과가 없어요"
-      description={p.q ? `'${p.q}' 검색 결과가 없어요. 다른 키워드로 찾아보세요.` : "필터를 바꿔 다시 찾아보세요."}
+      description={
+        p.q
+          ? `'${p.q}' 검색 결과가 없어요. 다른 키워드로 찾아보세요.`
+          : "필터를 바꿔 다시 찾아보세요."
+      }
     />
   );
 
@@ -186,11 +294,13 @@ async function Results({ searchParams }: { searchParams: PageProps<"/explore">["
     const items = await listOpenCampaigns({
       q: p.q,
       type: p.type,
-      category: CLUB_CATEGORIES.includes(p.category as ClubCategory) ? (p.category as ClubCategory) : undefined,
+      category: CLUB_CATEGORIES.includes(p.category as ClubCategory)
+        ? (p.category as ClubCategory)
+        : undefined,
     });
     if (items.length === 0) return empty;
     const now = new Date();
-    return (
+    const list = (
       <>
         {!isSupabaseConfigured() && <DemoCreatedCampaigns />}
         <ResultCount n={items.length} unit="개 캠페인" />
@@ -201,11 +311,28 @@ async function Results({ searchParams }: { searchParams: PageProps<"/explore">["
         </RowList>
       </>
     );
+    if (isSupabaseConfigured()) return list;
+    return (
+      <DemoRoleGate
+        roles={["club", "business"]}
+        fallback={
+          <EmptyState
+            icon={SearchX}
+            title="협찬·제휴는 운영진 화면이에요"
+            description="부원은 동아리가 받은 협찬 혜택을 제휴 탭에서 볼 수 있어요. 위의 역할 버튼으로 운영진이 되어 둘러보세요."
+          />
+        }
+      >
+        {list}
+      </DemoRoleGate>
+    );
   }
   if (p.tab === "businesses") {
     const items = await listBusinesses({
       q: p.q,
-      category: BUSINESS_CATEGORIES.includes(p.category as BusinessCategory) ? (p.category as BusinessCategory) : undefined,
+      category: BUSINESS_CATEGORIES.includes(p.category as BusinessCategory)
+        ? (p.category as BusinessCategory)
+        : undefined,
     });
     if (items.length === 0) return empty;
     return (
@@ -222,7 +349,9 @@ async function Results({ searchParams }: { searchParams: PageProps<"/explore">["
   const items = await listClubs({
     q: p.q,
     recruiting: p.recruiting,
-    category: CLUB_CATEGORIES.includes(p.category as ClubCategory) ? (p.category as ClubCategory) : undefined,
+    category: CLUB_CATEGORIES.includes(p.category as ClubCategory)
+      ? (p.category as ClubCategory)
+      : undefined,
   });
   if (items.length === 0) return empty;
   return (

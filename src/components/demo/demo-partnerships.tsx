@@ -21,7 +21,11 @@ function needsMe(s: DemoState, p: DPartnership, side: "club" | "business") {
   const t = pendingTerms(s, p.id);
   if (t && t.proposedBy !== side) return true;
   if (side === "business" && p.status === "report_submitted") return true;
-  if (side === "club" && (p.status === "revision_requested" || p.status === "confirmed")) return true;
+  if (
+    side === "club" &&
+    (p.status === "revision_requested" || p.status === "confirmed")
+  )
+    return true;
   return false;
 }
 
@@ -31,12 +35,33 @@ export function DemoPartnerships() {
   const role = state.role;
 
   if (role.kind === "member") {
-    const myClubs = state.memberships.filter((m) => m.userId === MEMBER_ID && m.status === "approved").map((m) => m.clubId);
-    const benefits = state.partnerships.filter((p) => myClubs.includes(p.clubId) && ["confirmed", "in_progress", "report_submitted", "revision_requested", "completed"].includes(p.status));
+    const myClubs = state.memberships
+      .filter((m) => m.userId === MEMBER_ID && m.status === "approved")
+      .map((m) => m.clubId);
+    const benefits = state.partnerships.filter(
+      (p) =>
+        myClubs.includes(p.clubId) &&
+        [
+          "confirmed",
+          "in_progress",
+          "report_submitted",
+          "revision_requested",
+          "completed",
+        ].includes(p.status),
+    );
     return (
-      <Section title="우리 동아리 협찬·제휴 혜택" description="소속 동아리가 업체와 확정한 제휴예요" className="min-h-[50dvh]" flush>
+      <Section
+        title="우리 동아리 협찬·제휴 혜택"
+        description="소속 동아리가 업체와 확정한 제휴예요"
+        className="min-h-[50dvh]"
+        flush
+      >
         {benefits.length === 0 ? (
-          <EmptyState icon={Gift} title="아직 확정된 혜택이 없어요" description="소속 동아리가 업체와 제휴를 맺으면 이곳에 표시돼요." />
+          <EmptyState
+            icon={Gift}
+            title="아직 확정된 혜택이 없어요"
+            description="소속 동아리가 업체와 제휴를 맺으면 이곳에 표시돼요."
+          />
         ) : (
           <ul className="divide-y divide-gray-100">
             {benefits.map((p) => {
@@ -45,23 +70,35 @@ export function DemoPartnerships() {
               return (
                 <li key={p.id} className="px-5 py-4">
                   <div className="flex items-center gap-1.5 text-caption text-gray-500">
-                    <span className="font-semibold text-gray-700">{clubById(p.clubId)?.name}</span>
-                    <span aria-hidden className="text-gray-300">·</span>
+                    <span className="font-semibold text-gray-700">
+                      {clubById(p.clubId)?.name}
+                    </span>
+                    <span aria-hidden className="text-gray-300">
+                      ·
+                    </span>
                     <span>{PARTNERSHIP_TYPE_LABEL[p.type]}</span>
                   </div>
-                  <p className="mt-1 text-body font-semibold text-gray-900">{t?.sponsoredItems ?? p.title}</p>
+                  <p className="mt-1 text-body font-semibold text-gray-900">
+                    {t?.sponsoredItems ?? p.title}
+                  </p>
                   <p className="mt-0.5 text-label text-gray-600">
-                    <Link href={`/businesses/${b?.slug}`} className="underline-offset-2 hover:underline">
+                    <Link
+                      href={`/businesses/${b?.slug}`}
+                      className="underline-offset-2 hover:underline"
+                    >
                       {b?.name}
                     </Link>
-                    {t?.activityDate && ` · 활동일 ${formatDate(t.activityDate)}`}
+                    {t?.activityDate &&
+                      ` · 활동일 ${formatDate(t.activityDate)}`}
                   </p>
                 </li>
               );
             })}
           </ul>
         )}
-        <p className="px-5 pt-3 text-caption text-gray-500">제휴 협의와 리포트는 동아리 운영진·업체 역할에서 볼 수 있어요.</p>
+        <p className="px-5 pt-3 text-caption text-gray-500">
+          제휴 협의와 리포트는 동아리 운영진·업체 역할에서 볼 수 있어요.
+        </p>
       </Section>
     );
   }
@@ -69,10 +106,14 @@ export function DemoPartnerships() {
   const side = role.kind === "club" ? "club" : "business";
   const orgId = role.kind === "club" ? role.clubId : role.businessId;
   const items = state.partnerships
-    .filter((p) => (side === "club" ? p.clubId === orgId : p.businessId === orgId))
+    .filter((p) =>
+      side === "club" ? p.clubId === orgId : p.businessId === orgId,
+    )
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const action = items.filter((p) => needsMe(state, p, side));
-  const active = items.filter((p) => !needsMe(state, p, side) && !isTerminal(p.status));
+  const active = items.filter(
+    (p) => !needsMe(state, p, side) && !isTerminal(p.status),
+  );
   const closed = items.filter((p) => isTerminal(p.status));
 
   const newHref = "/partnerships/new";
@@ -80,7 +121,9 @@ export function DemoPartnerships() {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between bg-white px-5 py-3">
         <p className="text-label text-gray-600">
-          {side === "club" ? "업체 캠페인에 신청하거나 업체에 직접 제안할 수 있어요." : "동아리에 먼저 제안하거나 캠페인으로 신청을 받아요."}
+          {side === "club"
+            ? "업체 캠페인에 신청하거나 업체에 직접 제안할 수 있어요."
+            : "동아리에 먼저 제안하거나 캠페인으로 신청을 받아요."}
         </p>
         <Button asChild size="sm">
           <Link href={side === "club" ? "/explore?tab=campaigns" : newHref}>
@@ -91,7 +134,15 @@ export function DemoPartnerships() {
       </div>
       {items.length === 0 && (
         <div className="bg-white">
-          <EmptyState icon={Handshake} title="아직 제휴가 없어요" description={side === "club" ? "업체 탭에서 업체를 골라 직접 제안하거나, 캠페인에 신청해 보세요." : "동아리 찾기에서 동아리를 골라 제안해 보세요."} />
+          <EmptyState
+            icon={Handshake}
+            title="아직 제휴가 없어요"
+            description={
+              side === "club"
+                ? "업체 탭에서 업체를 골라 직접 제안하거나, 캠페인에 신청해 보세요."
+                : "동아리 찾기에서 동아리를 골라 제안해 보세요."
+            }
+          />
         </div>
       )}
       {action.length > 0 && (
@@ -113,23 +164,45 @@ export function DemoPartnerships() {
   );
 }
 
-function List({ s, items, side, highlight }: { s: DemoState; items: DPartnership[]; side: "club" | "business"; highlight?: boolean }) {
+function List({
+  s,
+  items,
+  side,
+  highlight,
+}: {
+  s: DemoState;
+  items: DPartnership[];
+  side: "club" | "business";
+  highlight?: boolean;
+}) {
   return (
     <ul className="divide-y divide-gray-100">
       {items.map((p) => (
         <li key={p.id}>
-          <Link href={`/partnerships/${p.id}`} className="flex items-start gap-3 px-5 py-4 hover:bg-gray-50">
+          <Link
+            href={`/partnerships/${p.id}`}
+            className="flex items-start gap-3 px-5 py-4 hover:bg-gray-50"
+          >
             <div className="min-w-0 flex-1">
               <p className="text-caption text-gray-500">
-                {side === "club" ? businessById(p.businessId)?.name : clubById(p.clubId)?.name} · {PARTNERSHIP_TYPE_LABEL[p.type]}
+                {side === "club"
+                  ? businessById(p.businessId)?.name
+                  : clubById(p.clubId)?.name}{" "}
+                · {PARTNERSHIP_TYPE_LABEL[p.type]}
               </p>
-              <p className="mt-0.5 line-clamp-2 text-body font-semibold text-gray-900">{p.title}</p>
-              <p className="mt-1 text-caption text-gray-500">{relativeTime(p.updatedAt)} 업데이트</p>
+              <p className="mt-0.5 line-clamp-2 text-body font-semibold text-gray-900">
+                {p.title}
+              </p>
+              <p className="mt-1 text-caption text-gray-500">
+                {relativeTime(p.updatedAt)} 업데이트
+              </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <PartnershipStatusBadge status={p.status} />
               {highlight && <Badge tone="danger">응답 필요</Badge>}
-              {pendingTerms(s, p.id)?.proposedBy === side && <Badge>상대 응답 대기</Badge>}
+              {pendingTerms(s, p.id)?.proposedBy === side && (
+                <Badge>상대 응답 대기</Badge>
+              )}
             </div>
           </Link>
         </li>

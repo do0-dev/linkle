@@ -6,7 +6,13 @@ import { useEffect, useRef, useState } from "react";
 type ScanError = "permission" | "unavailable";
 
 /** 후면 카메라로 QR 을 읽는다. 찾으면 onResult 를 한 번 호출하고 카메라를 끈다. */
-export function QrScanner({ onResult, onError }: { onResult: (text: string) => void; onError: (e: ScanError) => void }) {
+export function QrScanner({
+  onResult,
+  onError,
+}: {
+  onResult: (text: string) => void;
+  onError: (e: ScanError) => void;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const done = useRef(false);
@@ -20,9 +26,16 @@ export function QrScanner({ onResult, onError }: { onResult: (text: string) => v
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) return onError("unavailable");
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
       } catch (e) {
-        return onError((e as DOMException)?.name === "NotAllowedError" ? "permission" : "unavailable");
+        return onError(
+          (e as DOMException)?.name === "NotAllowedError"
+            ? "permission"
+            : "unavailable",
+        );
       }
       const video = videoRef.current;
       if (!video) return;
@@ -38,7 +51,9 @@ export function QrScanner({ onResult, onError }: { onResult: (text: string) => v
           canvas.width = w;
           canvas.height = h;
           ctx.drawImage(video, 0, 0, w, h);
-          const code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+          const code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {
+            inversionAttempts: "dontInvert",
+          });
           if (code?.data) {
             done.current = true;
             onResult(code.data);
@@ -61,8 +76,15 @@ export function QrScanner({ onResult, onError }: { onResult: (text: string) => v
   return (
     <div className="relative mx-auto aspect-square w-full max-w-xs overflow-hidden rounded-lg bg-gray-900">
       <video ref={videoRef} className="size-full object-cover" muted />
-      <div className="pointer-events-none absolute inset-8 rounded-lg border-2 border-white/80" aria-hidden />
-      {!ready && <p className="absolute inset-0 flex items-center justify-center text-label text-white/80">카메라를 여는 중…</p>}
+      <div
+        className="pointer-events-none absolute inset-8 rounded-lg border-2 border-white/80"
+        aria-hidden
+      />
+      {!ready && (
+        <p className="absolute inset-0 flex items-center justify-center text-label text-white/80">
+          카메라를 여는 중…
+        </p>
+      )}
     </div>
   );
 }

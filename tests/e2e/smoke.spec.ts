@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("공개 탐색 (비로그인)", () => {
-  test("홈에서 캠페인과 모집 중 동아리를 보여준다", async ({ page }) => {
+  test("홈에서 캠페인과 동아리 소식을 보여준다", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "마감 임박 협찬·제휴" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "부원 모집 중인 동아리" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "동아리 소식" })).toBeVisible();
     await expect(page.getByText("데모").first()).toBeVisible();
     await expect(page.getByText("체험 모드")).toBeVisible();
     await expect(page.getByText("세종")).toHaveCount(0);

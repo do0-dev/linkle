@@ -8,15 +8,26 @@ export function rel(days: number, time?: string): RelativeTime {
 }
 
 export function isRelative(value: unknown): value is RelativeTime {
-  return typeof value === "object" && value !== null && (value as RelativeTime).__rel === true;
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as RelativeTime).__rel === true
+  );
 }
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 /** 미리보기 모드: 실제 값(ISO 문자열)로 변환 */
-export function resolveRelative(value: RelativeTime, now: Date = new Date()): string {
+export function resolveRelative(
+  value: RelativeTime,
+  now: Date = new Date(),
+): string {
   const kst = new Date(now.getTime() + KST_OFFSET_MS);
-  const base = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + value.days);
+  const base = Date.UTC(
+    kst.getUTCFullYear(),
+    kst.getUTCMonth(),
+    kst.getUTCDate() + value.days,
+  );
   const d = new Date(base);
   const ymd = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
   if (!value.time) return ymd;

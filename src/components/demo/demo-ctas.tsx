@@ -15,7 +15,15 @@ function Note({ children }: { children: React.ReactNode }) {
   return <p className="text-center text-label text-gray-600">{children}</p>;
 }
 
-export function DemoClubCta({ clubId, clubName, recruiting }: { clubId: string; clubName: string; recruiting: boolean }) {
+export function DemoClubCta({
+  clubId,
+  clubName,
+  recruiting,
+}: {
+  clubId: string;
+  clubName: string;
+  recruiting: boolean;
+}) {
   const { state, run } = useDemo();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -27,7 +35,9 @@ export function DemoClubCta({ clubId, clubName, recruiting }: { clubId: string; 
     return (
       <StickyCta>
         <Button asChild size="lg" block>
-          <Link href={`/partnerships/new?club=${clubId}`}>이 동아리에 제휴 제안하기</Link>
+          <Link href={`/partnerships/new?club=${clubId}`}>
+            이 동아리에 제휴 제안하기
+          </Link>
         </Button>
       </StickyCta>
     );
@@ -46,7 +56,9 @@ export function DemoClubCta({ clubId, clubName, recruiting }: { clubId: string; 
     );
   }
 
-  const m = state.memberships.find((x) => x.clubId === clubId && x.userId === MEMBER_ID);
+  const m = state.memberships.find(
+    (x) => x.clubId === clubId && x.userId === MEMBER_ID,
+  );
   if (m?.status === "approved") {
     return (
       <StickyCta>
@@ -90,15 +102,27 @@ export function DemoClubCta({ clubId, clubName, recruiting }: { clubId: string; 
           className="flex flex-col gap-3 px-3 pb-2"
           onSubmit={(e) => {
             e.preventDefault();
-            const r = run((s) => applyToClub(s, clubId, message.trim() || null));
+            const r = run((s) =>
+              applyToClub(s, clubId, message.trim() || null),
+            );
             if (r.ok) setOpen(false);
             else setError(r.message);
           }}
         >
-          <label htmlFor="join-message" className="text-label font-semibold text-gray-700">
-            운영진에게 한마디 <span className="font-normal text-gray-400">(선택)</span>
+          <label
+            htmlFor="join-message"
+            className="text-label font-semibold text-gray-700"
+          >
+            운영진에게 한마디{" "}
+            <span className="font-normal text-gray-400">(선택)</span>
           </label>
-          <Textarea id="join-message" maxLength={300} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="예: 입문자인데 함께하고 싶어요!" />
+          <Textarea
+            id="join-message"
+            maxLength={300}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="예: 입문자인데 함께하고 싶어요!"
+          />
           {error && (
             <p role="alert" className="text-label text-danger-600">
               {error}
@@ -113,7 +137,15 @@ export function DemoClubCta({ clubId, clubName, recruiting }: { clubId: string; 
   );
 }
 
-export function DemoCampaignCta({ campaignId, businessId, closed }: { campaignId: string; businessId: string; closed: boolean }) {
+export function DemoCampaignCta({
+  campaignId,
+  businessId,
+  closed,
+}: {
+  campaignId: string;
+  businessId: string;
+  closed: boolean;
+}) {
   const { state } = useDemo();
   if (!state) return null;
   const role = state.role;
@@ -129,17 +161,24 @@ export function DemoCampaignCta({ campaignId, businessId, closed }: { campaignId
   if (closed) return null;
   if (role.kind === "club") {
     const applied = state.partnerships.find(
-      (p) => p.clubId === role.clubId && p.campaignId === campaignId && !["declined", "cancelled", "completed"].includes(p.status),
+      (p) =>
+        p.clubId === role.clubId &&
+        p.campaignId === campaignId &&
+        !["declined", "cancelled", "completed"].includes(p.status),
     );
     return (
       <StickyCta>
         {applied ? (
           <Button asChild size="lg" block variant="secondary">
-            <Link href={`/partnerships/${applied.id}`}>진행 중인 제휴 보기</Link>
+            <Link href={`/partnerships/${applied.id}`}>
+              진행 중인 제휴 보기
+            </Link>
           </Button>
         ) : (
           <Button asChild size="lg" block>
-            <Link href={`/partnerships/new?campaign=${campaignId}`}>제휴 신청서 작성하기</Link>
+            <Link href={`/partnerships/new?campaign=${campaignId}`}>
+              제휴 신청서 작성하기
+            </Link>
           </Button>
         )}
       </StickyCta>
@@ -147,7 +186,10 @@ export function DemoCampaignCta({ campaignId, businessId, closed }: { campaignId
   }
   return (
     <StickyCta>
-      <Note>제휴 신청은 동아리 운영진 역할에서 해볼 수 있어요. 위의 역할 버튼을 눌러 바꿔보세요.</Note>
+      <Note>
+        제휴 신청은 동아리 운영진 역할에서 해볼 수 있어요. 위의 역할 버튼을 눌러
+        바꿔보세요.
+      </Note>
     </StickyCta>
   );
 }
@@ -158,7 +200,9 @@ export function DemoBusinessCta({ businessId }: { businessId: string }) {
   return (
     <StickyCta>
       <Button asChild size="lg" block>
-        <Link href={`/partnerships/new?business=${businessId}`}>이 업체에 제휴 제안하기</Link>
+        <Link href={`/partnerships/new?business=${businessId}`}>
+          이 업체에 제휴 제안하기
+        </Link>
       </Button>
     </StickyCta>
   );

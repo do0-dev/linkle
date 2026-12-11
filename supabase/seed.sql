@@ -10,7 +10,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'aa000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'member@demo.linkle.test',
   extensions.crypt('linkle-demo-1234', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"이서준"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"이지훈"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -20,7 +20,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'aa000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'club@demo.linkle.test',
   extensions.crypt('linkle-demo-1234', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"박지민"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"김도영"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -30,7 +30,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'aa000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'business@demo.linkle.test',
   extensions.crypt('linkle-demo-1234', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"최유나"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"최서은"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -50,7 +50,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'member01@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"김도윤"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"김○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -60,7 +60,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'member02@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"이지호"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"이○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -70,7 +70,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'member03@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"박건우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"박○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -80,7 +80,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'member04@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"최가은"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"최○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -90,7 +90,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'member05@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"정은우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"정○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -100,7 +100,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'member06@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"강세아"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"강○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -110,7 +110,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'member07@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"조서연"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"조○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -120,7 +120,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000008', 'authenticated', 'authenticated', 'member08@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"윤시우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"윤○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -130,7 +130,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000009', 'authenticated', 'authenticated', 'member09@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"장유준"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"장○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -140,7 +140,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000010', 'authenticated', 'authenticated', 'member10@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"임예린"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"임○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -150,7 +150,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000011', 'authenticated', 'authenticated', 'member11@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"한도현"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"한○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -160,7 +160,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000012', 'authenticated', 'authenticated', 'member12@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"오다인"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"오○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -170,7 +170,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000013', 'authenticated', 'authenticated', 'member13@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"서민서"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"서○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -180,7 +180,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000014', 'authenticated', 'authenticated', 'member14@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"신주원"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"신○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -190,7 +190,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000015', 'authenticated', 'authenticated', 'member15@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"권현우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"권○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -200,7 +200,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000016', 'authenticated', 'authenticated', 'member16@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"황서윤"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"황○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -210,7 +210,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000017', 'authenticated', 'authenticated', 'member17@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"안연우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"안○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -220,7 +220,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000018', 'authenticated', 'authenticated', 'member18@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"송채윤"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"송○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -230,7 +230,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000019', 'authenticated', 'authenticated', 'member19@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"김수아"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"김○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -240,7 +240,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000020', 'authenticated', 'authenticated', 'member20@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"이지안"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"이○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -250,7 +250,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000021', 'authenticated', 'authenticated', 'member21@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"박승민"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"박○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -260,7 +260,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000022', 'authenticated', 'authenticated', 'member22@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"최지유"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"최○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -270,7 +270,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000023', 'authenticated', 'authenticated', 'member23@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"정정우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"정○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -280,7 +280,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000024', 'authenticated', 'authenticated', 'member24@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"강하준"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"강○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -290,7 +290,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000025', 'authenticated', 'authenticated', 'member25@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"조하은"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"조○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -300,7 +300,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000026', 'authenticated', 'authenticated', 'member26@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"윤다은"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"윤○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -310,7 +310,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000027', 'authenticated', 'authenticated', 'member27@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"장준서"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"장○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -320,7 +320,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000028', 'authenticated', 'authenticated', 'member28@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"임하린"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"임○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -330,7 +330,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000029', 'authenticated', 'authenticated', 'member29@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"한선우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"한○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -340,7 +340,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000030', 'authenticated', 'authenticated', 'member30@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"오지우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"오○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -350,7 +350,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000031', 'authenticated', 'authenticated', 'member31@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"서윤서"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"서○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -360,7 +360,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000032', 'authenticated', 'authenticated', 'member32@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"신소율"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"신○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -370,7 +370,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000033', 'authenticated', 'authenticated', 'member33@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"권태윤"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"권○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -380,7 +380,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000034', 'authenticated', 'authenticated', 'member34@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"황수빈"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"황○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -390,7 +390,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000035', 'authenticated', 'authenticated', 'member35@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"안우진"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"안○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -400,7 +400,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000036', 'authenticated', 'authenticated', 'member36@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"송예준"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"송○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -410,7 +410,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000037', 'authenticated', 'authenticated', 'member37@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"김채원"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"김○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -420,7 +420,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000038', 'authenticated', 'authenticated', 'member38@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"이나연"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"이○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -430,7 +430,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000039', 'authenticated', 'authenticated', 'member39@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"박민재"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"박○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -440,7 +440,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000040', 'authenticated', 'authenticated', 'member40@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"최아린"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"최○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -450,7 +450,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000041', 'authenticated', 'authenticated', 'member41@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"정도윤"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"정○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -460,7 +460,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000042', 'authenticated', 'authenticated', 'member42@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"강지호"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"강○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -470,7 +470,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000043', 'authenticated', 'authenticated', 'member43@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"조건우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"조○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -480,7 +480,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000044', 'authenticated', 'authenticated', 'member44@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"윤가은"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"윤○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -490,7 +490,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000045', 'authenticated', 'authenticated', 'member45@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"장은우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"장○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -500,7 +500,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000046', 'authenticated', 'authenticated', 'member46@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"임세아"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"임○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -510,7 +510,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000047', 'authenticated', 'authenticated', 'member47@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"한서연"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"한○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -520,7 +520,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'ab000000-0000-4000-8000-000000000048', 'authenticated', 'authenticated', 'member48@demo.linkle.test',
   extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"display_name":"오시우"}'::jsonb,
+  '{"provider":"email","providers":["email"]}', '{"display_name":"오○○"}'::jsonb,
   '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -534,58 +534,58 @@ on conflict do nothing;
 
 
 -- 프로필 보강
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = '경영학', bio = '주말엔 골프, 평일 아침엔 러닝', intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -60) + time '10:00') at time zone 'Asia/Seoul'), display_name = '이서준', is_demo = true where id = 'aa000000-0000-4000-8000-000000000001';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = '경제학', bio = '페어웨이 회장', intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -200) + time '10:00') at time zone 'Asia/Seoul'), display_name = '박지민', is_demo = true where id = 'aa000000-0000-4000-8000-000000000002';
-update public.profiles set school_id = null, major = null, bio = '스윙랩 안암점 마케팅 담당', intent = 'business', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -120) + time '10:00') at time zone 'Asia/Seoul'), display_name = '최유나', is_demo = true where id = 'aa000000-0000-4000-8000-000000000003';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = '경영학', bio = '주말엔 골프, 평일 아침엔 러닝', intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -60) + time '10:00') at time zone 'Asia/Seoul'), display_name = '이지훈', is_demo = true where id = 'aa000000-0000-4000-8000-000000000001';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = '경제학', bio = '페어웨이 회장', intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -200) + time '10:00') at time zone 'Asia/Seoul'), display_name = '김도영', is_demo = true where id = 'aa000000-0000-4000-8000-000000000002';
+update public.profiles set school_id = null, major = null, bio = '스윙랩 안암점 마케팅 담당', intent = 'business', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -120) + time '10:00') at time zone 'Asia/Seoul'), display_name = '최서은', is_demo = true where id = 'aa000000-0000-4000-8000-000000000003';
 update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -300) + time '10:00') at time zone 'Asia/Seoul'), display_name = '운영 관리자', is_demo = true where id = 'aa000000-0000-4000-8000-000000000004';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -90) + time '12:00') at time zone 'Asia/Seoul'), display_name = '김도윤', is_demo = true where id = 'ab000000-0000-4000-8000-000000000001';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -89) + time '12:00') at time zone 'Asia/Seoul'), display_name = '이지호', is_demo = true where id = 'ab000000-0000-4000-8000-000000000002';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -88) + time '12:00') at time zone 'Asia/Seoul'), display_name = '박건우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000003';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -87) + time '12:00') at time zone 'Asia/Seoul'), display_name = '최가은', is_demo = true where id = 'ab000000-0000-4000-8000-000000000004';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -86) + time '12:00') at time zone 'Asia/Seoul'), display_name = '정은우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000005';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -85) + time '12:00') at time zone 'Asia/Seoul'), display_name = '강세아', is_demo = true where id = 'ab000000-0000-4000-8000-000000000006';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -84) + time '12:00') at time zone 'Asia/Seoul'), display_name = '조서연', is_demo = true where id = 'ab000000-0000-4000-8000-000000000007';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -83) + time '12:00') at time zone 'Asia/Seoul'), display_name = '윤시우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000008';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -82) + time '12:00') at time zone 'Asia/Seoul'), display_name = '장유준', is_demo = true where id = 'ab000000-0000-4000-8000-000000000009';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -81) + time '12:00') at time zone 'Asia/Seoul'), display_name = '임예린', is_demo = true where id = 'ab000000-0000-4000-8000-000000000010';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -80) + time '12:00') at time zone 'Asia/Seoul'), display_name = '한도현', is_demo = true where id = 'ab000000-0000-4000-8000-000000000011';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -79) + time '12:00') at time zone 'Asia/Seoul'), display_name = '오다인', is_demo = true where id = 'ab000000-0000-4000-8000-000000000012';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -78) + time '12:00') at time zone 'Asia/Seoul'), display_name = '서민서', is_demo = true where id = 'ab000000-0000-4000-8000-000000000013';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -77) + time '12:00') at time zone 'Asia/Seoul'), display_name = '신주원', is_demo = true where id = 'ab000000-0000-4000-8000-000000000014';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -76) + time '12:00') at time zone 'Asia/Seoul'), display_name = '권현우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000015';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -75) + time '12:00') at time zone 'Asia/Seoul'), display_name = '황서윤', is_demo = true where id = 'ab000000-0000-4000-8000-000000000016';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -74) + time '12:00') at time zone 'Asia/Seoul'), display_name = '안연우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000017';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -73) + time '12:00') at time zone 'Asia/Seoul'), display_name = '송채윤', is_demo = true where id = 'ab000000-0000-4000-8000-000000000018';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -72) + time '12:00') at time zone 'Asia/Seoul'), display_name = '김수아', is_demo = true where id = 'ab000000-0000-4000-8000-000000000019';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -71) + time '12:00') at time zone 'Asia/Seoul'), display_name = '이지안', is_demo = true where id = 'ab000000-0000-4000-8000-000000000020';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -70) + time '12:00') at time zone 'Asia/Seoul'), display_name = '박승민', is_demo = true where id = 'ab000000-0000-4000-8000-000000000021';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -69) + time '12:00') at time zone 'Asia/Seoul'), display_name = '최지유', is_demo = true where id = 'ab000000-0000-4000-8000-000000000022';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -68) + time '12:00') at time zone 'Asia/Seoul'), display_name = '정정우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000023';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -67) + time '12:00') at time zone 'Asia/Seoul'), display_name = '강하준', is_demo = true where id = 'ab000000-0000-4000-8000-000000000024';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -66) + time '12:00') at time zone 'Asia/Seoul'), display_name = '조하은', is_demo = true where id = 'ab000000-0000-4000-8000-000000000025';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -65) + time '12:00') at time zone 'Asia/Seoul'), display_name = '윤다은', is_demo = true where id = 'ab000000-0000-4000-8000-000000000026';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -64) + time '12:00') at time zone 'Asia/Seoul'), display_name = '장준서', is_demo = true where id = 'ab000000-0000-4000-8000-000000000027';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -63) + time '12:00') at time zone 'Asia/Seoul'), display_name = '임하린', is_demo = true where id = 'ab000000-0000-4000-8000-000000000028';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -62) + time '12:00') at time zone 'Asia/Seoul'), display_name = '한선우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000029';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -61) + time '12:00') at time zone 'Asia/Seoul'), display_name = '오지우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000030';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -60) + time '12:00') at time zone 'Asia/Seoul'), display_name = '서윤서', is_demo = true where id = 'ab000000-0000-4000-8000-000000000031';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -59) + time '12:00') at time zone 'Asia/Seoul'), display_name = '신소율', is_demo = true where id = 'ab000000-0000-4000-8000-000000000032';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -58) + time '12:00') at time zone 'Asia/Seoul'), display_name = '권태윤', is_demo = true where id = 'ab000000-0000-4000-8000-000000000033';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -57) + time '12:00') at time zone 'Asia/Seoul'), display_name = '황수빈', is_demo = true where id = 'ab000000-0000-4000-8000-000000000034';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -56) + time '12:00') at time zone 'Asia/Seoul'), display_name = '안우진', is_demo = true where id = 'ab000000-0000-4000-8000-000000000035';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -55) + time '12:00') at time zone 'Asia/Seoul'), display_name = '송예준', is_demo = true where id = 'ab000000-0000-4000-8000-000000000036';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -54) + time '12:00') at time zone 'Asia/Seoul'), display_name = '김채원', is_demo = true where id = 'ab000000-0000-4000-8000-000000000037';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -53) + time '12:00') at time zone 'Asia/Seoul'), display_name = '이나연', is_demo = true where id = 'ab000000-0000-4000-8000-000000000038';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -52) + time '12:00') at time zone 'Asia/Seoul'), display_name = '박민재', is_demo = true where id = 'ab000000-0000-4000-8000-000000000039';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -51) + time '12:00') at time zone 'Asia/Seoul'), display_name = '최아린', is_demo = true where id = 'ab000000-0000-4000-8000-000000000040';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -90) + time '12:00') at time zone 'Asia/Seoul'), display_name = '정도윤', is_demo = true where id = 'ab000000-0000-4000-8000-000000000041';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -89) + time '12:00') at time zone 'Asia/Seoul'), display_name = '강지호', is_demo = true where id = 'ab000000-0000-4000-8000-000000000042';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -88) + time '12:00') at time zone 'Asia/Seoul'), display_name = '조건우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000043';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -87) + time '12:00') at time zone 'Asia/Seoul'), display_name = '윤가은', is_demo = true where id = 'ab000000-0000-4000-8000-000000000044';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -86) + time '12:00') at time zone 'Asia/Seoul'), display_name = '장은우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000045';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -85) + time '12:00') at time zone 'Asia/Seoul'), display_name = '임세아', is_demo = true where id = 'ab000000-0000-4000-8000-000000000046';
-update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -84) + time '12:00') at time zone 'Asia/Seoul'), display_name = '한서연', is_demo = true where id = 'ab000000-0000-4000-8000-000000000047';
-update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -83) + time '12:00') at time zone 'Asia/Seoul'), display_name = '오시우', is_demo = true where id = 'ab000000-0000-4000-8000-000000000048';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -90) + time '12:00') at time zone 'Asia/Seoul'), display_name = '김○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000001';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -89) + time '12:00') at time zone 'Asia/Seoul'), display_name = '이○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000002';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -88) + time '12:00') at time zone 'Asia/Seoul'), display_name = '박○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000003';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -87) + time '12:00') at time zone 'Asia/Seoul'), display_name = '최○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000004';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -86) + time '12:00') at time zone 'Asia/Seoul'), display_name = '정○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000005';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -85) + time '12:00') at time zone 'Asia/Seoul'), display_name = '강○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000006';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -84) + time '12:00') at time zone 'Asia/Seoul'), display_name = '조○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000007';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -83) + time '12:00') at time zone 'Asia/Seoul'), display_name = '윤○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000008';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -82) + time '12:00') at time zone 'Asia/Seoul'), display_name = '장○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000009';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -81) + time '12:00') at time zone 'Asia/Seoul'), display_name = '임○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000010';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -80) + time '12:00') at time zone 'Asia/Seoul'), display_name = '한○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000011';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -79) + time '12:00') at time zone 'Asia/Seoul'), display_name = '오○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000012';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -78) + time '12:00') at time zone 'Asia/Seoul'), display_name = '서○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000013';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -77) + time '12:00') at time zone 'Asia/Seoul'), display_name = '신○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000014';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -76) + time '12:00') at time zone 'Asia/Seoul'), display_name = '권○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000015';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -75) + time '12:00') at time zone 'Asia/Seoul'), display_name = '황○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000016';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -74) + time '12:00') at time zone 'Asia/Seoul'), display_name = '안○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000017';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -73) + time '12:00') at time zone 'Asia/Seoul'), display_name = '송○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000018';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -72) + time '12:00') at time zone 'Asia/Seoul'), display_name = '김○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000019';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -71) + time '12:00') at time zone 'Asia/Seoul'), display_name = '이○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000020';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -70) + time '12:00') at time zone 'Asia/Seoul'), display_name = '박○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000021';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -69) + time '12:00') at time zone 'Asia/Seoul'), display_name = '최○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000022';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -68) + time '12:00') at time zone 'Asia/Seoul'), display_name = '정○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000023';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -67) + time '12:00') at time zone 'Asia/Seoul'), display_name = '강○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000024';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -66) + time '12:00') at time zone 'Asia/Seoul'), display_name = '조○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000025';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -65) + time '12:00') at time zone 'Asia/Seoul'), display_name = '윤○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000026';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -64) + time '12:00') at time zone 'Asia/Seoul'), display_name = '장○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000027';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -63) + time '12:00') at time zone 'Asia/Seoul'), display_name = '임○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000028';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -62) + time '12:00') at time zone 'Asia/Seoul'), display_name = '한○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000029';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -61) + time '12:00') at time zone 'Asia/Seoul'), display_name = '오○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000030';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -60) + time '12:00') at time zone 'Asia/Seoul'), display_name = '서○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000031';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -59) + time '12:00') at time zone 'Asia/Seoul'), display_name = '신○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000032';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -58) + time '12:00') at time zone 'Asia/Seoul'), display_name = '권○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000033';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -57) + time '12:00') at time zone 'Asia/Seoul'), display_name = '황○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000034';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -56) + time '12:00') at time zone 'Asia/Seoul'), display_name = '안○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000035';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -55) + time '12:00') at time zone 'Asia/Seoul'), display_name = '송○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000036';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -54) + time '12:00') at time zone 'Asia/Seoul'), display_name = '김○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000037';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -53) + time '12:00') at time zone 'Asia/Seoul'), display_name = '이○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000038';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -52) + time '12:00') at time zone 'Asia/Seoul'), display_name = '박○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000039';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -51) + time '12:00') at time zone 'Asia/Seoul'), display_name = '최○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000040';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -90) + time '12:00') at time zone 'Asia/Seoul'), display_name = '정○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000041';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -89) + time '12:00') at time zone 'Asia/Seoul'), display_name = '강○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000042';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -88) + time '12:00') at time zone 'Asia/Seoul'), display_name = '조○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000043';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -87) + time '12:00') at time zone 'Asia/Seoul'), display_name = '윤○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000044';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -86) + time '12:00') at time zone 'Asia/Seoul'), display_name = '장○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000045';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -85) + time '12:00') at time zone 'Asia/Seoul'), display_name = '임○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000046';
+update public.profiles set school_id = '5c000000-0000-4000-8000-000000000001', major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -84) + time '12:00') at time zone 'Asia/Seoul'), display_name = '한○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000047';
+update public.profiles set school_id = null, major = null, bio = null, intent = 'member', onboarded_at = ((((now() at time zone 'Asia/Seoul')::date + -83) + time '12:00') at time zone 'Asia/Seoul'), display_name = '오○○', is_demo = true where id = 'ab000000-0000-4000-8000-000000000048';
 
 -- clubs (8)
 insert into public.clubs (id, slug, name, short_description, description, school_id, is_intercollegiate, region, category, tags, visibility, is_recruiting, open_to_partnerships, founded_year, instagram_url, verification_status, is_demo, created_by) values
@@ -871,11 +871,16 @@ insert into public.bump_checkins (session_id, club_id, user_id, method, distance
 on conflict do nothing;
 
 
--- posts (3)
+-- posts (8)
 insert into public.posts (id, club_id, author_id, event_id, body, visibility, is_demo, created_at) values
   ('9a000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000003', '스윙랩 제휴 라운딩 1회차 끝! 클리닉 덕분에 신입 부원들 드라이버 비거리가 눈에 띄게 늘었어요. 다음 회차는 2주 뒤입니다.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -5) + time '16:10') at time zone 'Asia/Seoul')),
   ('9a000000-0000-4000-8000-000000000002', 'c1000000-0000-4000-8000-000000000003', 'ab000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000005', '영하의 날씨에도 15명이 나왔습니다. 다음 주부터는 6시 40분 출발로 바뀌어요.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -7) + time '08:00') at time zone 'Asia/Seoul')),
-  ('9a000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000004', 'ab000000-0000-4000-8000-000000000003', null, '겨울 정기공연 셋리스트 확정했습니다. 합주실 대관 일정은 공지 채널 확인해주세요.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -3) + time '21:00') at time zone 'Asia/Seoul'))
+  ('9a000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000004', 'ab000000-0000-4000-8000-000000000003', null, '겨울 정기공연 셋리스트 확정했습니다. 합주실 대관 일정은 공지 채널 확인해주세요.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -3) + time '21:00') at time zone 'Asia/Seoul')),
+  ('9a000000-0000-4000-8000-000000000004', 'c1000000-0000-4000-8000-000000000005', 'ab000000-0000-4000-8000-000000000004', null, '12월 출사는 경복궁이었어요. 한복 입은 방문객이 많아 인물 사진 연습하기 좋았습니다. 학기말 사진전에 걸 작품은 이번 주까지 골라주세요.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -2) + time '19:30') at time zone 'Asia/Seoul')),
+  ('9a000000-0000-4000-8000-000000000005', 'c1000000-0000-4000-8000-000000000002', 'ab000000-0000-4000-8000-000000000001', null, '서울 지역 대학 교류전 3경기 2승 1무로 마무리했습니다. 다음 학기 교류전 장소를 찾고 있어요.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -4) + time '22:10') at time zone 'Asia/Seoul')),
+  ('9a000000-0000-4000-8000-000000000006', 'c1000000-0000-4000-8000-000000000008', 'ab000000-0000-4000-8000-000000000007', null, '겨울방학 학습 캠프 멘토 18명이 모였어요. 1월 둘째 주부터 성북구 지역아동센터 세 곳에서 진행합니다.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -1) + time '20:00') at time zone 'Asia/Seoul')),
+  ('9a000000-0000-4000-8000-000000000007', 'c1000000-0000-4000-8000-000000000006', 'ab000000-0000-4000-8000-000000000005', null, '이번 주 세미나 주제는 2차전지 소재 기업 비교였습니다. 발표 자료는 부원 게시판에 올려두었어요.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -6) + time '21:30') at time zone 'Asia/Seoul')),
+  ('9a000000-0000-4000-8000-000000000008', 'c1000000-0000-4000-8000-000000000007', 'ab000000-0000-4000-8000-000000000006', null, '금요 모임에 신입 7명이 처음 왔어요. 다음 주에는 입문용 전략 게임 위주로 테이블을 꾸릴게요.', 'public', true, ((((now() at time zone 'Asia/Seoul')::date + -8) + time '23:00') at time zone 'Asia/Seoul'))
 on conflict do nothing;
 
 

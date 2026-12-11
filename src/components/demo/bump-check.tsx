@@ -1,6 +1,12 @@
 "use client";
 
-import { CheckCircle2, Loader2, MapPin, QrCode, TriangleAlert } from "lucide-react";
+import {
+  CheckCircle2,
+  Loader2,
+  MapPin,
+  QrCode,
+  TriangleAlert,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +18,12 @@ import * as E from "@/demo/engine";
 import { useDemo } from "@/demo/store";
 import { extractDemoToken, verifyToken } from "@/demo/token";
 import type { DSession } from "@/demo/types";
-import { BUMP_RESULT, GEOLOCATION_FAILURE, type BumpResultCode, type GeolocationFailure } from "@/lib/domain/bump";
+import {
+  BUMP_RESULT,
+  GEOLOCATION_FAILURE,
+  type BumpResultCode,
+  type GeolocationFailure,
+} from "@/lib/domain/bump";
 import { formatDistance } from "@/lib/domain/geo";
 import { cn, formatTime } from "@/lib/utils";
 import { SwitchRoleButton } from "./partnership-detail";
@@ -25,7 +36,13 @@ type Phase =
   | { k: "intro" }
   | { k: "scan" }
   | { k: "locating" }
-  | { k: "result"; code: BumpResultCode; distanceM?: number; accuracyM?: number; anchored?: boolean }
+  | {
+      k: "result";
+      code: BumpResultCode;
+      distanceM?: number;
+      accuracyM?: number;
+      anchored?: boolean;
+    }
   | { k: "geo_error"; code: GeolocationFailure }
   | { k: "camera_error"; reason: "permission" | "unavailable" };
 
@@ -35,9 +52,17 @@ type Phase =
  * 2) 곧바로 현재 위치 1회 측정 → 활동 장소와 거리 판정
  * QR 만료(15초)와 GPS 측정 시간(최대 15초)이 겹쳐 실패하지 않도록 단계를 나눴다.
  */
-export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string; preVerifiedAt?: number }) {
+export function BumpCheckFlow({
+  sessionId,
+  preVerifiedAt,
+}: {
+  sessionId: string;
+  preVerifiedAt?: number;
+}) {
   const { state, run } = useDemo();
-  const [phase, setPhase] = useState<Phase>(preVerifiedAt ? { k: "locating" } : { k: "intro" });
+  const [phase, setPhase] = useState<Phase>(
+    preVerifiedAt ? { k: "locating" } : { k: "intro" },
+  );
   const claimAt = useRef<number | null>(preVerifiedAt ?? null);
   const [manualOpen, setManualOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -54,7 +79,8 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
     } catch (code) {
       return setPhase({ k: "geo_error", code: code as GeolocationFailure });
     }
-    if (!claimAt.current || Date.now() - claimAt.current > CLAIM_MS) return setPhase({ k: "result", code: "claim_expired" });
+    if (!claimAt.current || Date.now() - claimAt.current > CLAIM_MS)
+      return setPhase({ k: "result", code: "claim_expired" });
     let outcome: E.CheckinOutcome = { status: "session_not_active" };
     run((s) => {
       const r = E.checkin(s, sessionId, pos);
@@ -84,27 +110,45 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
   if (!ses) {
     return (
       <div className="bg-white">
-        <EmptyState title="세션을 찾을 수 없어요" description="운영진 화면의 QR을 다시 스캔해 주세요." action={<Button asChild variant="secondary"><Link href="/bump">Bump 홈</Link></Button>} />
+        <EmptyState
+          title="세션을 찾을 수 없어요"
+          description="운영진 화면의 QR을 다시 스캔해 주세요."
+          action={
+            <Button asChild variant="secondary">
+              <Link href="/bump">Bump 홈</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
   if (state.role.kind !== "member") {
     return (
       <div className="bg-white px-5 py-8 text-center">
-        <p className="text-body text-gray-800">Bump 인증은 부원 역할에서 할 수 있어요.</p>
+        <p className="text-body text-gray-800">
+          Bump 인증은 부원 역할에서 할 수 있어요.
+        </p>
         <div className="mt-4 flex justify-center">
-          <SwitchRoleButton ctx={{ kind: "member" }} label="부원(이서준)으로 바꾸기" />
+          <SwitchRoleButton
+            ctx={{ kind: "member" }}
+            label="부원(이지훈)으로 바꾸기"
+          />
         </div>
       </div>
     );
   }
 
-  const already = state.checkins.find((c) => c.sessionId === ses.id && c.userId === MEMBER_ID);
+  const already = state.checkins.find(
+    (c) => c.sessionId === ses.id && c.userId === MEMBER_ID,
+  );
   const onScanned = async (text: string) => {
     const token = extractDemoToken(text);
-    const v = token ? await verifyToken(token) : ({ ok: false, code: "invalid_token" } as const);
+    const v = token
+      ? await verifyToken(token)
+      : ({ ok: false, code: "invalid_token" } as const);
     if (!v.ok) return setPhase({ k: "result", code: v.code });
-    if (v.session.id !== ses.id) return setPhase({ k: "result", code: "invalid_token" });
+    if (v.session.id !== ses.id)
+      return setPhase({ k: "result", code: "invalid_token" });
     claimAt.current = Date.now();
     void locate();
   };
@@ -119,10 +163,18 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
 
       {already && phase.k !== "result" ? (
         <section className="bg-white px-5 py-8 text-center">
-          <CheckCircle2 className="mx-auto size-12 text-success-600" aria-hidden />
-          <p className="mt-3 text-title font-bold text-gray-900">이미 Bump 했어요</p>
+          <CheckCircle2
+            className="mx-auto size-12 text-success-600"
+            aria-hidden
+          />
+          <p className="mt-3 text-title font-bold text-gray-900">
+            이미 Bump 했어요
+          </p>
           <p className="mt-1 text-label text-gray-600">
-            {formatTime(already.at)} · {already.method === "manual" ? "운영진 수동 승인" : `QR+위치 인증${already.distanceM != null ? ` · 활동 장소에서 ${formatDistance(already.distanceM)}` : ""}`}
+            {formatTime(already.at)} ·{" "}
+            {already.method === "manual"
+              ? "운영진 수동 승인"
+              : `QR+위치 인증${already.distanceM != null ? ` · 활동 장소에서 ${formatDistance(already.distanceM)}` : ""}`}
           </p>
           <Button asChild variant="secondary" className="mt-5">
             <Link href="/bump">내 Bump 기록 보기</Link>
@@ -136,28 +188,56 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
             <div className="mt-5">
               <ul className="flex flex-col gap-2 text-label text-gray-700">
                 <li className="flex gap-2">
-                  <QrCode className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
-                  운영진 화면의 QR을 스캔해요. QR은 15초마다 바뀌어서 사진으로 공유할 수 없어요.
+                  <QrCode
+                    className="mt-0.5 size-4 shrink-0 text-brand-600"
+                    aria-hidden
+                  />
+                  운영진 화면의 QR을 스캔해요. QR은 15초마다 바뀌어서 사진으로
+                  공유할 수 없어요.
                 </li>
                 <li className="flex gap-2">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
-                  이어서 현재 위치를 한 번 확인해요. 좌표는 거리 계산에만 쓰고 저장하지 않아요.
+                  <MapPin
+                    className="mt-0.5 size-4 shrink-0 text-brand-600"
+                    aria-hidden
+                  />
+                  이어서 현재 위치를 한 번 확인해요. 좌표는 거리 계산에만 쓰고
+                  저장하지 않아요.
                 </li>
               </ul>
-              <Button size="lg" block className="mt-5" onClick={() => setPhase({ k: "scan" })}>
+              <Button
+                size="lg"
+                block
+                className="mt-5"
+                onClick={() => setPhase({ k: "scan" })}
+              >
                 QR 스캔하고 Bump 하기
               </Button>
-              <button type="button" onClick={simulateQr} className="mt-3 w-full text-center text-label text-gray-500 underline underline-offset-2">
-                {ses.anchorOnFirstCheckin ? "체험 세션: QR 확인을 체험용으로 대신하고 위치 확인하기" : "같은 기기로 체험 중이에요: QR 확인을 체험용으로 대신하기"}
+              <button
+                type="button"
+                onClick={simulateQr}
+                className="mt-3 w-full text-center text-label text-gray-500 underline underline-offset-2"
+              >
+                {ses.anchorOnFirstCheckin
+                  ? "체험 세션: QR 확인을 체험용으로 대신하고 위치 확인하기"
+                  : "같은 기기로 체험 중이에요: QR 확인을 체험용으로 대신하기"}
               </button>
             </div>
           )}
 
           {phase.k === "scan" && (
             <div className="mt-5">
-              <QrScanner onResult={onScanned} onError={(reason) => setPhase({ k: "camera_error", reason })} />
-              <p className="mt-3 text-center text-label text-gray-600">운영진 화면의 QR을 네모 안에 맞춰주세요</p>
-              <button type="button" onClick={simulateQr} className="mt-3 w-full text-center text-label text-gray-500 underline underline-offset-2">
+              <QrScanner
+                onResult={onScanned}
+                onError={(reason) => setPhase({ k: "camera_error", reason })}
+              />
+              <p className="mt-3 text-center text-label text-gray-600">
+                운영진 화면의 QR을 네모 안에 맞춰주세요
+              </p>
+              <button
+                type="button"
+                onClick={simulateQr}
+                className="mt-3 w-full text-center text-label text-gray-500 underline underline-offset-2"
+              >
                 같은 기기로 체험 중이에요: QR 확인을 체험용으로 대신하기
               </button>
             </div>
@@ -165,7 +245,11 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
 
           {phase.k === "camera_error" && (
             <Notice
-              title={phase.reason === "permission" ? "카메라 권한이 꺼져 있어요" : "카메라를 쓸 수 없어요"}
+              title={
+                phase.reason === "permission"
+                  ? "카메라 권한이 꺼져 있어요"
+                  : "카메라를 쓸 수 없어요"
+              }
               body="휴대폰 기본 카메라 앱으로 QR을 찍어도 바로 인증 화면이 열려요. 그래도 안 되면 운영진에게 수동 확인을 요청하세요."
             >
               <Button variant="outline" onClick={() => setPhase({ k: "scan" })}>
@@ -179,15 +263,32 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
 
           {phase.k === "locating" && (
             <div className="mt-6 flex flex-col items-center gap-2 py-4 text-center">
-              <Loader2 className="size-8 animate-spin text-brand-600" aria-hidden />
-              <p className="text-body font-semibold text-gray-900">현재 위치를 확인하고 있어요</p>
-              <p className="text-label text-gray-500">위치 권한을 물으면 ‘허용’을 눌러주세요. 최대 15초 걸려요.</p>
+              <Loader2
+                className="size-8 animate-spin text-brand-600"
+                aria-hidden
+              />
+              <p className="text-body font-semibold text-gray-900">
+                현재 위치를 확인하고 있어요
+              </p>
+              <p className="text-label text-gray-500">
+                위치 권한을 물으면 ‘허용’을 눌러주세요. 최대 15초 걸려요.
+              </p>
             </div>
           )}
 
           {phase.k === "geo_error" && (
-            <Notice title={GEOLOCATION_FAILURE[phase.code].title} body={GEOLOCATION_FAILURE[phase.code].body}>
-              <Button variant="outline" onClick={() => (claimAt.current && Date.now() - claimAt.current < CLAIM_MS ? locate() : setPhase({ k: "scan" }))}>
+            <Notice
+              title={GEOLOCATION_FAILURE[phase.code].title}
+              body={GEOLOCATION_FAILURE[phase.code].body}
+            >
+              <Button
+                variant="outline"
+                onClick={() =>
+                  claimAt.current && Date.now() - claimAt.current < CLAIM_MS
+                    ? locate()
+                    : setPhase({ k: "scan" })
+                }
+              >
                 다시 측정
               </Button>
               <Button variant="ghost" onClick={() => setManualOpen(true)}>
@@ -199,7 +300,11 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
           {phase.k === "result" && (
             <ResultView
               phase={phase}
-              onRemeasure={() => (claimAt.current && Date.now() - claimAt.current < CLAIM_MS ? locate() : setPhase({ k: "scan" }))}
+              onRemeasure={() =>
+                claimAt.current && Date.now() - claimAt.current < CLAIM_MS
+                  ? locate()
+                  : setPhase({ k: "scan" })
+              }
               onRescan={() => setPhase({ k: "scan" })}
               onManual={() => setManualOpen(true)}
             />
@@ -210,7 +315,11 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
       {!already && (
         <section className="bg-white px-5 py-4">
           {!manualOpen ? (
-            <button type="button" className="text-label text-gray-600 underline underline-offset-2" onClick={() => setManualOpen(true)}>
+            <button
+              type="button"
+              className="text-label text-gray-600 underline underline-offset-2"
+              onClick={() => setManualOpen(true)}
+            >
               현장에 있는데 인증이 안 되나요? 운영진에게 수동 확인 요청
             </button>
           ) : (
@@ -219,18 +328,35 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
               onSubmit={(e) => {
                 e.preventDefault();
                 const r = run((s) => E.requestManual(s, ses.id, reason));
-                setManualMsg(r.ok ? "요청을 보냈어요. 운영진이 확인하면 알림으로 알려드려요." : r.message);
+                setManualMsg(
+                  r.ok
+                    ? "요청을 보냈어요. 운영진이 확인하면 알림으로 알려드려요."
+                    : r.message,
+                );
               }}
             >
-              <label htmlFor="manual-reason" className="text-label font-semibold text-gray-700">
+              <label
+                htmlFor="manual-reason"
+                className="text-label font-semibold text-gray-700"
+              >
                 수동 확인 요청 사유
               </label>
-              <Textarea id="manual-reason" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="예: 지하 타석이라 위치가 잡히지 않아요" />
-              {manualMsg && <p className="text-label text-gray-700">{manualMsg}</p>}
+              <Textarea
+                id="manual-reason"
+                maxLength={300}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="예: 지하 타석이라 위치가 잡히지 않아요"
+              />
+              {manualMsg && (
+                <p className="text-label text-gray-700">{manualMsg}</p>
+              )}
               <Button type="submit" variant="secondary">
                 요청 보내기
               </Button>
-              <p className="text-caption text-gray-500">수동 인증은 리포트에서 자동 인증과 구분돼 표시돼요.</p>
+              <p className="text-caption text-gray-500">
+                수동 인증은 리포트에서 자동 인증과 구분돼 표시돼요.
+              </p>
             </form>
           )}
         </section>
@@ -242,14 +368,18 @@ export function BumpCheckFlow({ sessionId, preVerifiedAt }: { sessionId: string;
 function SessionHeader({ ses }: { ses: DSession }) {
   return (
     <section className="bg-white px-5 py-4">
-      <p className="text-caption font-semibold text-brand-700">{clubById(ses.clubId)?.name}</p>
+      <p className="text-caption font-semibold text-brand-700">
+        {clubById(ses.clubId)?.name}
+      </p>
       <h2 className="text-heading font-bold text-gray-900">{ses.title}</h2>
       <p className="mt-0.5 text-label text-gray-600">
-        {ses.placeName ?? "활동 장소"} · 반경 {ses.radiusM}m · {formatTime(ses.closesAt)}까지
+        {ses.placeName ?? "활동 장소"} · 반경 {ses.radiusM}m ·{" "}
+        {formatTime(ses.closesAt)}까지
       </p>
       {ses.anchorOnFirstCheckin && (
         <p className="mt-2 rounded-md bg-warning-50 px-3 py-2 text-caption text-warning-600">
-          체험 세션이라 활동 장소 좌표가 없어요. 처음 측정한 위치를 활동 장소로 정해요. 실제 세션은 운영진이 장소를 정해요.
+          체험 세션이라 활동 장소 좌표가 없어요. 처음 측정한 위치를 활동 장소로
+          정해요. 실제 세션은 운영진이 장소를 정해요.
         </p>
       )}
     </section>
@@ -257,22 +387,54 @@ function SessionHeader({ ses }: { ses: DSession }) {
 }
 
 function Steps({ phase }: { phase: Phase }) {
-  const idx = phase.k === "intro" ? 0 : phase.k === "scan" || phase.k === "camera_error" ? 1 : phase.k === "locating" || phase.k === "geo_error" ? 2 : 3;
+  const idx =
+    phase.k === "intro"
+      ? 0
+      : phase.k === "scan" || phase.k === "camera_error"
+        ? 1
+        : phase.k === "locating" || phase.k === "geo_error"
+          ? 2
+          : 3;
   const steps = ["시작", "QR 확인", "위치 확인", "결과"];
   return (
     <ol className="flex items-center gap-2 text-caption" aria-label="인증 단계">
       {steps.map((s, i) => (
-        <li key={s} className={cn("flex items-center gap-1.5", i <= idx ? "font-semibold text-gray-900" : "text-gray-400")}>
-          <span className={cn("flex size-5 items-center justify-center rounded-full text-[11px]", i <= idx ? "bg-brand-600 text-white" : "bg-gray-150 text-gray-500")}>{i + 1}</span>
+        <li
+          key={s}
+          className={cn(
+            "flex items-center gap-1.5",
+            i <= idx ? "font-semibold text-gray-900" : "text-gray-400",
+          )}
+        >
+          <span
+            className={cn(
+              "flex size-5 items-center justify-center rounded-full text-[11px]",
+              i <= idx
+                ? "bg-brand-600 text-white"
+                : "bg-gray-150 text-gray-500",
+            )}
+          >
+            {i + 1}
+          </span>
           {s}
-          {i < steps.length - 1 && <span className="mx-0.5 h-px w-3 bg-gray-200" aria-hidden />}
+          {i < steps.length - 1 && (
+            <span className="mx-0.5 h-px w-3 bg-gray-200" aria-hidden />
+          )}
         </li>
       ))}
     </ol>
   );
 }
 
-function Notice({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+function Notice({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="mt-5 rounded-md bg-warning-50 px-4 py-4">
       <p className="flex items-center gap-1.5 text-body font-semibold text-warning-600">
@@ -306,8 +468,14 @@ function ResultView({
         <p className="mt-3 text-heading font-bold text-gray-900">{r.title}</p>
         <p className="mt-1 text-label text-gray-600">{r.body}</p>
         <p className="mt-2 text-caption text-gray-500">
-          {phase.anchored ? "체험 세션: 이 위치를 활동 장소로 정했어요" : phase.distanceM != null ? `활동 장소에서 약 ${formatDistance(phase.distanceM)}` : ""}
-          {phase.accuracyM ? ` · 측정 정확도 ±${Math.round(phase.accuracyM)}m` : ""}
+          {phase.anchored
+            ? "체험 세션: 이 위치를 활동 장소로 정했어요"
+            : phase.distanceM != null
+              ? `활동 장소에서 약 ${formatDistance(phase.distanceM)}`
+              : ""}
+          {phase.accuracyM
+            ? ` · 측정 정확도 ±${Math.round(phase.accuracyM)}m`
+            : ""}
         </p>
         <Button asChild className="mt-5">
           <Link href="/bump">내 Bump 기록 보기</Link>

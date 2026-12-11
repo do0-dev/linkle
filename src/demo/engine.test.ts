@@ -3,6 +3,9 @@ import { BIZ, CAMPAIGN, CLUB, PARTNERSHIP } from "@/lib/demo/fixtures";
 import { fixtureCampaigns, MEMBER_ID } from "./directory";
 import * as E from "./engine";
 import { createInitialState, DEMO_TRY_SESSION_ID } from "./initial";
+import { actorName } from "./viewer";
+
+const asMember = () => E.setRole(createInitialState(), { kind: "member" });
 import { issueToken, verifyToken } from "./token";
 import type { TermsInput } from "./types";
 
@@ -20,6 +23,16 @@ const T: TermsInput = {
 };
 const club = (id: string) => ({ kind: "club" as const, clubId: id });
 const biz = (id: string) => ({ kind: "business" as const, businessId: id });
+
+describe("체험 모드 시작 상태", () => {
+  it("첫 접속은 페어웨이 운영진(김도영) 관점이다", () => {
+    const s = createInitialState();
+    expect(s.role).toEqual(club(CLUB.fairway));
+    expect(actorName(s)).toBe("김도영");
+    expect(actorName(E.setRole(s, { kind: "member" }))).toBe("이지훈");
+    expect(actorName(E.setRole(s, biz(BIZ.swinglab)))).toBe("최서은");
+  });
+});
 
 describe("체험 모드 엔진 · 제휴 전체 흐름 (DB 규칙과 동일)", () => {
   it("제안 → 수정 제안 → 합의 → 세션 → Bump → 리포트 → 수정요청 → 재제출 → 승인", () => {
@@ -83,7 +96,7 @@ describe("체험 모드 엔진 · 제휴 전체 흐름 (DB 규칙과 동일)", (
 
 describe("체험 모드 엔진 · 가입과 Bump", () => {
   it("가입 신청 → 운영진 승인", () => {
-    let s = E.applyToClub(createInitialState(), CLUB.futsal, "풋살 좋아해요");
+    let s = E.applyToClub(asMember(), CLUB.futsal, "풋살 좋아해요");
     expect(() => E.applyToClub(s, CLUB.futsal, null)).toThrow("ALREADY_APPLIED");
     const m = s.memberships.find((x) => x.clubId === CLUB.futsal && x.userId === MEMBER_ID)!;
     expect(() => E.decideMembership(s, m.id, true)).toThrow("FORBIDDEN");
@@ -92,7 +105,7 @@ describe("체험 모드 엔진 · 가입과 Bump", () => {
   });
 
   it("체험 세션은 첫 측정 지점을 기준으로 삼고, 재인증은 막는다", () => {
-    let s = createInitialState();
+    let s = asMember();
     const pos = { lat: 37.5864, lng: 127.0291, accuracyM: 20, measuredAt: Date.now() };
     const r1 = E.checkin(s, DEMO_TRY_SESSION_ID, pos);
     expect(r1.outcome).toMatchObject({ status: "success", anchored: true });
@@ -138,7 +151,7 @@ describe("체험 모드 엔진 · 가입과 Bump", () => {
   });
 
   it("수동 승인: 요청 → 운영진 승인 → manual 로 기록", () => {
-    let s = E.requestManual(createInitialState(), DEMO_TRY_SESSION_ID, "지하라 GPS가 안 잡혀요");
+    let s = E.requestManual(asMember(), DEMO_TRY_SESSION_ID, "지하라 GPS가 안 잡혀요");
     const req = s.manualRequests[0];
     s = E.setRole(s, club(CLUB.fairway));
     s = E.decideManual(s, req.id, true, "현장 확인", "staff");

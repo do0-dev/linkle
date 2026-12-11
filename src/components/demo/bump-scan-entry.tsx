@@ -16,7 +16,11 @@ import { BumpCheckFlow } from "./bump-check";
 export function DemoScanEntry() {
   const sp = useSearchParams();
   const { state, run } = useDemo();
-  const [res, setRes] = useState<{ sid: string; at: number } | { error: "invalid_token" | "expired_token" } | null>(null);
+  const [res, setRes] = useState<
+    | { sid: string; at: number }
+    | { error: "invalid_token" | "expired_token" }
+    | null
+  >(null);
   const raw = sp.get("t") ?? "";
   const ready = Boolean(state);
 
@@ -24,7 +28,9 @@ export function DemoScanEntry() {
     if (!ready || res) return;
     (async () => {
       const token = extractDemoToken(raw);
-      const v = token ? await verifyToken(token) : ({ ok: false, code: "invalid_token" } as const);
+      const v = token
+        ? await verifyToken(token)
+        : ({ ok: false, code: "invalid_token" } as const);
       if (!v.ok) return setRes({ error: v.code });
       const at = Date.now();
       run((s) =>
@@ -49,7 +55,15 @@ export function DemoScanEntry() {
     const r = BUMP_RESULT[res.error];
     return (
       <div className="bg-white">
-        <EmptyState title={r.title} description={r.body} action={<Button asChild variant="secondary"><Link href="/bump">Bump 홈</Link></Button>} />
+        <EmptyState
+          title={r.title}
+          description={r.body}
+          action={
+            <Button asChild variant="secondary">
+              <Link href="/bump">Bump 홈</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }

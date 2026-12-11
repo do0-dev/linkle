@@ -4,7 +4,15 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-export function LoginPrompt({ next, title, description }: { next: string; title: string; description: string }) {
+export function LoginPrompt({
+  next,
+  title,
+  description,
+}: {
+  next: string;
+  title: string;
+  description: string;
+}) {
   if (!isSupabaseConfigured()) {
     return (
       <EmptyState

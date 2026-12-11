@@ -40,7 +40,13 @@ export function OrgAvatar({
   );
 }
 
-export function PersonAvatar({ name, className }: { name: string; className?: string }) {
+export function PersonAvatar({
+  name,
+  className,
+}: {
+  name: string;
+  className?: string;
+}) {
   const initial = Array.from(name.trim())[0] ?? "?";
   return (
     <div

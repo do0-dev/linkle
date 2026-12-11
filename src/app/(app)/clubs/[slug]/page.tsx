@@ -12,8 +12,16 @@ import { Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CLUB_CATEGORY_LABEL } from "@/lib/domain/labels";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { formatDate, relativeTime } from "@/lib/utils";
-import { getClubActivityStats, getClubBySlug, listClubPosts, type ClubDetail } from "@/server/queries/public";
+import { formatDate } from "@/lib/utils";
+import { clubPhoto } from "@/lib/demo/media";
+import { FeedCard } from "@/components/shared/feed";
+import { FillPhoto, PhotoCredit } from "@/components/shared/photo";
+import {
+  getClubActivityStats,
+  getClubBySlug,
+  listClubPosts,
+  type ClubDetail,
+} from "@/server/queries/public";
 import { getViewer } from "@/server/viewer";
 import { JoinSheet } from "./join-cta";
 import { DemoClubCta } from "@/components/demo/demo-ctas";
@@ -34,31 +42,77 @@ export async function generateMetadata({ params }: PageProps<"/clubs/[slug]">) {
   return { title: club?.name ?? "동아리" };
 }
 
-async function ClubContent({ params }: { params: PageProps<"/clubs/[slug]">["params"] }) {
+async function ClubContent({
+  params,
+}: {
+  params: PageProps<"/clubs/[slug]">["params"];
+}) {
   const { slug } = await params;
   const club = await getClubBySlug(slug);
   if (!club) notFound();
 
+  const cover = club.isDemo ? clubPhoto(club.slug) : null;
   return (
     <>
+      {cover && (
+        <div className="relative aspect-[16/9] max-h-72 w-full bg-gray-100">
+          <FillPhoto
+            photo={cover}
+            sizes="(max-width: 640px) 100vw, 640px"
+            priority
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent"
+          />
+          <PhotoCredit
+            photo={cover}
+            tone="onImage"
+            className="absolute bottom-2 right-2"
+          />
+        </div>
+      )}
       <section className="bg-white px-5 pb-5 pt-5">
         <div className="flex items-start gap-4">
-          <OrgAvatar name={club.name} tone={club.category} size="lg" />
+          <OrgAvatar
+            name={club.name}
+            tone={club.category}
+            size="lg"
+            className={cover ? "relative z-10 -mt-12 ring-4 ring-white" : undefined}
+          />
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="text-heading font-bold text-gray-900">{club.name}</h2>
-              {club.verified && <BadgeCheck className="size-5 text-brand-600" aria-label="인증된 동아리" />}
+              <h2 className="text-heading font-bold text-gray-900">
+                {club.name}
+              </h2>
+              {club.verified && (
+                <BadgeCheck
+                  className="size-5 text-brand-600"
+                  aria-label="인증된 동아리"
+                />
+              )}
               {club.isDemo && <DemoBadge />}
             </div>
             <p className="mt-0.5 text-label text-gray-600">
-              {CLUB_CATEGORY_LABEL[club.category]} · {club.isIntercollegiate ? `연합동아리 · ${club.region}` : (club.schoolName ?? club.region)}
+              {CLUB_CATEGORY_LABEL[club.category]} ·{" "}
+              {club.isIntercollegiate
+                ? `연합동아리 · ${club.region}`
+                : (club.schoolName ?? club.region)}
             </p>
           </div>
         </div>
         <p className="mt-4 text-body text-gray-800">{club.shortDescription}</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {club.isRecruiting && <Badge tone="brand" size="md">부원 모집 중</Badge>}
-          {club.openToPartnerships && <Badge tone="success" size="md">제휴 제안 받는 중</Badge>}
+          {club.isRecruiting && (
+            <Badge tone="brand" size="md">
+              부원 모집 중
+            </Badge>
+          )}
+          {club.openToPartnerships && (
+            <Badge tone="success" size="md">
+              제휴 제안 받는 중
+            </Badge>
+          )}
           {club.tags.map((t) => (
             <Badge key={t} size="md">
               #{t}
@@ -73,8 +127,14 @@ async function ClubContent({ params }: { params: PageProps<"/clubs/[slug]">["par
 
       {club.description && (
         <Section title="소개" className="mt-2">
-          <p className="whitespace-pre-line text-body text-gray-700">{club.description}</p>
-          {club.foundedYear && <p className="mt-3 text-label text-gray-500">{club.foundedYear}년 창립</p>}
+          <p className="whitespace-pre-line text-body text-gray-700">
+            {club.description}
+          </p>
+          {club.foundedYear && (
+            <p className="mt-3 text-label text-gray-500">
+              {club.foundedYear}년 창립
+            </p>
+          )}
         </Section>
       )}
 
@@ -94,10 +154,16 @@ async function ActivityStats({ club }: { club: ClubDetail }) {
   const items = [
     { label: "부원", value: `${club.memberCount}명` },
     { label: "최근 90일 활동", value: `${s.sessions90d}회` },
-    { label: "평균 참여", value: s.avgParticipants == null ? "–" : `${s.avgParticipants}명` },
+    {
+      label: "평균 참여",
+      value: s.avgParticipants == null ? "–" : `${s.avgParticipants}명`,
+    },
   ];
   return (
-    <section className="mt-2 bg-white px-5 py-4" aria-labelledby="activity-title">
+    <section
+      className="mt-2 bg-white px-5 py-4"
+      aria-labelledby="activity-title"
+    >
       <h2 id="activity-title" className="sr-only">
         활동 지표
       </h2>
@@ -105,7 +171,9 @@ async function ActivityStats({ club }: { club: ClubDetail }) {
         {items.map((i) => (
           <div key={i.label} className="px-2 text-center first:pl-0 last:pr-0">
             <dt className="text-caption text-gray-500">{i.label}</dt>
-            <dd className="mt-0.5 text-title font-bold text-gray-900 tabular">{i.value}</dd>
+            <dd className="mt-0.5 text-title font-bold text-gray-900 tabular">
+              {i.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -122,11 +190,10 @@ async function RecentPosts({ clubId }: { clubId: string }) {
   if (posts.length === 0) return null;
   return (
     <Section title="최근 활동" className="mt-2" flush>
-      <ul className="divide-y divide-gray-100">
+      <ul className="flex flex-col gap-3 px-5">
         {posts.map((p) => (
-          <li key={p.id} className="px-5 py-3.5">
-            <p className="text-body text-gray-800">{p.body}</p>
-            <p className="mt-1 text-caption text-gray-500">{relativeTime(p.createdAt)}</p>
+          <li key={p.id}>
+            <FeedCard post={p} showClub={false} />
           </li>
         ))}
       </ul>
@@ -135,13 +202,22 @@ async function RecentPosts({ clubId }: { clubId: string }) {
 }
 
 async function JoinArea({ club }: { club: ClubDetail }) {
-  if (!isSupabaseConfigured()) return <DemoClubCta clubId={club.id} clubName={club.name} recruiting={club.isRecruiting} />;
+  if (!isSupabaseConfigured())
+    return (
+      <DemoClubCta
+        clubId={club.id}
+        clubName={club.name}
+        recruiting={club.isRecruiting}
+      />
+    );
   const viewer = await getViewer();
   if (!viewer) {
     return (
       <StickyCta>
         <Button asChild size="lg" block>
-          <Link href={`/login?next=/clubs/${club.slug}`}>로그인하고 가입 신청하기</Link>
+          <Link href={`/login?next=/clubs/${club.slug}`}>
+            로그인하고 가입 신청하기
+          </Link>
         </Button>
       </StickyCta>
     );
@@ -152,7 +228,9 @@ async function JoinArea({ club }: { club: ClubDetail }) {
       <StickyCta>
         <p className="flex h-12 items-center justify-center gap-1.5 rounded-md bg-gray-100 text-label font-semibold text-gray-700">
           <Users className="size-4" aria-hidden />
-          {membership.role === "member" ? "가입한 동아리예요" : "운영 중인 동아리예요"}
+          {membership.role === "member"
+            ? "가입한 동아리예요"
+            : "운영 중인 동아리예요"}
         </p>
       </StickyCta>
     );
@@ -169,7 +247,9 @@ async function JoinArea({ club }: { club: ClubDetail }) {
   if (!club.isRecruiting) {
     return (
       <StickyCta>
-        <p className="text-center text-label text-gray-500">지금은 부원을 모집하지 않아요. 모집이 열리면 신청할 수 있어요.</p>
+        <p className="text-center text-label text-gray-500">
+          지금은 부원을 모집하지 않아요. 모집이 열리면 신청할 수 있어요.
+        </p>
       </StickyCta>
     );
   }

@@ -30,21 +30,48 @@ export function DemoReportView({ id }: { id: string }) {
   const club = clubById(p.clubId)!;
   const biz = businessById(p.businessId)!;
   const side = sideFor(state, p);
-  const campaign = p.campaignId ? allCampaigns(state.campaigns).find((c) => c.id === p.campaignId) : null;
+  const campaign = p.campaignId
+    ? allCampaigns(state.campaigns).find((c) => c.id === p.campaignId)
+    : null;
   const terms = state.terms.find((t) => t.id === p.currentTermsId);
   const report = state.reports.find((r) => r.partnershipId === p.id);
   const stats = E.partnershipStats(state, p.id);
   const evidence = state.evidence.filter((e) => e.partnershipId === p.id);
   const target = terms?.targetParticipants ?? null;
-  const rate = target ? Math.round((stats.uniqueParticipants / target) * 100) : null;
+  const rate = target
+    ? Math.round((stats.uniqueParticipants / target) * 100)
+    : null;
   const firstSession = stats.sessions.map((x) => x.opensAt).sort()[0];
-  const lastSession = stats.sessions.map((x) => x.opensAt).sort().at(-1);
+  const lastSession = stats.sessions
+    .map((x) => x.opensAt)
+    .sort()
+    .at(-1);
 
   const fulfil = [
-    { label: "Bump 참여 인증 인원", actual: stats.uniqueParticipants, goal: target, unit: "명" },
-    { label: "SNS 홍보 게시물", actual: evidence.filter((e) => e.type === "sns_post").length, goal: terms?.snsPosts || null, unit: "건" },
-    { label: "제품 사용 사진", actual: evidence.filter((e) => e.type === "product_photo").length, goal: terms?.productPhotos || null, unit: "장" },
-    { label: "단체 활동 사진", actual: evidence.filter((e) => e.type === "group_photo").length, goal: null, unit: "장" },
+    {
+      label: "Bump 참여 인증 인원",
+      actual: stats.uniqueParticipants,
+      goal: target,
+      unit: "명",
+    },
+    {
+      label: "SNS 홍보 게시물",
+      actual: evidence.filter((e) => e.type === "sns_post").length,
+      goal: terms?.snsPosts || null,
+      unit: "건",
+    },
+    {
+      label: "제품 사용 사진",
+      actual: evidence.filter((e) => e.type === "product_photo").length,
+      goal: terms?.productPhotos || null,
+      unit: "장",
+    },
+    {
+      label: "단체 활동 사진",
+      actual: evidence.filter((e) => e.type === "group_photo").length,
+      goal: null,
+      unit: "장",
+    },
   ];
 
   return (
@@ -52,8 +79,12 @@ export function DemoReportView({ id }: { id: string }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <Logo className="text-[15px]" />
-          <h2 className="mt-3 text-heading font-bold text-gray-900">제휴 성과 리포트</h2>
-          <p className="mt-0.5 text-label text-gray-600">{campaign?.title ?? p.title}</p>
+          <h2 className="mt-3 text-heading font-bold text-gray-900">
+            제휴 성과 리포트
+          </h2>
+          <p className="mt-0.5 text-label text-gray-600">
+            {campaign?.title ?? p.title}
+          </p>
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <PartnershipStatusBadge status={p.status} />
@@ -65,27 +96,72 @@ export function DemoReportView({ id }: { id: string }) {
         <Meta k="동아리" v={club.name} />
         <Meta k="업체" v={biz.name} />
         <Meta k="제휴 유형" v={PARTNERSHIP_TYPE_LABEL[p.type]} />
-        <Meta k="제휴 기간" v={p.confirmedAt ? `${formatDate(p.confirmedAt)} ~ ${p.completedAt ? formatDate(p.completedAt) : "진행 중"}` : "확정 전"} />
-        <Meta k="활동 기록" v={firstSession ? `${formatDate(firstSession)}${lastSession !== firstSession ? ` ~ ${formatDate(lastSession!)}` : ""}` : "없음"} />
-        <Meta k="리포트 상태" v={report ? { draft: "작성 중", submitted: "검토 중", revision_requested: "수정 요청됨", approved: "승인됨" }[report.status] : "작성 전"} />
+        <Meta
+          k="제휴 기간"
+          v={
+            p.confirmedAt
+              ? `${formatDate(p.confirmedAt)} ~ ${p.completedAt ? formatDate(p.completedAt) : "진행 중"}`
+              : "확정 전"
+          }
+        />
+        <Meta
+          k="활동 기록"
+          v={
+            firstSession
+              ? `${formatDate(firstSession)}${lastSession !== firstSession ? ` ~ ${formatDate(lastSession!)}` : ""}`
+              : "없음"
+          }
+        />
+        <Meta
+          k="리포트 상태"
+          v={
+            report
+              ? {
+                  draft: "작성 중",
+                  submitted: "검토 중",
+                  revision_requested: "수정 요청됨",
+                  approved: "승인됨",
+                }[report.status]
+              : "작성 전"
+          }
+        />
       </dl>
 
-      <h3 className="mt-7 text-title font-bold text-gray-900">참여 인증 (실측)</h3>
-      <p className="text-caption text-gray-500">현장 Bump 기록에서 집계한 값이에요. 개인 위치·명단은 업체에 제공하지 않아요.</p>
+      <h3 className="mt-7 text-title font-bold text-gray-900">
+        참여 인증 (실측)
+      </h3>
+      <p className="text-caption text-gray-500">
+        현장 Bump 기록에서 집계한 값이에요. 개인 위치·명단은 업체에 제공하지
+        않아요.
+      </p>
       <div className="mt-3 grid grid-cols-3 divide-x divide-gray-100 rounded-md border border-gray-200 py-3 text-center">
-        <Stat label="참여 인원" value={`${stats.uniqueParticipants}명`} sub={target ? `목표 ${target}명` : undefined} />
-        <Stat label="참여율" value={rate === null ? "–" : `${rate}%`} sub="목표 인원 대비" />
-        <Stat label="활동 세션" value={`${stats.sessions.length}회`} sub={`인증 ${stats.checkinCount}건`} />
+        <Stat
+          label="참여 인원"
+          value={`${stats.uniqueParticipants}명`}
+          sub={target ? `목표 ${target}명` : undefined}
+        />
+        <Stat
+          label="참여율"
+          value={rate === null ? "–" : `${rate}%`}
+          sub="목표 인원 대비"
+        />
+        <Stat
+          label="활동 세션"
+          value={`${stats.sessions.length}회`}
+          sub={`인증 ${stats.checkinCount}건`}
+        />
       </div>
       <p className="mt-2 text-label text-gray-700">
-        인증 방식: <b>자동(QR+위치) {stats.autoCount}건</b> · 운영진 수동 승인 {stats.manualCount}건
+        인증 방식: <b>자동(QR+위치) {stats.autoCount}건</b> · 운영진 수동 승인{" "}
+        {stats.manualCount}건
       </p>
       {stats.perSession.length > 0 && (
         <ul className="mt-2 divide-y divide-gray-100 text-label">
           {stats.perSession.map(({ session, count }) => (
             <li key={session.id} className="flex justify-between py-2">
               <span className="text-gray-700">
-                {session.title} · {formatDate(session.opensAt)} {formatTime(session.opensAt)}
+                {session.title} · {formatDate(session.opensAt)}{" "}
+                {formatTime(session.opensAt)}
               </span>
               <span className="font-semibold tabular">{count}명</span>
             </li>
@@ -93,7 +169,9 @@ export function DemoReportView({ id }: { id: string }) {
         </ul>
       )}
 
-      <h3 className="mt-7 text-title font-bold text-gray-900">협찬 조건별 이행 현황</h3>
+      <h3 className="mt-7 text-title font-bold text-gray-900">
+        협찬 조건별 이행 현황
+      </h3>
       <table className="mt-2 w-full text-label">
         <thead>
           <tr className="border-b border-gray-200 text-left text-caption text-gray-500">
@@ -107,9 +185,19 @@ export function DemoReportView({ id }: { id: string }) {
           {fulfil.map((f) => (
             <tr key={f.label}>
               <td className="py-2.5 text-gray-800">{f.label}</td>
-              <td className="py-2.5 text-right tabular text-gray-600">{f.goal ? `${f.goal}${f.unit}` : "–"}</td>
+              <td className="py-2.5 text-right tabular text-gray-600">
+                {f.goal ? `${f.goal}${f.unit}` : "–"}
+              </td>
               <td className="py-2.5 text-right font-semibold tabular">{`${f.actual}${f.unit}`}</td>
-              <td className="py-2.5 text-right">{f.goal ? <Badge tone={f.actual >= f.goal ? "success" : "warning"}>{f.actual >= f.goal ? "달성" : "미달"}</Badge> : <span className="text-caption text-gray-400">참고</span>}</td>
+              <td className="py-2.5 text-right">
+                {f.goal ? (
+                  <Badge tone={f.actual >= f.goal ? "success" : "warning"}>
+                    {f.actual >= f.goal ? "달성" : "미달"}
+                  </Badge>
+                ) : (
+                  <span className="text-caption text-gray-400">참고</span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -117,13 +205,19 @@ export function DemoReportView({ id }: { id: string }) {
 
       {terms && (
         <>
-          <h3 className="mt-7 text-title font-bold text-gray-900">합의된 제휴 조건 (v{terms.version})</h3>
+          <h3 className="mt-7 text-title font-bold text-gray-900">
+            합의된 제휴 조건 (v{terms.version})
+          </h3>
           <TermsView terms={termsOf(terms)} />
         </>
       )}
 
-      <h3 className="mt-7 text-title font-bold text-gray-900">활동 결과 설명 (동아리 작성)</h3>
-      <p className="mt-1 whitespace-pre-line text-body text-gray-800">{report?.summary || "아직 작성되지 않았어요."}</p>
+      <h3 className="mt-7 text-title font-bold text-gray-900">
+        활동 결과 설명 (동아리 작성)
+      </h3>
+      <p className="mt-1 whitespace-pre-line text-body text-gray-800">
+        {report?.summary || "아직 작성되지 않았어요."}
+      </p>
 
       <h3 className="mt-7 text-title font-bold text-gray-900">증빙</h3>
       {evidence.length === 0 ? (
@@ -134,9 +228,18 @@ export function DemoReportView({ id }: { id: string }) {
             <li key={e.id} className="break-inside-avoid">
               {e.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- 기기 내 data URL
-                <img src={e.image} alt={e.caption ?? EVIDENCE_LABEL[e.type]} className="aspect-square w-full rounded-md object-cover" />
+                <img
+                  src={e.image}
+                  alt={e.caption ?? EVIDENCE_LABEL[e.type]}
+                  className="aspect-square w-full rounded-md object-cover"
+                />
               ) : (
-                <a href={e.url!} target="_blank" rel="noopener noreferrer nofollow" className="block break-all rounded-md bg-gray-50 p-3 text-caption text-brand-700 underline">
+                <a
+                  href={e.url!}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="block break-all rounded-md bg-gray-50 p-3 text-caption text-brand-700 underline"
+                >
                   {e.url}
                 </a>
               )}
@@ -149,16 +252,25 @@ export function DemoReportView({ id }: { id: string }) {
         </ul>
       )}
 
-      <h3 className="mt-7 text-title font-bold text-gray-900">직접 입력 수치</h3>
-      <p className="text-caption text-gray-500">LINKLE이 확인하지 않은 값이에요. 실측 값과 구분해 참고용으로만 보세요.</p>
+      <h3 className="mt-7 text-title font-bold text-gray-900">
+        직접 입력 수치
+      </h3>
+      <p className="text-caption text-gray-500">
+        LINKLE이 확인하지 않은 값이에요. 실측 값과 구분해 참고용으로만 보세요.
+      </p>
       <p className="mt-1 text-label text-gray-800">
-        노출·도달 수: {report?.selfReach != null ? `${report.selfReach.toLocaleString("ko-KR")} (직접 입력)` : "입력 없음"}
+        노출·도달 수:{" "}
+        {report?.selfReach != null
+          ? `${report.selfReach.toLocaleString("ko-KR")} (직접 입력)`
+          : "입력 없음"}
         {report?.selfNote ? ` · 출처: ${report.selfNote}` : ""}
       </p>
 
       {report?.feedback && (
         <>
-          <h3 className="mt-7 text-title font-bold text-gray-900">업체 피드백</h3>
+          <h3 className="mt-7 text-title font-bold text-gray-900">
+            업체 피드백
+          </h3>
           <p className="mt-1 text-body text-gray-800">{report.feedback}</p>
         </>
       )}
@@ -166,14 +278,26 @@ export function DemoReportView({ id }: { id: string }) {
       <div className="mt-8 flex flex-col gap-2 print:hidden">
         {side === "business" && p.status === "report_submitted" && (
           <div className="rounded-md border border-gray-200 p-4">
-            <p className="text-label font-semibold text-gray-900">리포트 검토</p>
-            <Textarea className="mt-2" value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="피드백 (수정 요청 시 필수)" maxLength={1000} />
-            {error && <p className="mt-2 text-label text-danger-600">{error}</p>}
+            <p className="text-label font-semibold text-gray-900">
+              리포트 검토
+            </p>
+            <Textarea
+              className="mt-2"
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              placeholder="피드백 (수정 요청 시 필수)"
+              maxLength={1000}
+            />
+            {error && (
+              <p className="mt-2 text-label text-danger-600">{error}</p>
+            )}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button
                 variant="outline"
                 onClick={() => {
-                  const r = run((st) => E.reviewReport(st, p.id, false, feedback));
+                  const r = run((st) =>
+                    E.reviewReport(st, p.id, false, feedback),
+                  );
                   setError(r.ok ? null : r.message);
                 }}
               >
@@ -181,7 +305,14 @@ export function DemoReportView({ id }: { id: string }) {
               </Button>
               <Button
                 onClick={() => {
-                  const r = run((st) => E.reviewReport(st, p.id, true, feedback.trim() || "확인했습니다."));
+                  const r = run((st) =>
+                    E.reviewReport(
+                      st,
+                      p.id,
+                      true,
+                      feedback.trim() || "확인했습니다.",
+                    ),
+                  );
                   setError(r.ok ? null : r.message);
                 }}
               >
@@ -190,7 +321,12 @@ export function DemoReportView({ id }: { id: string }) {
             </div>
           </div>
         )}
-        {!side && p.status === "report_submitted" && <SwitchRoleButton ctx={{ kind: "business", businessId: p.businessId }} label={`${biz.name} 역할로 검토하기`} />}
+        {!side && p.status === "report_submitted" && (
+          <SwitchRoleButton
+            ctx={{ kind: "business", businessId: p.businessId }}
+            label={`${biz.name} 역할로 검토하기`}
+          />
+        )}
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => window.print()}>
             <Printer aria-hidden />
@@ -214,7 +350,15 @@ function Meta({ k, v }: { k: string; v: string }) {
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+}) {
   return (
     <div className="px-2">
       <p className="text-caption text-gray-500">{label}</p>

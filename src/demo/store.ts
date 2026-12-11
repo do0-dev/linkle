@@ -7,7 +7,7 @@ import { DemoError, DEMO_ERROR_LABEL } from "./engine";
 import { createInitialState } from "./initial";
 import type { DemoState } from "./types";
 
-const KEY = "linkle-demo-v1";
+const KEY = "linkle-demo-v2";
 let current: DemoState | null = null;
 const listeners = new Set<() => void>();
 

@@ -2,7 +2,11 @@ import "server-only";
 import { connection } from "next/server";
 import { demoTable, type Row } from "@/lib/demo/fixtures";
 import { isRelative, resolveRelative } from "@/lib/demo/relative-time";
-import type { BusinessCategory, ClubCategory, PartnershipType } from "@/lib/domain/labels";
+import type {
+  BusinessCategory,
+  ClubCategory,
+  PartnershipType,
+} from "@/lib/domain/labels";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 // 공개 탐색용 조회. Supabase 가 연결되지 않은 미리보기 모드에서는 같은 구조의 데모 데이터를 반환한다.
@@ -63,7 +67,14 @@ export type CampaignDetail = CampaignListItem & {
   productPhotosRequired: number;
   activityStart: string | null;
   activityEnd: string | null;
-  business: { id: string; slug: string; name: string; category: BusinessCategory; region: string; verified: boolean };
+  business: {
+    id: string;
+    slug: string;
+    name: string;
+    category: BusinessCategory;
+    region: string;
+    verified: boolean;
+  };
 };
 
 export type BusinessListItem = {
@@ -85,23 +96,49 @@ export type BusinessDetail = BusinessListItem & {
   instagramUrl: string | null;
 };
 
-export type PublicPost = { id: string; body: string; createdAt: string; clubName: string; clubSlug: string };
+export type PublicPost = {
+  id: string;
+  body: string;
+  createdAt: string;
+  clubName: string;
+  clubSlug: string;
+  clubCategory: ClubCategory;
+  isDemo: boolean;
+};
 
-export type ClubFilters = { q?: string; category?: ClubCategory; region?: string; recruiting?: boolean };
-export type CampaignFilters = { q?: string; type?: PartnershipType; category?: ClubCategory };
+export type ClubFilters = {
+  q?: string;
+  category?: ClubCategory;
+  region?: string;
+  recruiting?: boolean;
+};
+export type CampaignFilters = {
+  q?: string;
+  type?: PartnershipType;
+  category?: ClubCategory;
+};
 
 // -----------------------------------------------------------------------------
 // 유틸
 // -----------------------------------------------------------------------------
 /** PostgREST 필터 문법에 쓰이는 문자를 제거한 검색어 */
 export function sanitizeSearch(q: string | undefined): string | null {
-  const cleaned = (q ?? "").replace(/[%,()*\\:."'`]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  const cleaned = (q ?? "")
+    .replace(/[%,()*\\:."'`]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
   return cleaned.length > 0 ? cleaned : null;
 }
 
 function fx(table: string): Row[] {
   return demoTable(table).map((r) =>
-    Object.fromEntries(Object.entries(r).map(([k, v]) => [k, isRelative(v) ? resolveRelative(v) : v])),
+    Object.fromEntries(
+      Object.entries(r).map(([k, v]) => [
+        k,
+        isRelative(v) ? resolveRelative(v) : v,
+      ]),
+    ),
   );
 }
 
@@ -125,7 +162,11 @@ function fixtureClubs(): ClubListItem[] {
     isIntercollegiate: Boolean(c.is_intercollegiate),
     isRecruiting: Boolean(c.is_recruiting),
     openToPartnerships: Boolean(c.open_to_partnerships),
-    memberCount: new Set(memberships.filter((m) => m.club_id === c.id && m.status === "approved").map((m) => m.user_id)).size,
+    memberCount: new Set(
+      memberships
+        .filter((m) => m.club_id === c.id && m.status === "approved")
+        .map((m) => m.user_id),
+    ).size,
     verified: c.verification_status === "verified",
     isDemo: true,
     tags: (c.tags as string[]) ?? [],
@@ -175,7 +216,14 @@ function fixtureCampaigns(): CampaignDetail[] {
       productPhotosRequired: Number(c.product_photos_required ?? 0),
       activityStart: str(c.activity_start),
       activityEnd: str(c.activity_end),
-      business: { id: b.id, slug: b.slug, name: b.name, category: b.category, region: b.region, verified: b.verified },
+      business: {
+        id: b.id,
+        slug: b.slug,
+        name: b.name,
+        category: b.category,
+        region: b.region,
+        verified: b.verified,
+      },
     };
   });
 }
@@ -217,7 +265,9 @@ function mapClub(r: ClubRow): ClubListItem {
     shortDescription: r.short_description,
     category: r.category,
     region: r.region,
-    schoolName: r.schools ? `${r.schools.name}${r.schools.campus ? ` ${r.schools.campus}` : ""}` : null,
+    schoolName: r.schools
+      ? `${r.schools.name}${r.schools.campus ? ` ${r.schools.campus}` : ""}`
+      : null,
     isIntercollegiate: r.is_intercollegiate,
     isRecruiting: r.is_recruiting,
     openToPartnerships: r.open_to_partnerships,
@@ -228,24 +278,36 @@ function mapClub(r: ClubRow): ClubListItem {
   };
 }
 
-export async function listClubs(filters: ClubFilters = {}, limit = 50): Promise<ClubListItem[]> {
+export async function listClubs(
+  filters: ClubFilters = {},
+  limit = 50,
+): Promise<ClubListItem[]> {
   await connection();
   const q = sanitizeSearch(filters.q);
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return fixtureClubs()
-      .filter((c) => (!filters.category || c.category === filters.category) && (!filters.region || c.region === filters.region))
+      .filter(
+        (c) =>
+          (!filters.category || c.category === filters.category) &&
+          (!filters.region || c.region === filters.region),
+      )
       .filter((c) => (filters.recruiting ? c.isRecruiting : true))
       .filter((c) => matches([c.name, c.shortDescription, ...c.tags], q))
       .sort((a, b) => b.memberCount - a.memberCount)
       .slice(0, limit);
   }
-  let query = supabase.from("clubs").select(CLUB_LIST_SELECT).eq("visibility", "public");
+  let query = supabase
+    .from("clubs")
+    .select(CLUB_LIST_SELECT)
+    .eq("visibility", "public");
   if (filters.category) query = query.eq("category", filters.category);
   if (filters.region) query = query.eq("region", filters.region);
   if (filters.recruiting) query = query.eq("is_recruiting", true);
   if (q) query = query.or(`name.ilike.%${q}%,short_description.ilike.%${q}%`);
-  const { data, error } = await query.order("member_count", { ascending: false }).limit(limit);
+  const { data, error } = await query
+    .order("member_count", { ascending: false })
+    .limit(limit);
   if (error) throw new Error(`clubs: ${error.message}`);
   return (data as unknown as ClubRow[]).map(mapClub);
 }
@@ -257,7 +319,12 @@ export async function getClubBySlug(slug: string): Promise<ClubDetail | null> {
     const base = fixtureClubs().find((c) => c.slug === slug);
     if (!base) return null;
     const raw = fx("clubs").find((c) => c.slug === slug)!;
-    return { ...base, description: str(raw.description), foundedYear: (raw.founded_year as number) ?? null, instagramUrl: str(raw.instagram_url) };
+    return {
+      ...base,
+      description: str(raw.description),
+      foundedYear: (raw.founded_year as number) ?? null,
+      instagramUrl: str(raw.instagram_url),
+    };
   }
   const { data, error } = await supabase
     .from("clubs")
@@ -266,56 +333,123 @@ export async function getClubBySlug(slug: string): Promise<ClubDetail | null> {
     .maybeSingle();
   if (error) throw new Error(`club: ${error.message}`);
   if (!data) return null;
-  const r = data as unknown as ClubRow & { description: string | null; founded_year: number | null; instagram_url: string | null };
-  return { ...mapClub(r), description: r.description, foundedYear: r.founded_year, instagramUrl: r.instagram_url };
+  const r = data as unknown as ClubRow & {
+    description: string | null;
+    founded_year: number | null;
+    instagram_url: string | null;
+  };
+  return {
+    ...mapClub(r),
+    description: r.description,
+    foundedYear: r.founded_year,
+    instagramUrl: r.instagram_url,
+  };
 }
 
-export async function getClubActivityStats(clubId: string): Promise<ActivityStats> {
+export async function getClubActivityStats(
+  clubId: string,
+): Promise<ActivityStats> {
   await connection();
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     const now = Date.now();
     const sessions = fx("bump_sessions").filter(
-      (s) => s.club_id === clubId && s.status === "ended" && now - new Date(String(s.opens_at)).getTime() < 90 * 86400000,
+      (s) =>
+        s.club_id === clubId &&
+        s.status === "ended" &&
+        now - new Date(String(s.opens_at)).getTime() < 90 * 86400000,
     );
-    const checkins = fx("bump_checkins").filter((c) => sessions.some((s) => s.id === c.session_id));
+    const checkins = fx("bump_checkins").filter((c) =>
+      sessions.some((s) => s.id === c.session_id),
+    );
     return {
       sessions90d: sessions.length,
       checkins90d: checkins.length,
-      avgParticipants: sessions.length ? Math.round((checkins.length / sessions.length) * 10) / 10 : null,
-      lastActivityAt: sessions.map((s) => String(s.opens_at)).sort().at(-1) ?? null,
+      avgParticipants: sessions.length
+        ? Math.round((checkins.length / sessions.length) * 10) / 10
+        : null,
+      lastActivityAt:
+        sessions
+          .map((s) => String(s.opens_at))
+          .sort()
+          .at(-1) ?? null,
     };
   }
-  const { data, error } = await supabase.rpc("club_activity_stats", { p_club_id: clubId });
+  const { data, error } = await supabase.rpc("club_activity_stats", {
+    p_club_id: clubId,
+  });
   if (error) throw new Error(`club_activity_stats: ${error.message}`);
   const r = data?.[0];
   return {
     sessions90d: r?.sessions_90d ?? 0,
     checkins90d: r?.checkins_90d ?? 0,
-    avgParticipants: r?.avg_participants == null ? null : Number(r.avg_participants),
+    avgParticipants:
+      r?.avg_participants == null ? null : Number(r.avg_participants),
     lastActivityAt: r?.last_activity_at ?? null,
   };
 }
 
-export async function listClubPosts(clubId: string, limit = 5): Promise<PublicPost[]> {
+export async function listClubPosts(
+  clubId: string,
+  limit = 5,
+): Promise<PublicPost[]> {
+  return listPosts({ clubId, limit });
+}
+
+/** 홈 피드: 공개 게시물 최신순 */
+export async function listFeedPosts(limit = 8): Promise<PublicPost[]> {
+  return listPosts({ limit });
+}
+
+async function listPosts({
+  clubId,
+  limit,
+}: {
+  clubId?: string;
+  limit: number;
+}): Promise<PublicPost[]> {
   await connection();
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    const club = fx("clubs").find((c) => c.id === clubId);
+    const clubs = fx("clubs");
     return fx("posts")
-      .filter((p) => p.club_id === clubId)
-      .map((p) => ({ id: String(p.id), body: String(p.body), createdAt: String(p.created_at), clubName: String(club?.name), clubSlug: String(club?.slug) }))
-      .slice(0, limit);
+      .filter(
+        (p) => p.visibility === "public" && (!clubId || p.club_id === clubId),
+      )
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+      .slice(0, limit)
+      .map((p) => {
+        const club = clubs.find((c) => c.id === p.club_id);
+        return {
+          id: String(p.id),
+          body: String(p.body),
+          createdAt: String(p.created_at),
+          clubName: String(club?.name),
+          clubSlug: String(club?.slug),
+          clubCategory: club?.category as ClubCategory,
+          isDemo: Boolean(p.is_demo),
+        };
+      });
   }
-  const { data, error } = await supabase
+  let query = supabase
     .from("posts")
-    .select("id, body, created_at, clubs!inner(name, slug)")
-    .eq("club_id", clubId)
+    .select("id, body, created_at, is_demo, clubs!inner(name, slug, category)")
+    .eq("visibility", "public")
     .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (clubId) query = query.eq("club_id", clubId);
+  const { data, error } = await query;
   if (error) throw new Error(`posts: ${error.message}`);
-  return (data ?? []).map((p) => ({ id: p.id, body: p.body, createdAt: p.created_at, clubName: p.clubs.name, clubSlug: p.clubs.slug }));
+  return (data ?? []).map((p) => ({
+    id: p.id,
+    body: p.body,
+    createdAt: p.created_at,
+    clubName: p.clubs.name,
+    clubSlug: p.clubs.slug,
+    clubCategory: p.clubs.category,
+    isDemo: p.is_demo,
+  }));
 }
 
 // -----------------------------------------------------------------------------
@@ -345,7 +479,14 @@ type CampaignRow = {
   product_photos_required: number;
   activity_start: string | null;
   activity_end: string | null;
-  businesses: { id: string; slug: string; name: string; category: BusinessCategory; region: string; verification_status: string };
+  businesses: {
+    id: string;
+    slug: string;
+    name: string;
+    category: BusinessCategory;
+    region: string;
+    verification_status: string;
+  };
 };
 
 function mapCampaign(r: CampaignRow): CampaignDetail {
@@ -382,24 +523,47 @@ function mapCampaign(r: CampaignRow): CampaignDetail {
 }
 
 /** 모집 중(open)이고 마감 전인 캠페인, 마감 임박 순 */
-export async function listOpenCampaigns(filters: CampaignFilters = {}, limit = 50): Promise<CampaignDetail[]> {
+export async function listOpenCampaigns(
+  filters: CampaignFilters = {},
+  limit = 50,
+): Promise<CampaignDetail[]> {
   await connection();
   const q = sanitizeSearch(filters.q);
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     const t = today();
     return fixtureCampaigns()
-      .filter((c) => c.status === "open" && (!c.applyDeadline || c.applyDeadline >= t))
-      .filter((c) => (!filters.type || c.type === filters.type) && (!filters.category || c.targetCategories.includes(filters.category)))
-      .filter((c) => matches([c.title, c.summary, c.offerItems, c.business.name], q))
-      .sort((a, b) => (a.applyDeadline ?? "9999").localeCompare(b.applyDeadline ?? "9999"))
+      .filter(
+        (c) =>
+          c.status === "open" && (!c.applyDeadline || c.applyDeadline >= t),
+      )
+      .filter(
+        (c) =>
+          (!filters.type || c.type === filters.type) &&
+          (!filters.category || c.targetCategories.includes(filters.category)),
+      )
+      .filter((c) =>
+        matches([c.title, c.summary, c.offerItems, c.business.name], q),
+      )
+      .sort((a, b) =>
+        (a.applyDeadline ?? "9999").localeCompare(b.applyDeadline ?? "9999"),
+      )
       .slice(0, limit);
   }
-  let query = supabase.from("campaigns").select(CAMPAIGN_SELECT).eq("status", "open");
+  let query = supabase
+    .from("campaigns")
+    .select(CAMPAIGN_SELECT)
+    .eq("status", "open");
   if (filters.type) query = query.eq("type", filters.type);
-  if (filters.category) query = query.contains("target_categories", [filters.category]);
-  if (q) query = query.or(`title.ilike.%${q}%,summary.ilike.%${q}%,offer_items.ilike.%${q}%`);
-  const { data, error } = await query.order("apply_deadline", { ascending: true, nullsFirst: false }).limit(200);
+  if (filters.category)
+    query = query.contains("target_categories", [filters.category]);
+  if (q)
+    query = query.or(
+      `title.ilike.%${q}%,summary.ilike.%${q}%,offer_items.ilike.%${q}%`,
+    );
+  const { data, error } = await query
+    .order("apply_deadline", { ascending: true, nullsFirst: false })
+    .limit(200);
   if (error) throw new Error(`campaigns: ${error.message}`);
   // 마감일 필터는 서버 시각(KST) 기준으로 여기서 적용한다 (PostgREST or 조건 중복 회피)
   const t = today();
@@ -414,15 +578,24 @@ export async function getCampaign(id: string): Promise<CampaignDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createSupabaseServerClient();
   if (!supabase) return fixtureCampaigns().find((c) => c.id === id) ?? null;
-  const { data, error } = await supabase.from("campaigns").select(CAMPAIGN_SELECT).eq("id", id).maybeSingle();
+  const { data, error } = await supabase
+    .from("campaigns")
+    .select(CAMPAIGN_SELECT)
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw new Error(`campaign: ${error.message}`);
   return data ? mapCampaign(data as unknown as CampaignRow) : null;
 }
 
-export async function listBusinessCampaigns(businessId: string): Promise<CampaignDetail[]> {
+export async function listBusinessCampaigns(
+  businessId: string,
+): Promise<CampaignDetail[]> {
   await connection();
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return fixtureCampaigns().filter((c) => c.business.id === businessId && c.status !== "draft");
+  if (!supabase)
+    return fixtureCampaigns().filter(
+      (c) => c.business.id === businessId && c.status !== "draft",
+    );
   const { data, error } = await supabase
     .from("campaigns")
     .select(CAMPAIGN_SELECT)
@@ -473,7 +646,10 @@ function mapBusiness(r: BusinessRow): BusinessDetail {
   };
 }
 
-export async function listBusinesses(filters: { q?: string; category?: BusinessCategory } = {}, limit = 50): Promise<BusinessListItem[]> {
+export async function listBusinesses(
+  filters: { q?: string; category?: BusinessCategory } = {},
+  limit = 50,
+): Promise<BusinessListItem[]> {
   await connection();
   const q = sanitizeSearch(filters.q);
   const supabase = await createSupabaseServerClient();
@@ -486,16 +662,26 @@ export async function listBusinesses(filters: { q?: string; category?: BusinessC
   let query = supabase.from("businesses").select(BUSINESS_SELECT);
   if (filters.category) query = query.eq("category", filters.category);
   if (q) query = query.or(`name.ilike.%${q}%,short_description.ilike.%${q}%`);
-  const { data, error } = await query.order("open_to_partnerships", { ascending: false }).order("created_at").limit(limit);
+  const { data, error } = await query
+    .order("open_to_partnerships", { ascending: false })
+    .order("created_at")
+    .limit(limit);
   if (error) throw new Error(`businesses: ${error.message}`);
   return (data as unknown as BusinessRow[]).map(mapBusiness);
 }
 
-export async function getBusinessBySlug(slug: string): Promise<BusinessDetail | null> {
+export async function getBusinessBySlug(
+  slug: string,
+): Promise<BusinessDetail | null> {
   await connection();
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return fixtureBusinesses().find((b) => b.slug === slug) ?? null;
-  const { data, error } = await supabase.from("businesses").select(BUSINESS_SELECT).eq("slug", slug).maybeSingle();
+  if (!supabase)
+    return fixtureBusinesses().find((b) => b.slug === slug) ?? null;
+  const { data, error } = await supabase
+    .from("businesses")
+    .select(BUSINESS_SELECT)
+    .eq("slug", slug)
+    .maybeSingle();
   if (error) throw new Error(`business: ${error.message}`);
   return data ? mapBusiness(data as unknown as BusinessRow) : null;
 }
@@ -507,7 +693,15 @@ export async function listSchools(): Promise<{ id: string; label: string }[]> {
   await connection();
   const supabase = await createSupabaseServerClient();
   const rows = supabase
-    ? ((await supabase.from("schools").select("id, name, campus").order("name")).data ?? [])
-    : fx("schools").map((s) => ({ id: String(s.id), name: String(s.name), campus: str(s.campus) }));
-  return rows.map((s) => ({ id: s.id, label: `${s.name}${s.campus ? ` ${s.campus}` : ""}` }));
+    ? ((await supabase.from("schools").select("id, name, campus").order("name"))
+        .data ?? [])
+    : fx("schools").map((s) => ({
+        id: String(s.id),
+        name: String(s.name),
+        campus: str(s.campus),
+      }));
+  return rows.map((s) => ({
+    id: s.id,
+    label: `${s.name}${s.campus ? ` ${s.campus}` : ""}`,
+  }));
 }
