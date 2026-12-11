@@ -4,7 +4,7 @@ import { closePool, createUser, hasDb, tx, type Tx } from "./helpers";
 
 const STAFF = DEMO_ACCOUNTS.clubStaff.id;
 const MEMBER = DEMO_ACCOUNTS.member.id;
-const CENTER = { lat: 36.4801, lng: 127.2589 };
+const CENTER = { lat: 37.5864, lng: 127.0291 };
 // 위도 1도 ≈ 111.2km → 북쪽으로 d 미터 이동한 위도
 const north = (m: number) => CENTER.lat + m / 111195;
 

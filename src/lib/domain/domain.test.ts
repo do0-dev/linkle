@@ -7,17 +7,17 @@ import { resolveRelative } from "../demo/relative-time";
 
 describe("haversineMeters", () => {
   it("같은 지점은 0m", () => {
-    expect(haversineMeters({ lat: 36.48, lng: 127.25 }, { lat: 36.48, lng: 127.25 })).toBe(0);
+    expect(haversineMeters({ lat: 37.5864, lng: 127.0291 }, { lat: 37.5864, lng: 127.0291 })).toBe(0);
   });
   it("위도 0.001도 ≈ 111m", () => {
-    const d = haversineMeters({ lat: 36.48, lng: 127.25 }, { lat: 36.481, lng: 127.25 });
+    const d = haversineMeters({ lat: 37.5864, lng: 127.0291 }, { lat: 37.5874, lng: 127.0291 });
     expect(d).toBeGreaterThan(110);
     expect(d).toBeLessThan(112);
   });
-  it("서울시청–세종시청 직선거리 약 120km", () => {
-    const d = haversineMeters({ lat: 37.5663, lng: 126.9779 }, { lat: 36.48, lng: 127.289 });
-    expect(d / 1000).toBeGreaterThan(115);
-    expect(d / 1000).toBeLessThan(125);
+  it("서울시청–인천시청 직선거리 약 27km", () => {
+    const d = haversineMeters({ lat: 37.5663, lng: 126.9779 }, { lat: 37.4563, lng: 126.7052 });
+    expect(d / 1000).toBeGreaterThan(25);
+    expect(d / 1000).toBeLessThan(29);
   });
 });
 

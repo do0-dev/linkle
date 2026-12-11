@@ -22,21 +22,14 @@ export const DEMO_ACCOUNTS = {
 } as const;
 
 // -----------------------------------------------------------------------------
-// 학교 (가상)
+// 학교
 // -----------------------------------------------------------------------------
+// 학교는 참조 데이터(실제 학교명). 그 아래의 동아리·업체·인물은 모두 가상이다.
 export const SCHOOL = {
-  hanbit: uuid("5c", 1),
-  garam: uuid("5c", 2),
-  nuri: uuid("5c", 3),
-  saesol: uuid("5c", 4),
+  korea: uuid("5c", 1),
 };
 
-const schools: Row[] = [
-  { id: SCHOOL.hanbit, name: "한빛대학교", campus: "세종캠퍼스", region: "세종", is_demo: true },
-  { id: SCHOOL.garam, name: "가람대학교", campus: null, region: "서울", is_demo: true },
-  { id: SCHOOL.nuri, name: "누리대학교", campus: null, region: "대전", is_demo: true },
-  { id: SCHOOL.saesol, name: "새솔대학교", campus: null, region: "서울", is_demo: true },
-];
+const schools: Row[] = [{ id: SCHOOL.korea, name: "고려대학교", campus: null, region: "서울", is_demo: true }];
 
 // -----------------------------------------------------------------------------
 // 사용자
@@ -63,21 +56,21 @@ const namedUsers: DemoUser[] = [
     email: DEMO_ACCOUNTS.member.email,
     display_name: DEMO_ACCOUNTS.member.name,
     can_login: true,
-    profile: { school_id: SCHOOL.hanbit, major: "글로벌경영", bio: "주말엔 골프, 평일 아침엔 러닝", intent: "member", onboarded_at: rel(-60, "10:00") },
+    profile: { school_id: SCHOOL.korea, major: "경영학", bio: "주말엔 골프, 평일 아침엔 러닝", intent: "member", onboarded_at: rel(-60, "10:00") },
   },
   {
     id: DEMO_ACCOUNTS.clubStaff.id,
     email: DEMO_ACCOUNTS.clubStaff.email,
     display_name: DEMO_ACCOUNTS.clubStaff.name,
     can_login: true,
-    profile: { school_id: SCHOOL.hanbit, major: "경제학", bio: "페어웨이 회장", intent: "member", onboarded_at: rel(-200, "10:00") },
+    profile: { school_id: SCHOOL.korea, major: "경제학", bio: "페어웨이 회장", intent: "member", onboarded_at: rel(-200, "10:00") },
   },
   {
     id: DEMO_ACCOUNTS.business.id,
     email: DEMO_ACCOUNTS.business.email,
     display_name: DEMO_ACCOUNTS.business.name,
     can_login: true,
-    profile: { school_id: null, major: null, bio: "스윙랩 세종점 마케팅 담당", intent: "business", onboarded_at: rel(-120, "10:00") },
+    profile: { school_id: null, major: null, bio: "스윙랩 안암점 마케팅 담당", intent: "business", onboarded_at: rel(-120, "10:00") },
   },
   {
     id: DEMO_ACCOUNTS.admin.id,
@@ -99,7 +92,7 @@ function prng(seed: number) {
 const rand = prng(20261211);
 
 const FILLER_COUNT = 48;
-const fillerSchools = [SCHOOL.hanbit, SCHOOL.garam, SCHOOL.nuri, SCHOOL.saesol];
+const fillerSchools = [SCHOOL.korea, null];
 const fillerUsers: DemoUser[] = Array.from({ length: FILLER_COUNT }, (_, i) => {
   const n = i + 1;
   return {
@@ -107,7 +100,7 @@ const fillerUsers: DemoUser[] = Array.from({ length: FILLER_COUNT }, (_, i) => {
     email: `member${String(n).padStart(2, "0")}@demo.linkle.test`,
     display_name: FAMILY[i % FAMILY.length] + GIVEN[(i * 7) % GIVEN.length],
     can_login: false,
-    profile: { school_id: fillerSchools[i % 4], major: null, bio: null, intent: "member", onboarded_at: rel(-90 + (i % 40), "12:00") },
+    profile: { school_id: fillerSchools[i % 2], major: null, bio: null, intent: "member", onboarded_at: rel(-90 + (i % 40), "12:00") },
   };
 });
 
@@ -130,65 +123,65 @@ export const CLUB = {
 const clubs: Row[] = [
   {
     id: CLUB.fairway, slug: "fairway-golf", name: "페어웨이",
-    short_description: "세종·대전 대학생 골프 연합동아리",
-    description: "입문자부터 싱글 골퍼까지 함께하는 연합동아리입니다. 격주 스크린 정기 라운딩, 학기당 한 번 필드 라운딩을 진행합니다. 처음 채를 잡는 분도 운영진이 레슨 일정을 함께 잡아드려요.",
-    school_id: SCHOOL.hanbit, is_intercollegiate: true, region: "세종", category: "sports",
+    short_description: "서울 대학생 골프 연합동아리, 안암 기반",
+    description: "고려대 학생을 중심으로 서울 대학생이 함께하는 골프 연합동아리입니다. 격주 스크린 정기 라운딩, 학기당 한 번 필드 라운딩을 진행합니다. 처음 채를 잡는 분도 운영진이 레슨 일정을 함께 잡아드려요.",
+    school_id: SCHOOL.korea, is_intercollegiate: true, region: "서울", category: "sports",
     tags: ["골프", "연합동아리", "입문 환영"], visibility: "public", is_recruiting: true, open_to_partnerships: true,
     founded_year: 2021, instagram_url: null, verification_status: "verified", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id,
   },
   {
-    id: CLUB.futsal, slug: "hanbit-fc", name: "한빛 FC",
+    id: CLUB.futsal, slug: "anam-fc", name: "안암 FC",
     short_description: "주 2회 풋살, 교내 리그 3연패",
-    description: "화·목 저녁 교내 풋살장에서 정기 경기를 합니다. 학기마다 타 대학 교류전을 열고 있어요.",
-    school_id: SCHOOL.hanbit, is_intercollegiate: false, region: "세종", category: "sports",
+    description: "화·목 저녁 교내 풋살장에서 정기 경기를 합니다. 학기마다 서울 지역 대학 교류전을 열고 있어요.",
+    school_id: SCHOOL.korea, is_intercollegiate: false, region: "서울", category: "sports",
     tags: ["풋살", "교류전"], visibility: "public", is_recruiting: false, open_to_partnerships: true,
     founded_year: 2016, instagram_url: null, verification_status: "verified", is_demo: true, created_by: uuid("ab", 1),
   },
   {
-    id: CLUB.running, slug: "garam-dawn-run", name: "새벽달리기",
-    short_description: "매주 수요일 아침 6시 반, 한강 5km",
-    description: "가람대 러닝크루입니다. 페이스별로 조를 나눠 달리고, 달리고 나면 다 같이 아침을 먹어요.",
-    school_id: SCHOOL.garam, is_intercollegiate: false, region: "서울", category: "sports",
+    id: CLUB.running, slug: "anam-dawn-run", name: "새벽달리기",
+    short_description: "매주 수요일 아침 6시 반, 개운산 5km",
+    description: "고려대 러닝크루입니다. 페이스별로 조를 나눠 개운산 둘레길을 달리고, 달리고 나면 다 같이 아침을 먹어요.",
+    school_id: SCHOOL.korea, is_intercollegiate: false, region: "서울", category: "sports",
     tags: ["러닝", "아침 루틴"], visibility: "public", is_recruiting: true, open_to_partnerships: true,
     founded_year: 2022, instagram_url: null, verification_status: "unverified", is_demo: true, created_by: uuid("ab", 2),
   },
   {
-    id: CLUB.band, slug: "nuri-sorimadang", name: "소리마당",
-    short_description: "누리대 중앙 록밴드, 학기마다 정기공연",
-    description: "보컬, 기타, 베이스, 드럼, 키보드 5개 파트로 활동합니다. 매 학기 말 정기공연과 축제 무대에 섭니다.",
-    school_id: SCHOOL.nuri, is_intercollegiate: false, region: "대전", category: "culture_arts",
+    id: CLUB.band, slug: "seoul-sorimadang", name: "소리마당",
+    short_description: "서울 대학생 연합 록밴드, 학기마다 정기공연",
+    description: "보컬, 기타, 베이스, 드럼, 키보드 5개 파트로 활동합니다. 매 학기 말 홍대 공연장에서 정기공연을 열어요.",
+    school_id: null, is_intercollegiate: true, region: "서울", category: "culture_arts",
     tags: ["밴드", "공연"], visibility: "public", is_recruiting: false, open_to_partnerships: true,
     founded_year: 1998, instagram_url: null, verification_status: "verified", is_demo: true, created_by: uuid("ab", 3),
   },
   {
-    id: CLUB.photo, slug: "garam-bitdam", name: "빛담",
+    id: CLUB.photo, slug: "anam-bitdam", name: "빛담",
     short_description: "필름과 디지털을 오가는 사진 동아리",
     description: "월 1회 출사와 학기말 사진전을 엽니다. 카메라가 없어도 동아리 장비를 빌려 쓸 수 있어요.",
-    school_id: SCHOOL.garam, is_intercollegiate: false, region: "서울", category: "culture_arts",
+    school_id: SCHOOL.korea, is_intercollegiate: false, region: "서울", category: "culture_arts",
     tags: ["사진", "출사", "전시"], visibility: "public", is_recruiting: true, open_to_partnerships: true,
     founded_year: 2009, instagram_url: null, verification_status: "unverified", is_demo: true, created_by: uuid("ab", 4),
   },
   {
-    id: CLUB.invest, slug: "hanbit-invest", name: "한빛 투자연구회",
+    id: CLUB.invest, slug: "anam-invest", name: "안암 투자연구회",
     short_description: "기업 분석 세미나와 모의투자 대회",
     description: "매주 산업·기업 분석 세미나를 진행하고, 학기마다 리서치 리포트를 발간합니다.",
-    school_id: SCHOOL.hanbit, is_intercollegiate: false, region: "세종", category: "academic",
+    school_id: SCHOOL.korea, is_intercollegiate: false, region: "서울", category: "academic",
     tags: ["금융", "세미나", "리서치"], visibility: "public", is_recruiting: true, open_to_partnerships: false,
     founded_year: 2012, instagram_url: null, verification_status: "verified", is_demo: true, created_by: uuid("ab", 5),
   },
   {
-    id: CLUB.boardgame, slug: "saesol-dice", name: "주사위",
-    short_description: "금요일 저녁마다 열리는 보드게임 모임",
-    description: "전략 게임부터 파티 게임까지 200여 종을 보유하고 있어요. 매주 금요일 저녁 동아리방에서 모입니다.",
-    school_id: SCHOOL.saesol, is_intercollegiate: false, region: "서울", category: "hobby",
+    id: CLUB.boardgame, slug: "seoul-dice", name: "주사위",
+    short_description: "금요일 저녁마다 열리는 보드게임 연합 모임",
+    description: "전략 게임부터 파티 게임까지 200여 종을 보유하고 있어요. 매주 금요일 저녁 안암역 근처 모임 공간에서 만납니다.",
+    school_id: null, is_intercollegiate: true, region: "서울", category: "hobby",
     tags: ["보드게임"], visibility: "public", is_recruiting: true, open_to_partnerships: true,
     founded_year: 2015, instagram_url: null, verification_status: "unverified", is_demo: true, created_by: uuid("ab", 6),
   },
   {
-    id: CLUB.volunteer, slug: "nuri-ongi", name: "온기",
+    id: CLUB.volunteer, slug: "anam-ongi", name: "온기",
     short_description: "지역 아동센터 학습 멘토링 봉사",
-    description: "대전 지역 아동센터 세 곳과 협력해 주 1회 학습 멘토링을 합니다. 방학에는 캠프를 운영해요.",
-    school_id: SCHOOL.nuri, is_intercollegiate: false, region: "대전", category: "volunteer",
+    description: "성북구 지역아동센터 세 곳과 협력해 주 1회 학습 멘토링을 합니다. 방학에는 캠프를 운영해요.",
+    school_id: SCHOOL.korea, is_intercollegiate: false, region: "서울", category: "volunteer",
     tags: ["봉사", "멘토링"], visibility: "public", is_recruiting: true, open_to_partnerships: true,
     founded_year: 2011, instagram_url: null, verification_status: "verified", is_demo: true, created_by: uuid("ab", 7),
   },
@@ -249,15 +242,15 @@ const bizOwner = (n: number) => uuid("ab", 40 + n);
 
 const businesses: Row[] = [
   {
-    id: BIZ.swinglab, slug: "swinglab-sejong", name: "스윙랩 스크린골프",
-    short_description: "세종 나성동 스크린골프·레슨 스튜디오",
+    id: BIZ.swinglab, slug: "swinglab-anam", name: "스윙랩 스크린골프",
+    short_description: "안암역 인근 스크린골프·레슨 스튜디오",
     description: "최신 시뮬레이터 8개 타석과 레슨 타석을 운영합니다. 대학생 단체 이용 시 평일 낮 시간대를 우대합니다.",
-    category: "venue_space", region: "세종", address: "세종시 나성동 (데모 주소)", website_url: null, instagram_url: null,
+    category: "venue_space", region: "서울", address: "서울 성북구 안암동 (데모 주소)", website_url: null, instagram_url: null,
     open_to_partnerships: true, verification_status: "verified", is_demo: true, created_by: DEMO_ACCOUNTS.business.id,
   },
   {
     id: BIZ.morningbrew, slug: "morning-brew", name: "모닝브루 커피",
-    short_description: "캠퍼스 앞 스페셜티 로스터리 카페",
+    short_description: "안암 캠퍼스 앞 스페셜티 로스터리 카페",
     description: "직접 로스팅한 원두로 커피를 내립니다. 동아리 회의·스터디 단체 예약을 받아요.",
     category: "food_beverage", region: "서울", address: null, website_url: null, instagram_url: null,
     open_to_partnerships: true, verification_status: "verified", is_demo: true, created_by: bizOwner(1),
@@ -273,21 +266,21 @@ const businesses: Row[] = [
     id: BIZ.oncourt, slug: "on-the-court", name: "온더코트",
     short_description: "팀 유니폼·트레이닝복 제작 브랜드",
     description: "동아리 단체복과 유니폼을 제작합니다. 디자인 시안은 무료로 받아볼 수 있어요.",
-    category: "sports_leisure", region: "경기", address: null, website_url: null, instagram_url: null,
+    category: "sports_leisure", region: "서울", address: null, website_url: null, instagram_url: null,
     open_to_partnerships: true, verification_status: "verified", is_demo: true, created_by: bizOwner(3),
   },
   {
     id: BIZ.booknote, slug: "book-and-note", name: "북앤노트",
     short_description: "대학가 문구·인쇄 전문점",
     description: "포스터, 리플렛, 현수막 인쇄와 문구류를 취급합니다. 동아리 홍보물 인쇄 할인을 제공합니다.",
-    category: "education_books", region: "대전", address: null, website_url: null, instagram_url: null,
+    category: "education_books", region: "서울", address: null, website_url: null, instagram_url: null,
     open_to_partnerships: true, verification_status: "unverified", is_demo: true, created_by: bizOwner(4),
   },
   {
     id: BIZ.hanki, slug: "haru-hanki", name: "하루한끼",
     short_description: "단체 도시락·케이터링",
     description: "20인 이상 단체 도시락과 행사 케이터링을 준비합니다. 봉사·행사 동아리 협찬 경험이 많아요.",
-    category: "food_beverage", region: "대전", address: null, website_url: null, instagram_url: null,
+    category: "food_beverage", region: "서울", address: null, website_url: null, instagram_url: null,
     open_to_partnerships: true, verification_status: "verified", is_demo: true, created_by: bizOwner(5),
   },
 ];
@@ -319,7 +312,7 @@ const campaigns: Row[] = [
     summary: "평일 낮 4시간 단체 대관 40% 할인, 레슨 프로 1회 무료 클리닉",
     description: "겨울방학 동안 정기 라운딩을 진행할 골프 동아리를 찾습니다. 평일 오전 10시~오후 4시 사이 4시간 단체 대관을 40% 할인하고, 첫 회차에는 레슨 프로 클리닉을 무료로 제공합니다.\n\n활동 후 단체 사진과 SNS 게시물 2건을 부탁드립니다.",
     offer_items: "단체 대관 40% 할인 + 1회 무료 클리닉", offer_value_krw: 360000, quantity: null,
-    target_categories: ["sports"], target_regions: ["세종", "대전"], min_members: 10, target_participants: 16,
+    target_categories: ["sports"], target_regions: ["서울"], min_members: 10, target_participants: 16,
     sns_posts_required: 2, product_photos_required: 0, slots: 3,
     apply_deadline: rel(24), activity_start: rel(10), activity_end: rel(70), status: "open", is_demo: true, created_by: DEMO_ACCOUNTS.business.id,
   },
@@ -359,7 +352,7 @@ const campaigns: Row[] = [
     summary: "A2 포스터 30장 + 리플렛 300부 무료 인쇄",
     description: "정기공연이나 전시를 준비하는 문화예술 동아리의 홍보물 인쇄를 지원합니다.",
     offer_items: "A2 포스터 30장, 리플렛 300부", offer_value_krw: 210000, quantity: 1,
-    target_categories: ["culture_arts"], target_regions: ["대전", "세종"], min_members: null, target_participants: null,
+    target_categories: ["culture_arts"], target_regions: ["서울"], min_members: null, target_participants: null,
     sns_posts_required: 1, product_photos_required: 1, slots: 4,
     apply_deadline: rel(21), activity_start: rel(7), activity_end: rel(60), status: "open", is_demo: true, created_by: bizOwner(4),
   },
@@ -369,7 +362,7 @@ const campaigns: Row[] = [
     summary: "봉사 동아리 활동일 도시락 최대 30개",
     description: "지역 봉사활동을 하는 동아리에 활동일 점심 도시락을 지원합니다.",
     offer_items: "단체 도시락", offer_value_krw: 240000, quantity: 30,
-    target_categories: ["volunteer"], target_regions: ["대전"], min_members: 8, target_participants: 20,
+    target_categories: ["volunteer"], target_regions: ["서울"], min_members: 8, target_participants: 20,
     sns_posts_required: 1, product_photos_required: 2, slots: 5,
     apply_deadline: rel(35), activity_start: rel(10), activity_end: rel(80), status: "open", is_demo: true, created_by: bizOwner(5),
   },
@@ -379,7 +372,7 @@ const campaigns: Row[] = [
     summary: "신입 부원 대상 입문 클리닉 2회 무료",
     description: "가을학기 신입 부원 대상 입문 클리닉 캠페인 (마감)",
     offer_items: "입문 클리닉 2회", offer_value_krw: 200000, quantity: null,
-    target_categories: ["sports"], target_regions: ["세종"], min_members: 10, target_participants: 12,
+    target_categories: ["sports"], target_regions: ["서울"], min_members: 10, target_participants: 12,
     sns_posts_required: 1, product_photos_required: 0, slots: 2,
     apply_deadline: rel(-60), activity_start: rel(-90), activity_end: rel(-40), status: "closed", is_demo: true, created_by: DEMO_ACCOUNTS.business.id,
   },
@@ -416,7 +409,7 @@ const partnerships: Row[] = [
   },
   {
     id: PARTNERSHIP.futsalOncourt, club_id: CLUB.futsal, business_id: BIZ.oncourt, campaign_id: CAMPAIGN.oncourtUniform,
-    type: "product_sponsorship", title: "한빛 FC × 온더코트 유니폼",
+    type: "product_sponsorship", title: "안암 FC × 온더코트 유니폼",
     message: "교류전용 원정 유니폼 20벌 제작을 희망합니다.",
     initiated_by: "club", initiated_user_id: uuid("ab", 1), status: "negotiating", is_demo: true,
   },
@@ -477,24 +470,24 @@ const EVENT = {
   running1: uuid("e1", 5),
 };
 
-// 스윙랩 세종점 (가상 좌표, 세종시 나성동 인근)
-const SWINGLAB_POS = { lat: 36.4801, lng: 127.2589 };
-const HANGANG_POS = { lat: 37.5283, lng: 126.9326 };
+// 가상 매장 좌표 (안암역 인근) / 개운산 둘레길 입구 인근
+const SWINGLAB_POS = { lat: 37.5864, lng: 127.0291 };
+const RUN_POS = { lat: 37.5925, lng: 127.0255 };
 
 const events: Row[] = [
-  { id: EVENT.fairway1, club_id: CLUB.fairway, partnership_id: null, title: "정기 스크린 라운딩 (1차)", description: null, starts_at: rel(-26, "14:00"), ends_at: rel(-26, "18:00"), place_name: "스윙랩 세종점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: EVENT.fairway2, club_id: CLUB.fairway, partnership_id: null, title: "정기 스크린 라운딩 (2차)", description: null, starts_at: rel(-12, "14:00"), ends_at: rel(-12, "18:00"), place_name: "스윙랩 세종점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: EVENT.fairway3, club_id: CLUB.fairway, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 1회차", description: "무료 클리닉 포함", starts_at: rel(-5, "11:00"), ends_at: rel(-5, "15:00"), place_name: "스윙랩 세종점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: EVENT.fairwayNext, club_id: CLUB.fairway, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 2회차", description: null, starts_at: rel(9, "11:00"), ends_at: rel(9, "15:00"), place_name: "스윙랩 세종점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: EVENT.running1, club_id: CLUB.running, partnership_id: null, title: "수요 새벽 5km", description: null, starts_at: rel(-7, "06:30"), ends_at: rel(-7, "07:30"), place_name: "여의도 한강공원 이벤트광장", visibility: "public", is_demo: true, created_by: uuid("ab", 2) },
+  { id: EVENT.fairway1, club_id: CLUB.fairway, partnership_id: null, title: "정기 스크린 라운딩 (1차)", description: null, starts_at: rel(-26, "14:00"), ends_at: rel(-26, "18:00"), place_name: "스윙랩 안암점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: EVENT.fairway2, club_id: CLUB.fairway, partnership_id: null, title: "정기 스크린 라운딩 (2차)", description: null, starts_at: rel(-12, "14:00"), ends_at: rel(-12, "18:00"), place_name: "스윙랩 안암점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: EVENT.fairway3, club_id: CLUB.fairway, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 1회차", description: "무료 클리닉 포함", starts_at: rel(-5, "11:00"), ends_at: rel(-5, "15:00"), place_name: "스윙랩 안암점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: EVENT.fairwayNext, club_id: CLUB.fairway, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 2회차", description: null, starts_at: rel(9, "11:00"), ends_at: rel(9, "15:00"), place_name: "스윙랩 안암점", visibility: "public", is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: EVENT.running1, club_id: CLUB.running, partnership_id: null, title: "수요 새벽 5km", description: null, starts_at: rel(-7, "06:30"), ends_at: rel(-7, "07:30"), place_name: "개운산 둘레길 입구", visibility: "public", is_demo: true, created_by: uuid("ab", 2) },
 ];
 
 const bumpSessions: Row[] = [
-  { id: SESSION.fairway1, club_id: CLUB.fairway, event_id: EVENT.fairway1, partnership_id: null, title: "정기 스크린 라운딩 (1차)", place_name: "스윙랩 세종점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(-26, "13:50"), closes_at: rel(-26, "15:00"), expected_participants: 16, status: "ended", started_at: rel(-26, "13:50"), ended_at: rel(-26, "15:00"), is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: SESSION.fairway2, club_id: CLUB.fairway, event_id: EVENT.fairway2, partnership_id: null, title: "정기 스크린 라운딩 (2차)", place_name: "스윙랩 세종점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(-12, "13:50"), closes_at: rel(-12, "15:00"), expected_participants: 16, status: "ended", started_at: rel(-12, "13:50"), ended_at: rel(-12, "15:00"), is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: SESSION.fairway3, club_id: CLUB.fairway, event_id: EVENT.fairway3, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 1회차", place_name: "스윙랩 세종점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(-5, "10:50"), closes_at: rel(-5, "12:00"), expected_participants: 16, status: "ended", started_at: rel(-5, "10:50"), ended_at: rel(-5, "12:00"), is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: SESSION.fairwayNext, club_id: CLUB.fairway, event_id: EVENT.fairwayNext, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 2회차", place_name: "스윙랩 세종점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(9, "10:50"), closes_at: rel(9, "12:00"), expected_participants: 16, status: "scheduled", started_at: null, ended_at: null, is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
-  { id: SESSION.running1, club_id: CLUB.running, event_id: EVENT.running1, partnership_id: null, title: "수요 새벽 5km", place_name: "여의도 한강공원 이벤트광장", center_lat: HANGANG_POS.lat, center_lng: HANGANG_POS.lng, radius_m: 150, max_accuracy_m: 100, opens_at: rel(-7, "06:20"), closes_at: rel(-7, "07:00"), expected_participants: 12, status: "ended", started_at: rel(-7, "06:20"), ended_at: rel(-7, "07:00"), is_demo: true, created_by: uuid("ab", 2) },
+  { id: SESSION.fairway1, club_id: CLUB.fairway, event_id: EVENT.fairway1, partnership_id: null, title: "정기 스크린 라운딩 (1차)", place_name: "스윙랩 안암점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(-26, "13:50"), closes_at: rel(-26, "15:00"), expected_participants: 16, status: "ended", started_at: rel(-26, "13:50"), ended_at: rel(-26, "15:00"), is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: SESSION.fairway2, club_id: CLUB.fairway, event_id: EVENT.fairway2, partnership_id: null, title: "정기 스크린 라운딩 (2차)", place_name: "스윙랩 안암점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(-12, "13:50"), closes_at: rel(-12, "15:00"), expected_participants: 16, status: "ended", started_at: rel(-12, "13:50"), ended_at: rel(-12, "15:00"), is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: SESSION.fairway3, club_id: CLUB.fairway, event_id: EVENT.fairway3, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 1회차", place_name: "스윙랩 안암점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(-5, "10:50"), closes_at: rel(-5, "12:00"), expected_participants: 16, status: "ended", started_at: rel(-5, "10:50"), ended_at: rel(-5, "12:00"), is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: SESSION.fairwayNext, club_id: CLUB.fairway, event_id: EVENT.fairwayNext, partnership_id: PARTNERSHIP.fairwaySwinglab, title: "스윙랩 제휴 라운딩 2회차", place_name: "스윙랩 안암점", center_lat: SWINGLAB_POS.lat, center_lng: SWINGLAB_POS.lng, radius_m: 100, max_accuracy_m: 100, opens_at: rel(9, "10:50"), closes_at: rel(9, "12:00"), expected_participants: 16, status: "scheduled", started_at: null, ended_at: null, is_demo: true, created_by: DEMO_ACCOUNTS.clubStaff.id },
+  { id: SESSION.running1, club_id: CLUB.running, event_id: EVENT.running1, partnership_id: null, title: "수요 새벽 5km", place_name: "개운산 둘레길 입구", center_lat: RUN_POS.lat, center_lng: RUN_POS.lng, radius_m: 150, max_accuracy_m: 100, opens_at: rel(-7, "06:20"), closes_at: rel(-7, "07:00"), expected_participants: 12, status: "ended", started_at: rel(-7, "06:20"), ended_at: rel(-7, "07:00"), is_demo: true, created_by: uuid("ab", 2) },
 ];
 
 // 인증 기록: 원본 좌표 없이 거리·정확도만 (실제 서비스 스키마와 동일)
