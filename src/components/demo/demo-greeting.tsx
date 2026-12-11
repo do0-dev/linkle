@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  ArrowRight,
-  ChevronRight,
-  FileText,
-  Handshake,
-  MapPinCheck,
-  QrCode,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, FileText, Handshake, QrCode, UserRoundPen, Users } from "lucide-react";
 import Link from "next/link";
-import { ClubThumb } from "@/components/shared/club-thumb";
+import { BumpGlyph } from "@/components/brand/bump-glyph";
+import { LeagueMini } from "@/components/bump/league";
+import { OrgAvatar } from "@/components/shared/org-avatar";
 import { FillPhoto } from "@/components/shared/photo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { businessById, CLUBS, clubById, MEMBER_ID } from "@/demo/directory";
@@ -20,7 +14,9 @@ import { useDemo } from "@/demo/store";
 import type { DemoState } from "@/demo/types";
 import { actorName } from "@/demo/viewer";
 import { clubPhoto } from "@/lib/demo/media";
-import { cn } from "@/lib/utils";
+import { cn, formatDate, formatTime } from "@/lib/utils";
+import { leagueRows } from "@/demo/league";
+import { useNow } from "./use-now";
 
 type Todo = {
   href: string;
@@ -38,77 +34,145 @@ export function DemoGreeting() {
 }
 
 function MemberGreeting({ state }: { state: DemoState }) {
-  const name = actorName(state);
-  const myClubIds = state.memberships
-    .filter((m) => m.userId === MEMBER_ID && m.status === "approved")
-    .map((m) => m.clubId);
+  const now = useNow(15000);
+  const myClubIds = state.memberships.filter((m) => m.userId === MEMBER_ID && m.status === "approved").map((m) => m.clubId);
   const myClubs = CLUBS.filter((c) => myClubIds.includes(c.id));
-  const live = state.sessions.filter(
-    (s) => myClubIds.includes(s.clubId) && isSessionOpen(s),
+  const rows = leagueRows(state, new Date(now), "week", "points");
+  const bumped = new Set(state.checkins.filter((c) => c.userId === MEMBER_ID).map((c) => c.sessionId));
+  const mySessions = state.sessions
+    .filter((x) => myClubIds.includes(x.clubId) && x.status !== "cancelled")
+    .sort((a, b) => a.opensAt.localeCompare(b.opensAt));
+  const available = mySessions.filter((x) => isSessionOpen(x, new Date(now)) && !bumped.has(x.id));
+  const schedule = mySessions
+    .filter((x) => x.id !== DEMO_TRY_SESSION_ID && new Date(x.closesAt).getTime() > now && x.status !== "ended")
+    .slice(0, 3);
+  const benefits = state.partnerships.filter(
+    (p) => myClubIds.includes(p.clubId) && ["confirmed", "in_progress", "report_submitted", "revision_requested"].includes(p.status),
   );
-  const done = state.checkins.some(
-    (c) => c.sessionId === DEMO_TRY_SESSION_ID && c.userId === MEMBER_ID,
-  );
-  const myCheckins = state.checkins.filter(
-    (c) => c.userId === MEMBER_ID,
-  ).length;
 
   return (
-    <section className="border-b border-gray-150 bg-white px-5 pb-5 pt-4">
-      <p className="text-caption font-semibold text-brand-700">일반 부원</p>
-      <p className="text-heading font-bold text-navy-900">
-        {name}님, 안녕하세요
-      </p>
-      <p className="mt-1 text-label text-gray-600">
-        소속 동아리 {myClubs.length}곳 · Bump 참여 {myCheckins}회
-      </p>
+    <>
+      <section className="bg-white pb-5 pt-4">
+        <div className="px-5">
+          <p className="text-heading font-bold text-gray-900">{actorName(state)}님, 안녕하세요</p>
+        </div>
 
-      {live.length > 0 && (
-        <Link
-          href={`/bump/check/${live[0].id}`}
-          className="mt-4 flex items-center gap-3 rounded-lg bg-brand-600 px-4 py-4 text-white shadow-sm transition-colors hover:bg-brand-700"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15">
-            <MapPinCheck className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-body font-bold">
-              {done && live[0].id === DEMO_TRY_SESSION_ID
-                ? "Bump 완료! 기록 보기"
-                : "지금 Bump 해보기"}
+        {available[0] && (
+          <Link
+            href={`/bump/check/${available[0].id}`}
+            className="mx-5 mt-3 flex items-center gap-3 rounded-lg bg-brand-600 px-4 py-3.5 text-white transition-colors hover:bg-brand-700"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+              <BumpGlyph className="size-6" />
             </span>
-            <span className="block truncate text-caption text-white/80">
-              {live[0].title} · 현장 QR과 위치로 참여 인증
+            <span className="min-w-0 flex-1">
+              <span className="block text-body font-bold">지금 Bump 할 수 있어요</span>
+              <span className="block truncate text-caption text-white/80">
+                {clubById(available[0].clubId)?.name} · {available[0].title}
+              </span>
             </span>
-          </span>
-          <ArrowRight className="size-4 shrink-0" aria-hidden />
-        </Link>
+            <ArrowRight className="size-4 shrink-0" aria-hidden />
+          </Link>
+        )}
+
+        <h2 className="mt-5 px-5 text-title font-bold text-gray-900">내 동아리</h2>
+        {myClubs.length === 0 ? (
+          <p className="mx-5 mt-2 rounded-md bg-gray-50 px-4 py-3 text-label text-gray-600">
+            아직 소속 동아리가 없어요. 아래에서 모집 중인 동아리를 찾아보세요.
+          </p>
+        ) : (
+          <ul className="no-scrollbar mt-3 flex snap-x gap-3 overflow-x-auto scroll-px-5 px-5">
+            {myClubs.map((c) => {
+              const r = rows.find((x) => x.clubId === c.id);
+              const next = mySessions.find((x) => x.clubId === c.id && new Date(x.opensAt).getTime() > now);
+              const photo = clubPhoto(c.slug);
+              return (
+                <li key={c.id} className="w-[78%] max-w-[300px] shrink-0 snap-start">
+                  <Link href={`/clubs/${c.slug}`} className="block overflow-hidden rounded-lg border border-gray-150">
+                    <div className="relative h-28 bg-gray-100">
+                      {photo && <FillPhoto photo={photo} sizes="300px" />}
+                      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
+                      <p className="absolute bottom-2.5 left-3.5 text-title font-bold text-white">{c.name}</p>
+                    </div>
+                    <div className="px-3.5 py-3">
+                      <p className="text-label text-gray-800">
+                        이번 주 <b className="text-gray-900">{r?.rank ?? "-"}위</b> · {r?.points.toLocaleString("ko-KR") ?? 0}점
+                      </p>
+                      <p className="mt-0.5 truncate text-caption text-gray-500">
+                        {next ? `다음 활동 ${formatDate(next.opensAt)} ${formatTime(next.opensAt)} · ${next.title}` : "예정된 활동이 아직 없어요"}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {schedule.length > 0 && (
+        <section className="mt-2 bg-white px-5 py-5">
+          <h2 className="text-title font-bold text-gray-900">다가오는 일정</h2>
+          <ul className="mt-3 flex flex-col gap-3">
+            {schedule.map((x) => {
+              const d = new Date(x.opensAt);
+              const live = isSessionOpen(x, new Date(now));
+              return (
+                <li key={x.id}>
+                  <Link href={live ? `/bump/check/${x.id}` : `/clubs/${clubById(x.clubId)?.slug}`} className="flex items-center gap-3.5">
+                    <span className="flex w-11 shrink-0 flex-col items-center rounded-md bg-gray-50 py-1.5">
+                      <span className="text-[11px] font-semibold text-gray-500">{d.toLocaleDateString("ko-KR", { month: "numeric", timeZone: "Asia/Seoul" })}</span>
+                      <span className="text-title font-bold leading-tight tabular text-gray-900">{d.toLocaleDateString("ko-KR", { day: "numeric", timeZone: "Asia/Seoul" }).replace("일", "")}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-label font-semibold text-gray-900">{x.title}</span>
+                      <span className="block truncate text-caption text-gray-500">
+                        {clubById(x.clubId)?.name} · {formatTime(x.opensAt)}
+                        {x.placeName ? ` · ${x.placeName}` : ""}
+                      </span>
+                    </span>
+                    {live && <span className="text-caption font-bold text-brand-700">진행 중</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
-      {myClubs.length > 0 && (
-        <ul className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5">
-          {myClubs.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/clubs/${c.slug}`}
-                className="flex items-center gap-2 rounded-full border border-gray-200 py-1 pl-1 pr-3 text-label font-semibold text-gray-800 hover:bg-gray-50"
-              >
-                <ClubThumb
-                  slug={c.slug}
-                  name={c.name}
-                  category={c.category}
-                  size="sm"
-                  round
-                  className="size-7"
-                />
-                {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <LeagueMini />
+
+      {benefits.length > 0 && (
+        <section className="mt-2 bg-white px-5 py-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-title font-bold text-gray-900">우리 동아리 혜택</h2>
+            <Link href="/partnerships" className="text-label font-medium text-gray-500 hover:text-gray-800">
+              전체
+            </Link>
+          </div>
+          <ul className="mt-3 flex flex-col gap-2">
+            {benefits.map((p) => {
+              const b = businessById(p.businessId);
+              const t = state.terms.find((x) => x.id === p.currentTermsId);
+              return (
+                <li key={p.id}>
+                  <Link href="/partnerships" className="flex items-center gap-3 rounded-lg border border-gray-150 px-3.5 py-3">
+                    <OrgAvatar name={b?.name ?? ""} tone="business" size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-label font-semibold text-gray-900">{t?.sponsoredItems ?? p.title}</span>
+                      <span className="block truncate text-caption text-gray-500">
+                        {b?.name} · {clubById(p.clubId)?.name} 부원 혜택
+                      </span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-gray-400" aria-hidden />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
-      <Guide />
-    </section>
+    </>
   );
 }
 
@@ -263,16 +327,39 @@ function OrgGreeting({ state }: { state: DemoState }) {
         </div>
       )}
 
-      <dl className="mx-5 mt-4 grid grid-cols-3 divide-x divide-gray-100 rounded-lg border border-gray-150 py-3">
-        {stats.map((s) => (
-          <div key={s.label} className="px-2 text-center">
-            <dt className="text-caption text-gray-500">{s.label}</dt>
-            <dd className="mt-0.5 text-title font-bold text-gray-900 tabular">
-              {s.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {isClub && club ? (
+        <nav aria-label="동아리 관리" className="mx-5 mt-4 grid grid-cols-4 gap-1">
+          {[
+            { href: "/manage", label: "부원 관리", icon: <Users className="size-5" aria-hidden />, badge: pendingApps },
+            { href: `/clubs/${club.slug}`, label: "프로필", icon: <UserRoundPen className="size-5" aria-hidden />, badge: 0 },
+            { href: "/bump", label: "Bump 세션", icon: <QrCode className="size-5" aria-hidden />, badge: 0 },
+            { href: "/partnerships", label: "제휴 관리", icon: <Handshake className="size-5" aria-hidden />, badge: negotiating },
+          ].map((q) => (
+            <Link
+              key={q.label}
+              href={q.href}
+              className="relative flex flex-col items-center gap-1.5 rounded-md py-2.5 text-caption font-medium text-gray-700 hover:bg-gray-50"
+            >
+              <span className="flex size-11 items-center justify-center rounded-full bg-gray-100 text-gray-700">{q.icon}</span>
+              {q.label}
+              {q.badge > 0 && (
+                <span className="absolute right-3 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-[#e5484d] px-1 text-[10px] font-bold text-white">
+                  {q.badge}
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
+      ) : (
+        <dl className="mx-5 mt-4 grid grid-cols-3 divide-x divide-gray-100 rounded-lg border border-gray-150 py-3">
+          {stats.map((s) => (
+            <div key={s.label} className="px-2 text-center">
+              <dt className="text-caption text-gray-500">{s.label}</dt>
+              <dd className="mt-0.5 text-title font-bold text-gray-900 tabular">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div className="mt-4 px-5">
         <h2 className="text-label font-bold text-gray-900">
@@ -359,50 +446,7 @@ function OrgGreeting({ state }: { state: DemoState }) {
             </Link>
           </div>
         )}
-        <Guide />
       </div>
     </section>
-  );
-}
-
-function Guide() {
-  return (
-    <details className="group mt-3 rounded-md border border-gray-200 px-4 py-3 text-label text-gray-700">
-      <summary className="cursor-pointer list-none font-semibold text-gray-900 marker:hidden">
-        체험 가이드{" "}
-        <span className="font-normal text-gray-500">
-          — 역할 버튼으로 바꿔가며 해보세요
-        </span>
-      </summary>
-      <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-4">
-        <li>
-          <b>페어웨이 운영진(김도영)</b>: 할 일 → “스윙랩 겨울 정기 라운딩”
-          리포트 작성·제출
-        </li>
-        <li>
-          <b>스윙랩 스크린골프(최서은)</b>: 제출된 리포트 검토 → 승인 또는 수정
-          요청
-        </li>
-        <li>
-          <b>부원(이지훈)</b>: 홈의 “지금 Bump 해보기” → 위치 확인 → QR 확인 →
-          참여 인증
-        </li>
-        <li>
-          <b>새벽달리기 운영진</b>: 핏온의 제안을 수락하거나 조건을 수정해 협의
-        </li>
-        <li>
-          <b>운영진</b>: Bump 세션 열기 → 발표 화면에 QR 띄우기 → 휴대폰으로
-          스캔
-        </li>
-      </ol>
-      <p className="mt-2 flex gap-3 text-caption">
-        <Link href="/about" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
-          서비스 소개
-        </Link>
-        <Link href="/about/bump" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
-          Bump 인증 방식
-        </Link>
-      </p>
-    </details>
   );
 }

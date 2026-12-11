@@ -11,7 +11,7 @@ test.describe("공개 탐색 (비로그인)", () => {
     await expect(page.getByRole("heading", { name: "마감 임박 협찬·제휴" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "동아리 소식" })).toBeVisible();
     await expect(page.getByText("데모").first()).toBeVisible();
-    await expect(page.getByText("체험 모드")).toBeVisible();
+    await expect(page.getByRole("button", { name: "체험 모드 설정" }).first()).toBeVisible();
     await expect(page.getByText("세종")).toHaveCount(0);
   });
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { BumpSuccess, type BumpSuccessInfo } from "@/components/bump/bump-success";
+import { bumpedWith, leagueRows } from "@/demo/league";
+
 import {
   CheckCircle2,
   Loader2,
@@ -17,7 +20,7 @@ import { clubById, MEMBER_ID } from "@/demo/directory";
 import * as E from "@/demo/engine";
 import { useDemo } from "@/demo/store";
 import { extractDemoToken, verifyToken } from "@/demo/token";
-import type { DSession } from "@/demo/types";
+import type { DemoState, DSession } from "@/demo/types";
 import {
   BUMP_RESULT,
   GEOLOCATION_FAILURE,
@@ -42,6 +45,7 @@ type Phase =
       distanceM?: number;
       accuracyM?: number;
       anchored?: boolean;
+      success?: BumpSuccessInfo;
     }
   | { k: "geo_error"; code: GeolocationFailure }
   | { k: "camera_error"; reason: "permission" | "unavailable" };
@@ -82,18 +86,40 @@ export function BumpCheckFlow({
     if (!claimAt.current || Date.now() - claimAt.current > CLAIM_MS)
       return setPhase({ k: "result", code: "claim_expired" });
     let outcome: E.CheckinOutcome = { status: "session_not_active" };
+    let before: DemoState | null = null;
+    let after: DemoState | null = null;
     run((s) => {
+      before = s;
       const r = E.checkin(s, sessionId, pos);
       outcome = r.outcome;
+      after = r.state;
       return r.state;
     });
     const o = outcome as E.CheckinOutcome;
+    let success: BumpSuccessInfo | undefined;
+    if (o.status === "success" && before && after && ses) {
+      const now = new Date();
+      const b = leagueRows(before, now, "week", "points").find((r) => r.clubId === ses.clubId);
+      const a = leagueRows(after, now, "week", "points").find((r) => r.clubId === ses.clubId);
+      success = {
+        clubName: clubById(ses.clubId)?.name ?? "",
+        sessionTitle: ses.title,
+        rankBefore: b?.rank ?? null,
+        rankAfter: a?.rank ?? null,
+        pointsBefore: b?.points ?? 0,
+        pointsAfter: a?.points ?? 0,
+        gapToNext: a?.gapToNext ?? null,
+        friendIds: [...new Set(bumpedWith(after, ses.id).map((c) => c.userId))],
+        detail: `${o.anchored ? "체험 세션: 이 위치를 활동 장소로 정했어요" : o.distanceM != null ? `활동 장소에서 약 ${formatDistance(o.distanceM)}` : ""}${pos.accuracyM ? ` · 측정 정확도 ±${Math.round(pos.accuracyM)}m` : ""} · 이 기기 안에서 판정했어요`,
+      };
+    }
     setPhase({
       k: "result",
       code: o.status as BumpResultCode,
       distanceM: "distanceM" in o ? o.distanceM : undefined,
       accuracyM: pos.accuracyM,
       anchored: o.status === "success" ? o.anchored : undefined,
+      success,
     });
   };
 
@@ -460,23 +486,11 @@ function ResultView({
 }) {
   const r = BUMP_RESULT[phase.code];
   if (phase.code === "success") {
+    if (phase.success) return <BumpSuccess info={phase.success} />;
     return (
       <div className="mt-6 flex flex-col items-center py-2 text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-success-50">
-          <CheckCircle2 className="size-9 text-success-600" aria-hidden />
-        </div>
-        <p className="mt-3 text-heading font-bold text-gray-900">{r.title}</p>
+        <p className="text-heading font-bold text-gray-900">{r.title}</p>
         <p className="mt-1 text-label text-gray-600">{r.body}</p>
-        <p className="mt-2 text-caption text-gray-500">
-          {phase.anchored
-            ? "체험 세션: 이 위치를 활동 장소로 정했어요"
-            : phase.distanceM != null
-              ? `활동 장소에서 약 ${formatDistance(phase.distanceM)}`
-              : ""}
-          {phase.accuracyM
-            ? ` · 측정 정확도 ±${Math.round(phase.accuracyM)}m`
-            : ""}
-        </p>
         <Button asChild className="mt-5">
           <Link href="/bump">내 Bump 기록 보기</Link>
         </Button>

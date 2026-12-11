@@ -8,6 +8,7 @@ import { isActive, navItemsFor } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { useNavViewer } from "./nav-context";
 import { NAV_ICONS } from "./nav-icons";
+import { BumpGlyph } from "@/components/brand/bump-glyph";
 
 export function BottomNav() {
   return (
@@ -35,6 +36,29 @@ function Items({ kind, pathname }: { kind: ActiveContext["kind"]; pathname: stri
       {items.map((item) => {
         const Icon = NAV_ICONS[item.key];
         const active = pathname ? isActive(item, pathname) : false;
+        if (item.key === "bump") {
+          // 시그니처: 가운데 Bump 버튼
+          return (
+            <li key={item.key} className="flex flex-1 justify-center">
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                aria-label="Bump"
+                className="group -mt-5 flex flex-col items-center gap-1 text-[11px] font-semibold"
+              >
+                <span
+                  className={cn(
+                    "flex size-[54px] items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_6px_16px_-6px_rgb(0_84_233/0.6)] ring-4 ring-white transition-transform group-active:scale-95",
+                    active && "bg-brand-700",
+                  )}
+                >
+                  <BumpGlyph className="size-7" />
+                </span>
+                <span className={active ? "text-brand-700" : "text-gray-500"}>Bump</span>
+              </Link>
+            </li>
+          );
+        }
         return (
           <li key={item.key} className="flex-1">
             <Link

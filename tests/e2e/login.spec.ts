@@ -32,10 +32,11 @@ test("일반 회원으로 로그인하면 부원 홈", async ({ page }) => {
   await expect(page.getByText("이지훈님, 안녕하세요")).toBeVisible();
 });
 
-test("이미 들어와 있어도 상단 배너·역할 시트에서 로그인 화면으로 갈 수 있다", async ({ page }) => {
+test("이미 들어와 있어도 체험 칩·역할 시트에서 로그인 화면으로 갈 수 있다", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem("linkle-login-v2", "1"));
   await page.goto("/");
-  await page.getByRole("note").getByRole("link", { name: "로그인" }).click();
+  await page.getByRole("button", { name: "체험 모드 설정" }).filter({ visible: true }).first().click();
+  await page.getByRole("button", { name: "로그인 화면으로" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole("button", { name: "동아리 운영진으로 로그인" }).click();
   await page.getByRole("button", { name: /역할 바꾸기/ }).filter({ visible: true }).first().click();

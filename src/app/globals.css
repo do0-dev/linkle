@@ -186,3 +186,85 @@
     animation: none;
   }
 }
+
+/* Bump 버튼: 참여 가능할 때 은은하게 퍼지는 고리 */
+.bump-ring {
+  box-shadow: 0 0 0 0 rgb(0 84 233 / 0.35);
+  animation: bump-ring 2.2s ease-out infinite;
+}
+@keyframes bump-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(0 84 233 / 0.35);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 22px rgb(0 84 233 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bump-ring {
+    animation: none;
+  }
+}
+
+/* Bump 성공: 두 고리가 맞부딪히고 심볼로 합쳐진다 */
+.bump-hit-l {
+  animation: bump-hit-l 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.bump-hit-r {
+  animation: bump-hit-r 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.bump-hit-glyph {
+  animation: bump-hit-glyph 0.4s ease-out 0.45s both;
+}
+@keyframes bump-hit-l {
+  0% {
+    transform: translateX(-46px);
+    opacity: 0;
+  }
+  60% {
+    transform: translateX(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-6px) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes bump-hit-r {
+  0% {
+    transform: translateX(46px);
+    opacity: 0;
+  }
+  60% {
+    transform: translateX(6px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(6px) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes bump-hit-glyph {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bump-hit-l,
+  .bump-hit-r {
+    display: none;
+  }
+  .bump-hit-glyph {
+    animation: none;
+  }
+}

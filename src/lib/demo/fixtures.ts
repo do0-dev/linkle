@@ -258,8 +258,8 @@ const clubs: Row[] = [
   },
   {
     id: CLUB.band,
-    slug: "seoul-sorimadang",
-    name: "소리마당",
+    slug: "seoul-howling",
+    name: "하울링",
     short_description: "서울 대학생 연합 록밴드, 학기마다 정기공연",
     description:
       "보컬, 기타, 베이스, 드럼, 키보드 5개 파트로 활동합니다. 매 학기 말 홍대 공연장에서 정기공연을 열어요.",

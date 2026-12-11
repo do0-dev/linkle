@@ -12,10 +12,13 @@ import {
   listOpenCampaigns,
 } from "@/server/queries/public";
 import { FeedCarousel } from "@/components/shared/feed";
+import { ClubCarousel } from "@/components/shared/club-carousel";
+import { LeagueMini } from "@/components/bump/league";
 import { DemoRoleGate, type RoleKind } from "@/components/demo/role-gate";
 import { getMemberHome } from "@/server/queries/member";
 import { getViewer } from "@/server/viewer";
 import { DemoGreeting } from "@/components/demo/demo-greeting";
+import { DemoFeed } from "@/components/demo/demo-feed";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { formatDate, formatTime } from "@/lib/utils";
 
@@ -27,50 +30,37 @@ export default function HomePage() {
         <Greeting />
       </Suspense>
       <div className="flex flex-col gap-2">
+        {!isSupabaseConfigured() && (
+          <DemoRoleGate roles={["club"]}>
+            <LeagueMini title="우리 동아리 리그 순위" />
+          </DemoRoleGate>
+        )}
         <RoleSection roles={["guest", "club"]}>
-          <Section
-            title="마감 임박 협찬·제휴"
-            description="업체가 지금 함께할 동아리를 찾고 있어요"
-            moreHref="/explore?tab=campaigns"
-            flush
-          >
+          <Section title="마감 임박 협찬·제휴" description="업체가 지금 함께할 동아리를 찾고 있어요" moreHref="/partnerships" flush>
             <Suspense fallback={<ListSkeleton rows={3} />}>
               <Campaigns />
             </Suspense>
           </Section>
         </RoleSection>
-        <Section
-          title="동아리 소식"
-          description="동아리들이 올린 최근 활동이에요"
-          flush
-        >
-          <Suspense fallback={<Skeleton className="mx-5 h-72" />}>
-            <Feed />
-          </Suspense>
-        </Section>
         <RoleSection roles={["business"]}>
-          <Section
-            title="제휴 제안을 받는 동아리"
-            description="활동 기록을 보고 직접 제안할 수 있어요"
-            moreHref="/explore?tab=clubs"
-            flush
-          >
+          <Section title="제휴 제안을 받는 동아리" description="활동 기록을 보고 직접 제안할 수 있어요" moreHref="/explore?tab=clubs" flush>
             <Suspense fallback={<ListSkeleton rows={4} />}>
               <PartnerClubs />
             </Suspense>
           </Section>
         </RoleSection>
         <RoleSection roles={["guest", "member"]}>
-          <Section
-            title="부원 모집 중인 동아리"
-            moreHref="/explore?tab=clubs&recruiting=1"
-            flush
-          >
-            <Suspense fallback={<ListSkeleton rows={4} />}>
+          <Section title="이런 동아리는 어때요" moreHref="/explore?tab=clubs" flush>
+            <Suspense fallback={<Skeleton className="mx-5 h-56" />}>
               <RecruitingClubs />
             </Suspense>
           </Section>
         </RoleSection>
+        <Section title="동아리 소식" description="내 동아리 소식이 먼저 보여요" flush>
+          <Suspense fallback={<Skeleton className="mx-5 h-72" />}>
+            <Feed />
+          </Suspense>
+        </Section>
       </div>
     </>
   );
@@ -113,6 +103,7 @@ async function Feed() {
         아직 올라온 소식이 없어요.
       </p>
     );
+  if (!isSupabaseConfigured()) return <DemoFeed posts={posts} />;
   return <FeedCarousel posts={posts} />;
 }
 
@@ -215,12 +206,8 @@ async function Campaigns() {
 }
 
 async function RecruitingClubs() {
-  const clubs = await listClubs({ recruiting: true }, 4);
-  return (
-    <RowList>
-      {clubs.map((c) => (
-        <ClubRow key={c.id} club={c} />
-      ))}
-    </RowList>
-  );
+  const clubs = await listClubs({}, 12);
+  // 모집 중인 동아리를 앞에
+  const sorted = [...clubs].sort((a, b) => Number(b.isRecruiting) - Number(a.isRecruiting));
+  return <ClubCarousel clubs={sorted.slice(0, 8)} label="추천 동아리" />;
 }

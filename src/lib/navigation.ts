@@ -13,14 +13,10 @@ const MY: NavItem = { key: "my", label: "MY", href: "/my", match: ["/my", "/noti
 export function navItemsFor(context: ActiveContext["kind"]): NavItem[] {
   switch (context) {
     case "club":
-      return [{ key: "dashboard", label: "운영", href: "/manage", match: ["/manage"] }, EXPLORE, BUMP, PARTNERSHIPS, MY];
+      // 운영 기능(/manage)은 홈의 '지금 할 일'과 동아리 관리 바로가기에서 들어간다.
+      return [{ ...HOME, match: ["/", "/manage"] }, EXPLORE, BUMP, PARTNERSHIPS, MY];
     case "business":
-      return [
-        { key: "dashboard", label: "대시보드", href: "/biz", match: ["/biz"] },
-        { ...EXPLORE, label: "동아리 찾기", href: "/explore?tab=clubs" },
-        PARTNERSHIPS,
-        MY,
-      ];
+      return [{ ...HOME, href: "/biz", match: ["/biz"] }, EXPLORE, PARTNERSHIPS, MY];
     default:
       return [HOME, EXPLORE, BUMP, PARTNERSHIPS, MY];
   }
@@ -31,5 +27,5 @@ export function isActive(item: NavItem, pathname: string): boolean {
 }
 
 export function contextHome(context: ActiveContext["kind"]): string {
-  return context === "club" ? "/manage" : context === "business" ? "/biz" : "/";
+  return context === "business" ? "/biz" : "/";
 }

@@ -4,6 +4,7 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { DemoChip } from "@/components/demo/demo-chip";
 import { ContextSwitcher } from "./context-switcher";
 import { isDemoMode, useNavViewer } from "./nav-context";
 
@@ -28,6 +29,7 @@ function Resolved() {
   const unread = viewer.unreadNotifications;
   return (
     <div className="flex items-center gap-1">
+      {isDemoMode() && <DemoChip />}
       <div className="lg:hidden">
         <ContextSwitcher viewer={viewer} />
       </div>

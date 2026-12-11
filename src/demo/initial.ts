@@ -133,6 +133,23 @@ export function createInitialState(now: Date = new Date()): DemoState {
     approvedBy: str(c.approved_by),
   }));
 
+  // 부원(이지훈)의 지난 Bump 기록: 제휴와 연결되지 않은 새벽달리기 정기 러닝에 참여 (가상 예시)
+  const pastRun = sessions.find((x) => x.clubId === CLUB.running && x.status === "ended" && !x.partnershipId);
+  if (pastRun && !checkins.some((c) => c.sessionId === pastRun.id && c.userId === DEMO_ACCOUNTS.member.id)) {
+    checkins.push({
+      id: "ck-member-1",
+      sessionId: pastRun.id,
+      clubId: CLUB.running,
+      userId: DEMO_ACCOUNTS.member.id,
+      method: "qr_gps",
+      distanceM: 24,
+      accuracyM: 12,
+      at: new Date(new Date(pastRun.opensAt).getTime() + 6 * 60_000).toISOString(),
+      manualReason: null,
+      approvedBy: null,
+    });
+  }
+
   return {
     v: 1,
     createdAt: iso,

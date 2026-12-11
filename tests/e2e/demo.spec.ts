@@ -24,7 +24,7 @@ test.describe("체험 모드 · 역할 전환", () => {
 
     await switchRole(page, /^이지훈/);
     await expect(page.getByText("이지훈님, 안녕하세요")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "부원 모집 중인 동아리" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "이런 동아리는 어때요" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "마감 임박 협찬·제휴" })).toHaveCount(0);
     await page.goto("/explore?tab=campaigns");
     await expect(page.getByText("협찬·제휴는 운영진 화면이에요")).toBeVisible();
@@ -35,6 +35,8 @@ test.describe("체험 모드 · 역할 전환", () => {
     await switchRole(page, /^이지훈/);
     await expect(page.getByText("이지훈님, 안녕하세요")).toBeVisible();
     await switchRole(page, /^페어웨이/);
+    await expect(page.getByText("김도영님, 안녕하세요")).toBeVisible();
+    await page.getByRole("link", { name: "부원 관리" }).click();
     await expect(page).toHaveURL(/\/manage$/);
     await expect(page.getByRole("heading", { name: "페어웨이" })).toBeVisible();
     await switchRole(page, /^스윙랩 스크린골프/);
@@ -96,11 +98,14 @@ test.describe("체험 모드 · Bump", () => {
   test("부원: 체험 세션에서 QR 확인 → 위치 확인 → 인증 완료, 재인증 불가", async ({ page }) => {
     await page.goto("/");
     await switchRole(page, /^이지훈/);
-    await page.getByRole("link", { name: /지금 Bump 해보기/ }).click();
+    await page.getByRole("link", { name: /지금 Bump 할 수 있어요/ }).click();
     await page.getByRole("button", { name: /체험 세션: QR 확인을 체험용으로/ }).click();
-    await expect(page.getByText("Bump 완료")).toBeVisible();
+    await expect(page.getByText("Bump!", { exact: true })).toBeVisible();
+    await expect(page.getByText(/페어웨이 이번 주 Bump League/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "리그 순위 보기" })).toBeVisible();
     await page.goto("/bump");
-    await expect(page.getByText("인증 완료").first()).toBeVisible();
+    await expect(page.getByText("진행 중인 활동은 모두 Bump 했어요")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "최근 Bump 기록" })).toBeVisible();
   });
 
   test("운영진: 현재 위치로 세션 열기 → 15초 QR 표시 → 부원이 링크로 인증", async ({ page }) => {
@@ -120,7 +125,7 @@ test.describe("체험 모드 · Bump", () => {
     expect(link).toMatch(/\/bump\/scan\?t=D1\./);
     await switchRole(page, /^이지훈/);
     await page.goto(link!);
-    await expect(page.getByText("Bump 완료")).toBeVisible();
+    await expect(page.getByText("Bump!", { exact: true })).toBeVisible();
 
     // 같은 QR 재사용 → 이미 인증
     await page.goto(link!);
@@ -152,5 +157,39 @@ test.describe("체험 모드 · 2차 기능", () => {
     await expect(page.getByRole("heading", { name: /협찬의 실행을 증명해요/ })).toBeVisible();
     await page.getByRole("link", { name: "Bump는 어떻게 인증하나요?" }).click();
     await expect(page.getByText("원본 위치는 저장하지 않아요")).toBeVisible();
+  });
+});
+
+test.describe("Phase 2 · Bump League·마켓", () => {
+  test("리그: 총점/참여율 전환, 분야 필터, 내 동아리 표시", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^이지훈/);
+    await page.goto("/bump/league");
+    await expect(page.getByRole("list", { name: "상위 3개 동아리" })).toBeVisible();
+    await expect(page.getByText("내 동아리").first()).toBeVisible();
+    await page.getByRole("radio", { name: "참여율" }).click();
+    await expect(page.getByText(/부원 수가 적은 동아리도/)).toBeVisible();
+    await page.getByRole("button", { name: "봉사" }).click();
+    await expect(page.getByRole("link", { name: /온기/ }).first()).toBeVisible();
+    await page.getByRole("button", { name: "점수 규칙" }).click();
+    await expect(page.getByText(/한 사람당 한 번만/).first()).toBeVisible();
+  });
+
+  test("운영진 제휴 탭: 협찬 마켓 필터 → 캠페인 상세, 내 제휴에서 다음 할 일", async ({ page }) => {
+    await page.goto("/partnerships");
+    await expect(page.getByRole("tab", { name: "협찬 마켓" })).toBeVisible();
+    await page.getByRole("tab", { name: "협찬 마켓" }).click();
+    await expect(page.getByRole("heading", { name: "페어웨이에 맞는 협찬" })).toBeVisible();
+    await page.getByRole("button", { name: "식음료" }).click();
+    await expect(page.getByRole("link", { name: /단백질 음료/ }).first()).toBeVisible();
+    await page.getByRole("tab", { name: /내 제휴/ }).click();
+    await expect(page.getByText("활동이 끝나면 성과 리포트를 제출해 주세요").first()).toBeVisible();
+  });
+
+  test("하단 가운데 Bump 버튼", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "모바일 하단 내비");
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "하단 메뉴" }).getByRole("link", { name: "Bump" }).click();
+    await expect(page).toHaveURL(/\/bump$/);
   });
 });
