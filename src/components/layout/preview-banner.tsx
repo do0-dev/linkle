@@ -26,7 +26,7 @@ export function PreviewBanner() {
           <span className="font-semibold">체험 모드</span>
           <span className="text-white/75">
             {" "}
-            · 로그인 없이 모든 기능을 써볼 수 있어요. 데이터는 이 기기에만
+            · 비밀번호 없이 모든 기능을 써볼 수 있어요. 데이터는 이 기기에만
             저장돼요.
           </span>
         </p>

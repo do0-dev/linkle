@@ -100,7 +100,7 @@ export default function AboutPage() {
             역할을 골라 체험해 보세요
           </h3>
           <p className="mt-0.5 text-label text-gray-500">
-            로그인 없이 바로 시작해요. 상단 역할 버튼으로 언제든 바꿀 수 있어요.
+            비밀번호 없이 바로 시작해요. 상단 역할 버튼으로 언제든 바꿀 수 있어요.
           </p>
           <StartAsList className="mt-3" />
         </section>
