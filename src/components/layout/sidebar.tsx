@@ -15,7 +15,7 @@ import { NAV_ICONS } from "./nav-icons";
 export function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-gray-150 bg-white px-3 py-5 lg:flex">
-      <Link href="/" className="mb-6 px-3" aria-label="LINKLE 홈">
+      <Link href="/" className="mb-6 px-3" aria-label="링클 홈">
         <Logo />
       </Link>
       <Suspense fallback={<SidebarBody />}>

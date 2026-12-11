@@ -7,12 +7,12 @@ export default function TermsPage() {
   return (
     <>
       <AppHeader title="이용약관" backHref="/my" tools={false} />
-      <LegalDoc title="LINKLE 이용약관 (초안)">
+      <LegalDoc title="링클 이용약관 (초안)">
         <section>
           <h3>서비스의 성격</h3>
           <p>
-            LINKLE은 대학 동아리와 업체가 제휴를 제안·협의하고, 활동 참여와 홍보 이행을 기록하도록 돕는 플랫폼입니다. 제휴 계약의 당사자는 동아리와
-            업체이며, LINKLE은 계약 당사자가 아닙니다.
+            링클은 대학 동아리와 업체가 제휴를 제안·협의하고, 활동 참여와 홍보 이행을 기록하도록 돕는 플랫폼입니다. 제휴 계약의 당사자는 동아리와
+            업체이며, 링클은 계약 당사자가 아닙니다.
           </p>
         </section>
         <section>

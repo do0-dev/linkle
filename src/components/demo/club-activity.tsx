@@ -74,7 +74,7 @@ export function DemoClubActivity({ clubId }: { clubId: string }) {
         <section className="mt-2 bg-white px-5 py-5">
           <h2 className="text-title font-bold text-gray-900">함께한 업체</h2>
           <p className="mt-0.5 text-label text-gray-500">
-            LINKLE에서 확정된 제휴와 현장 참여 인증 기록이에요.
+            링클에서 확정된 제휴와 현장 참여 인증 기록이에요.
           </p>
           <ul className="mt-3 divide-y divide-gray-100">
             {partners.map((p) => {

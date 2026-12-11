@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/layout/logo";
 import { BottomSheet } from "@/components/ui/sheet";
 import { StartAsList } from "./start-as";
 
@@ -42,10 +43,14 @@ export function WelcomeSheet() {
     <BottomSheet
       open={open}
       onOpenChange={close}
-      title="LINKLE 체험에 오신 걸 환영해요"
+      title="링클 체험에 오신 걸 환영해요"
       description="동아리와 업체를 잇고, 협찬의 실행을 Bump로 증명하는 서비스예요. 어떤 역할로 둘러볼까요?"
     >
       <div className="px-5 pb-6">
+        <div className="mb-3 flex items-center gap-2 rounded-lg bg-brand-50 px-4 py-3">
+          <Logo />
+          <span className="text-caption font-semibold text-brand-700">동아리 × 제휴업체</span>
+        </div>
         <StartAsList onPicked={() => close(false)} />
         <Link
           href="/about"

@@ -138,7 +138,7 @@ test.describe("체험 모드 · 2차 기능", () => {
     await switchRole(page, /^이지훈/);
     await page.goto("/partnerships");
     await page.getByRole("button", { name: "부원증 보여주기" }).first().click();
-    await expect(page.getByText("LINKLE 인증 부원")).toBeVisible();
+    await expect(page.getByText("링클 인증 부원")).toBeVisible();
   });
 
   test("동아리 페이지에 함께한 업체와 다가오는 활동이 보인다", async ({ page }) => {

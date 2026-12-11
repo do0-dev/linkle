@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LINKLE · 동아리와 업체를 잇다",
-    short_name: "LINKLE",
+    name: "링클 Linkle · 동아리와 업체를 잇다",
+    short_name: "링클",
     description: "대학 동아리와 제휴업체를 연결하고 협찬의 실행을 증명하는 플랫폼",
     start_url: "/",
     display: "standalone",

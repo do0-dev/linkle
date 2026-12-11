@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       {!isSupabaseConfigured() && <PreviewBanner />}
       <header className="pt-safe">
         <div className="mx-auto flex h-14 max-w-md items-center px-5">
-          <Link href="/" aria-label="LINKLE 홈">
+          <Link href="/" aria-label="링클 홈">
             <Logo />
           </Link>
         </div>

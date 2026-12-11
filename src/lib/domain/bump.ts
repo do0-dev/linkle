@@ -23,7 +23,7 @@ export const BUMP_RESULT: Record<BumpResultCode, { title: string; body: string; 
   ok: { title: "QR 확인 완료", body: "이제 현재 위치를 확인할게요.", next: "none" },
   success: { title: "Bump 완료", body: "오늘 활동 참여가 기록됐어요.", next: "done" },
   already_checked_in: { title: "이미 Bump 했어요", body: "이 활동의 참여 기록이 이미 있어요.", next: "done" },
-  invalid_token: { title: "인식할 수 없는 QR이에요", body: "운영진 화면에 표시된 LINKLE QR을 다시 스캔해 주세요.", next: "rescan" },
+  invalid_token: { title: "인식할 수 없는 QR이에요", body: "운영진 화면에 표시된 링클 QR을 다시 스캔해 주세요.", next: "rescan" },
   expired_token: { title: "QR이 만료됐어요", body: "QR은 15초마다 바뀌어요. 화면의 최신 QR을 다시 스캔해 주세요.", next: "rescan" },
   session_not_active: { title: "인증 시간이 아니에요", body: "운영진이 세션을 시작했는지, 인증 시간이 지났는지 확인해 주세요.", next: "none" },
   not_member: { title: "이 동아리 부원이 아니에요", body: "가입이 승인된 부원만 Bump 할 수 있어요.", next: "none" },

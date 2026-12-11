@@ -808,7 +808,7 @@ export function DemoMy() {
         <ul className="divide-y divide-gray-100">
           {[
             ["/notifications", "알림"],
-            ["/about", "LINKLE 소개"],
+            ["/about", "링클 소개"],
             ["/about/bump", "Bump 인증 방식"],
             ["/legal/terms", "이용약관"],
             ["/legal/privacy", "개인정보 처리방침 · 위치정보 안내"],

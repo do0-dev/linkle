@@ -52,10 +52,16 @@
 모드 전환은 상단 알약 버튼(모바일)/사이드바(데스크톱) → 바텀시트.
 
 ## 컴포넌트
-`Button`(primary/secondary/neutral/outline/ghost/danger/link × sm/md/lg/icon), `Input`/`Textarea`/`Select`/`Field`, `Badge`(tone × size), `BottomSheet`, `Section`, `EmptyState`, `Skeleton`/`ListSkeleton`, `OrgAvatar`/`PersonAvatar`, `Logo`(임시 워드마크).
+`Button`(primary/secondary/neutral/outline/ghost/danger/link × sm/md/lg/icon), `Input`/`Textarea`/`Select`/`Field`, `Badge`(tone × size), `BottomSheet`, `Section`, `EmptyState`, `Skeleton`/`ListSkeleton`, `OrgAvatar`/`PersonAvatar`, `Logo`/`LogoLockup`(공식 로고).
 
 ## 상태 디자인 체크리스트
 모든 데이터 화면은 로딩(스켈레톤) · 빈 상태(이유 + 다음 행동) · 오류(재시도) · 권한 없음(로그인/모드 전환 안내)을 가진다. Bump 는 위치 권한 거부·정확도 낮음·QR 만료 각각의 안내 문구를 `src/lib/domain/bump.ts` 에 정의해 두었다.
 
 ## 로고
-공식 로고 파일이 아직 없어 두 원이 맞닿은 임시 표식 + "LINKLE" 워드마크를 쓴다(`src/components/layout/logo.tsx`, `public/icons/*`). 공식 로고를 받으면 이 두 곳만 교체한다.
+공식 로고(두 고리가 맞물린 심볼 + 반짝임, `Linkle` / `링클` 워드마크)를 쓴다.
+- 파일: `public/brand/` — `linkle-mark.png`(심볼), `linkle-wordmark(-ko).png`, `linkle-lockup(-ko).png`(세로형). 흰 배경을 투명 처리한 PNG
+- 컴포넌트: `Logo`(가로형: 심볼+워드마크, 헤더·사이드바), `LogoLockup`(세로형, 소개 화면)
+- 앱 아이콘·파비콘: `public/icons/*`, `src/app/icon.png`, `public/favicon.ico` — 흰 바탕 위 심볼
+- 공유 미리보기: `src/app/opengraph-image.tsx` (흰 바탕 + 세로형 로고)
+- 브랜드 색: 로고 파랑 `#0054E9` = `brand-600`. 화면 안 서비스 이름 표기는 "링클"
+- 로고 위에 어두운 배경을 깔지 않는다(진한 파랑 심볼이 묻힌다)

@@ -251,7 +251,7 @@ export function DemoReportView({ id }: { id: string }) {
         직접 입력 수치
       </h3>
       <p className="text-caption text-gray-500">
-        LINKLE이 확인하지 않은 값이에요. 실측 값과 구분해 참고용으로만 보세요.
+        링클이 확인하지 않은 값이에요. 실측 값과 구분해 참고용으로만 보세요.
       </p>
       <p className="mt-1 text-label text-gray-800">
         노출·도달 수:{" "}

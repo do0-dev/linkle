@@ -39,7 +39,7 @@ export function AppHeader({
           </Link>
         )}
         {showLogo ? (
-          <Link href="/" className="px-2 lg:hidden" aria-label="LINKLE 홈">
+          <Link href="/" className="px-2 lg:hidden" aria-label="링클 홈">
             <Logo />
           </Link>
         ) : null}

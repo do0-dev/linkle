@@ -67,7 +67,7 @@ function MemberPass({ clubId, benefit }: { clubId: string; benefit: string }) {
         <div className="relative px-5 pb-5 pt-4">
           <p className="flex items-center gap-1 text-caption font-semibold text-white/80">
             <BadgeCheck className="size-4" aria-hidden />
-            LINKLE 인증 부원
+            링클 인증 부원
           </p>
           <p className="mt-6 text-[26px] font-bold leading-tight">
             {MEMBER_NAME}

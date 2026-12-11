@@ -19,7 +19,7 @@ export function OnboardingForm({ schools, defaults, next }: { schools: { id: str
     <form action={action} className="flex flex-col gap-6">
       <input type="hidden" name="next" value={next} />
       <fieldset>
-        <legend className="text-label font-semibold text-gray-700">LINKLE을 어떻게 사용하시나요?</legend>
+        <legend className="text-label font-semibold text-gray-700">링클을 어떻게 사용하시나요?</legend>
         <div className="mt-2 grid gap-2">
           {INTENTS.map((o) => (
             <label

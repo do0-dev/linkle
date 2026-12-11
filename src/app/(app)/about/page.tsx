@@ -1,10 +1,11 @@
 import { BarChart3, Handshake, MapPinCheck } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/app-header";
+import { LogoLockup } from "@/components/layout/logo";
 import { StartAsList } from "@/components/demo/start-as";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-export const metadata = { title: "LINKLE 소개" };
+export const metadata = { title: "링클 소개" };
 
 const PILLARS = [
   {
@@ -34,20 +35,18 @@ const STEPS = [
 export default function AboutPage() {
   return (
     <>
-      <AppHeader title="LINKLE 소개" backHref="/" />
-      <section className="bg-navy-900 px-5 pb-8 pt-7 text-white">
-        <p className="text-caption font-semibold text-white/70">
-          대학 동아리 × 제휴업체
-        </p>
-        <h2 className="mt-2 text-[26px] font-bold leading-snug">
+      <AppHeader title="링클 소개" backHref="/" />
+      <section className="bg-gradient-to-b from-brand-50 to-white px-5 pb-8 pt-8 text-center">
+        <LogoLockup width={132} className="mx-auto" />
+        <p className="mt-5 text-caption font-semibold text-brand-700">대학 동아리 × 제휴업체</p>
+        <h2 className="mt-1.5 text-[26px] font-bold leading-snug text-navy-900">
           동아리와 업체를 잇고,
           <br />
           협찬의 실행을 증명해요
         </h2>
-        <p className="mt-3 text-label text-white/80">
-          동아리는 활동에 필요한 협찬을 찾기 어렵고, 업체는 협찬이 실제로
-          쓰였는지 확인하기 어려워요. LINKLE은 제휴 협의부터 현장 참여 인증,
-          성과 리포트까지 한 곳에서 기록해요.
+        <p className="mx-auto mt-3 max-w-sm text-label text-gray-600">
+          동아리는 활동에 필요한 협찬을 찾기 어렵고, 업체는 협찬이 실제로 쓰였는지 확인하기 어려워요. 링클은 제휴 협의부터 현장 참여 인증, 성과
+          리포트까지 한 곳에서 기록해요.
         </p>
       </section>
 
