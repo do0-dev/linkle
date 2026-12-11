@@ -1,0 +1,48 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+/** 내부 경로만 허용 (오픈 리다이렉트 방지) */
+export function safeNextPath(next: string | null | undefined, fallback = "/"): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  return next;
+}
+
+export function daysUntil(dateIso: string, now: Date = new Date()): number {
+  const target = new Date(`${dateIso.slice(0, 10)}T23:59:59+09:00`).getTime();
+  return Math.ceil((target - now.getTime()) / 86400000) - 1;
+}
+
+export function formatDday(dateIso: string | null, now: Date = new Date()): string | null {
+  if (!dateIso) return null;
+  const d = daysUntil(dateIso, now);
+  if (d < 0) return "마감";
+  if (d === 0) return "오늘 마감";
+  return `D-${d}`;
+}
+
+const dateFmt = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short" });
+const timeFmt = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" });
+const shortFmt = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" });
+
+export function formatDate(iso: string) {
+  return dateFmt.format(new Date(iso.length === 10 ? `${iso}T12:00:00+09:00` : iso));
+}
+export function formatShortDate(iso: string) {
+  return shortFmt.format(new Date(iso.length === 10 ? `${iso}T12:00:00+09:00` : iso));
+}
+export function formatTime(iso: string) {
+  return timeFmt.format(new Date(iso));
+}
+
+export function relativeTime(iso: string, now: Date = new Date()): string {
+  const diff = (now.getTime() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return "방금";
+  if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
+  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}일 전`;
+  return formatShortDate(iso);
+}

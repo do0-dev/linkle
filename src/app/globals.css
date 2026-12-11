@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/*
+ * LINKLE 디자인 토큰 — docs/DESIGN_SYSTEM.md 와 동기화
+ * 브랜드 블루(#1C60EF)는 행동 유도·선택 상태에만 쓰고, 정보 위계는 네이비·그레이로 만든다.
+ */
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  /* Brand */
+  --color-brand-50: #eef4fe;
+  --color-brand-100: #dbe7fd;
+  --color-brand-200: #b9d0fb;
+  --color-brand-500: #3b78f2;
+  --color-brand-600: #1c60ef;
+  --color-brand-700: #154ecb;
+  --color-brand-800: #133f9f;
+  --color-navy-900: #182b49;
+  --color-navy-800: #22385c;
+
+  /* Neutral (cool gray) */
+  --color-gray-0: #ffffff;
+  --color-gray-50: #f7f8fa;
+  --color-gray-100: #f0f2f5;
+  --color-gray-150: #e8ebef;
+  --color-gray-200: #e1e5ea;
+  --color-gray-300: #cdd3db;
+  --color-gray-400: #9aa4b2;
+  --color-gray-500: #6b7684;
+  --color-gray-600: #4e5968;
+  --color-gray-700: #353f4d;
+  --color-gray-800: #232b36;
+  --color-gray-900: #151b23;
+
+  /* Semantic */
+  --color-success-50: #e9f8ef;
+  --color-success-600: #0f7a43;
+  --color-warning-50: #fff5e5;
+  --color-warning-600: #b45d06;
+  --color-danger-50: #fdeeee;
+  --color-danger-600: #d43a3f;
+
+  /* Type scale (모바일 기준) */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-title: 1.0625rem;
+  --text-title--line-height: 1.5rem;
+  --text-heading: 1.3125rem;
+  --text-heading--line-height: 1.875rem;
+  --text-display: 1.625rem;
+  --text-display--line-height: 2.25rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-sheet: 0 -8px 24px rgb(21 27 35 / 0.08);
+  --shadow-pop: 0 6px 20px rgb(21 27 35 / 0.1);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --bottom-nav-height: 56px;
+    --top-bar-height: 52px;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html {
+    background: var(--color-gray-50);
+  }
+
+  body {
+    @apply bg-gray-50 font-sans text-body text-gray-900 antialiased;
+    font-feature-settings: "ss05", "tnum" 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  /* iOS 확대 방지: 입력 필드는 16px 이상 */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
