@@ -47,7 +47,7 @@ test("이미 들어와 있어도 체험 칩·역할 시트에서 로그인 화�
   page,
 }) => {
   await page.addInitScript(() =>
-    window.localStorage.setItem("linkle-login-v2", "1"),
+    window.sessionStorage.setItem("linkle-login-v3", "1"),
   );
   await page.goto("/");
   await page
@@ -65,4 +65,28 @@ test("이미 들어와 있어도 체험 칩·역할 시트에서 로그인 화�
     .click();
   await page.getByRole("button", { name: "로그인 화면으로 가기" }).click();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("한 번 들어왔던 기기라도 새로 방문하면 로그인 화면부터", async ({
+  page,
+  context,
+}) => {
+  // 예전 버전이 기기에 남긴 로그인 기억이 있어도 무시한다
+  await page.addInitScript(() =>
+    window.localStorage.setItem("linkle-login-v2", "1"),
+  );
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole("tab", { name: "일반 회원" }).click();
+  await page.getByRole("button", { name: "일반 회원으로 로그인" }).click();
+  await expect(page.getByText("이지훈님, 안녕하세요")).toBeVisible();
+
+  // 같은 방문 안에서는 새로고침해도 그대로
+  await page.reload();
+  await expect(page.getByText("이지훈님, 안녕하세요")).toBeVisible();
+
+  // 새 탭(QR로 다시 들어온 것과 같음)은 로그인 화면부터
+  const again = await context.newPage();
+  await again.goto("/");
+  await expect(again).toHaveURL(/\/login$/);
 });

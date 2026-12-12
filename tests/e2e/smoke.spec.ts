@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // 첫 방문 안내 시트는 별도 테스트에서 확인하고, 나머지 흐름에서는 건너뛴다.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
-    window.localStorage.setItem("linkle-login-v2", "1"),
+    window.sessionStorage.setItem("linkle-login-v3", "1"),
   );
 });
 
