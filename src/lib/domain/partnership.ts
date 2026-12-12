@@ -16,7 +16,11 @@ export const PARTNERSHIP_STATUSES = [
 export type PartnershipStatus = (typeof PARTNERSHIP_STATUSES)[number];
 export type PartySide = "club" | "business";
 
-type Rule = { from: PartnershipStatus; to: PartnershipStatus; side: PartySide | "any" };
+type Rule = {
+  from: PartnershipStatus;
+  to: PartnershipStatus;
+  side: PartySide | "any";
+};
 
 export const TRANSITIONS: readonly Rule[] = [
   { from: "proposed", to: "negotiating", side: "any" },
@@ -34,11 +38,22 @@ export const TRANSITIONS: readonly Rule[] = [
   { from: "revision_requested", to: "report_submitted", side: "club" },
 ];
 
-export function canTransition(from: PartnershipStatus, to: PartnershipStatus, side: PartySide): boolean {
-  return TRANSITIONS.some((r) => r.from === from && r.to === to && (r.side === "any" || r.side === side));
+export function canTransition(
+  from: PartnershipStatus,
+  to: PartnershipStatus,
+  side: PartySide,
+): boolean {
+  return TRANSITIONS.some(
+    (r) =>
+      r.from === from && r.to === to && (r.side === "any" || r.side === side),
+  );
 }
 
-export const TERMINAL_STATUSES: readonly PartnershipStatus[] = ["completed", "declined", "cancelled"];
+export const TERMINAL_STATUSES: readonly PartnershipStatus[] = [
+  "completed",
+  "declined",
+  "cancelled",
+];
 
 export function isTerminal(status: PartnershipStatus) {
   return TERMINAL_STATUSES.includes(status);
@@ -120,9 +135,13 @@ export function availableActions(
     else if (pendingTerms === null) actions.push("request_amendment");
   }
   if (status === "confirmed" && side === "club") actions.push("start");
-  if ((status === "in_progress" || status === "revision_requested") && side === "club") {
+  if (
+    (status === "in_progress" || status === "revision_requested") &&
+    side === "club"
+  ) {
     actions.push("edit_report", "submit_report");
   }
-  if (status === "report_submitted" && side === "business") actions.push("approve_report", "request_revision");
+  if (status === "report_submitted" && side === "business")
+    actions.push("approve_report", "request_revision");
   return actions;
 }

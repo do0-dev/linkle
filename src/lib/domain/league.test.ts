@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { buildLeague, participationRate, rankDelta, streakWeeks, weekStartKst } from "./league";
+import {
+  buildLeague,
+  participationRate,
+  rankDelta,
+  streakWeeks,
+  weekStartKst,
+} from "./league";
 
-const s = (clubId: string, members: number, bumps: number, participants: number) => ({ clubId, members, bumps, participants, sessions: 1 });
+const s = (
+  clubId: string,
+  members: number,
+  bumps: number,
+  participants: number,
+) => ({ clubId, members, bumps, participants, sessions: 1 });
 
 describe("Bump League", () => {
   const cur = [s("a", 40, 60, 25), s("b", 10, 30, 10), s("c", 20, 45, 12)];
@@ -27,6 +38,8 @@ describe("Bump League", () => {
     expect(streakWeeks([3, 0, 2, 5, 1])).toBe(3);
     expect(streakWeeks([1, 0])).toBe(0);
     // 2026-12-12(토) 한국 오후 → 2026-12-07(월) 00:00 KST = 12-06 15:00 UTC
-    expect(weekStartKst(new Date("2026-12-12T06:00:00Z")).toISOString()).toBe("2026-12-06T15:00:00.000Z");
+    expect(weekStartKst(new Date("2026-12-12T06:00:00Z")).toISOString()).toBe(
+      "2026-12-06T15:00:00.000Z",
+    );
   });
 });

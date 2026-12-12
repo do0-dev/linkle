@@ -8,10 +8,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800",
+        primary:
+          "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800",
         secondary: "bg-brand-50 text-brand-700 hover:bg-brand-100",
         neutral: "bg-gray-100 text-gray-800 hover:bg-gray-150",
-        outline: "border border-gray-200 bg-white text-gray-800 hover:bg-gray-50",
+        outline:
+          "border border-gray-200 bg-white text-gray-800 hover:bg-gray-50",
         ghost: "text-gray-700 hover:bg-gray-100",
         danger: "bg-danger-50 text-danger-600 hover:bg-[#fbe1e1]",
         link: "h-auto px-0 text-brand-700 underline-offset-4 hover:underline",
@@ -31,9 +33,21 @@ const buttonVariants = cva(
 export type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & { asChild?: boolean };
 
-export function Button({ className, variant, size, block, asChild, ...props }: ButtonProps) {
+export function Button({
+  className,
+  variant,
+  size,
+  block,
+  asChild,
+  ...props
+}: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
-  return <Comp className={cn(buttonVariants({ variant, size, block }), className)} {...props} />;
+  return (
+    <Comp
+      className={cn(buttonVariants({ variant, size, block }), className)}
+      {...props}
+    />
+  );
 }
 
 export { buttonVariants };

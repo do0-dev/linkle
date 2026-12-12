@@ -35,7 +35,10 @@ function useCountUp(from: number, to: number, ms = 700) {
       setV(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
       if (k < 1) raf = requestAnimationFrame(tick);
     };
-    const start = window.setTimeout(() => (raf = requestAnimationFrame(tick)), 450);
+    const start = window.setTimeout(
+      () => (raf = requestAnimationFrame(tick)),
+      450,
+    );
     return () => {
       window.clearTimeout(start);
       cancelAnimationFrame(raf);
@@ -57,12 +60,18 @@ export function BumpSuccess({ info }: { info: BumpSuccessInfo }) {
     }
   }, []);
 
-  const up = info.rankBefore != null && info.rankAfter != null ? info.rankBefore - info.rankAfter : 0;
+  const up =
+    info.rankBefore != null && info.rankAfter != null
+      ? info.rankBefore - info.rankAfter
+      : 0;
   const friends = info.friendIds.slice(0, 5);
 
   return (
     <div className="flex flex-col items-center pt-4 text-center">
-      <div className="bump-hit relative flex size-28 items-center justify-center" aria-hidden>
+      <div
+        className="bump-hit relative flex size-28 items-center justify-center"
+        aria-hidden
+      >
         <span className="bump-hit-l absolute size-16 rounded-full border-[6px] border-brand-600" />
         <span className="bump-hit-r absolute size-16 rounded-full border-[6px] border-brand-200" />
         <BumpGlyph className="bump-hit-glyph absolute size-14 text-brand-600" />
@@ -71,19 +80,30 @@ export function BumpSuccess({ info }: { info: BumpSuccessInfo }) {
       <p className="mt-0.5 text-label text-gray-600">
         {info.clubName} · {info.sessionTitle}
       </p>
-      <p className="mt-4 text-[40px] font-bold leading-none tabular text-brand-600" aria-live="polite">
+      <p
+        className="mt-4 text-[40px] font-bold leading-none tabular text-brand-600"
+        aria-live="polite"
+      >
         +{plus}
         <span className="ml-0.5 text-title">점</span>
       </p>
 
       <div className="mt-6 w-full rounded-lg border border-gray-150 px-4 py-3.5 text-left">
-        <p className="text-caption text-gray-500">{info.clubName} 이번 주 Bump League</p>
+        <p className="text-caption text-gray-500">
+          {info.clubName} 이번 주 Bump League
+        </p>
         <div className="mt-1 flex items-baseline justify-between">
           <p className="text-body font-bold text-gray-900">
             {info.rankAfter ?? "-"}위
-            {up > 0 && <span className="ml-1.5 text-label font-bold text-[#e5484d]">▲{up}</span>}
+            {up > 0 && (
+              <span className="ml-1.5 text-label font-bold text-[#e5484d]">
+                ▲{up}
+              </span>
+            )}
           </p>
-          <p className="text-body font-bold tabular text-gray-900">{total.toLocaleString("ko-KR")}점</p>
+          <p className="text-body font-bold tabular text-gray-900">
+            {total.toLocaleString("ko-KR")}점
+          </p>
         </div>
         <p className="mt-0.5 text-caption text-gray-500">
           {up > 0
@@ -98,12 +118,20 @@ export function BumpSuccess({ info }: { info: BumpSuccessInfo }) {
         <div className="mt-3 flex w-full items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-left">
           <span className="flex -space-x-2">
             {friends.map((id) => (
-              <PersonAvatar key={id} name={personName(id)} seed={id} className="size-8 ring-2 ring-gray-50" />
+              <PersonAvatar
+                key={id}
+                name={personName(id)}
+                seed={id}
+                className="size-8 ring-2 ring-gray-50"
+              />
             ))}
           </span>
           <p className="min-w-0 flex-1 text-label text-gray-700">
             <b className="text-gray-900">{personName(friends[0])}</b>
-            {info.friendIds.length > 1 ? ` 외 ${info.friendIds.length - 1}명과` : "님과"} 함께 Bump 했어요
+            {info.friendIds.length > 1
+              ? ` 외 ${info.friendIds.length - 1}명과`
+              : "님과"}{" "}
+            함께 Bump 했어요
           </p>
         </div>
       )}

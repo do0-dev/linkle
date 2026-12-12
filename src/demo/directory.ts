@@ -1,17 +1,46 @@
 // 변하지 않는 참조 데이터(동아리·업체·캠페인·사람 이름). fixtures.ts 에서 읽는다.
-import { DEMO_ACCOUNTS, demoTable, demoUsers, type Row } from "@/lib/demo/fixtures";
+import {
+  DEMO_ACCOUNTS,
+  demoTable,
+  demoUsers,
+  type Row,
+} from "@/lib/demo/fixtures";
 import { isRelative, resolveRelative } from "@/lib/demo/relative-time";
-import type { BusinessCategory, ClubCategory, PartnershipType } from "@/lib/domain/labels";
+import type {
+  BusinessCategory,
+  ClubCategory,
+  PartnershipType,
+} from "@/lib/domain/labels";
 import type { DCampaign } from "./types";
 
 function resolved(table: string, now: Date): Row[] {
   return demoTable(table).map((r) =>
-    Object.fromEntries(Object.entries(r).map(([k, v]) => [k, isRelative(v) ? resolveRelative(v, now) : v])),
+    Object.fromEntries(
+      Object.entries(r).map(([k, v]) => [
+        k,
+        isRelative(v) ? resolveRelative(v, now) : v,
+      ]),
+    ),
   );
 }
 
-export type DClub = { id: string; slug: string; name: string; category: ClubCategory; region: string; ownerId: string; schoolName: string | null };
-export type DBusiness = { id: string; slug: string; name: string; category: BusinessCategory; region: string; ownerId: string };
+export type DClub = {
+  id: string;
+  slug: string;
+  name: string;
+  category: ClubCategory;
+  region: string;
+  ownerId: string;
+  schoolName: string | null;
+};
+export type DBusiness = {
+  id: string;
+  slug: string;
+  name: string;
+  category: BusinessCategory;
+  region: string;
+  ownerId: string;
+};
 
 const schools = demoTable("schools");
 
@@ -22,7 +51,9 @@ export const CLUBS: DClub[] = demoTable("clubs").map((c) => ({
   category: c.category as ClubCategory,
   region: String(c.region),
   ownerId: String(c.created_by),
-  schoolName: (schools.find((s) => s.id === c.school_id)?.name as string | undefined) ?? null,
+  schoolName:
+    (schools.find((s) => s.id === c.school_id)?.name as string | undefined) ??
+    null,
 }));
 
 export const BUSINESSES: DBusiness[] = demoTable("businesses").map((b) => ({
@@ -75,7 +106,10 @@ export const businessById = (id: string) => BUSINESSES.find((b) => b.id === id);
 
 let cache: { day: string; list: DCampaign[] } | null = null;
 /** 데모 캠페인 전체 = 기본 캠페인 + 이 기기에서 만든 캠페인 */
-export function allCampaigns(created: DCampaign[], now: Date = new Date()): DCampaign[] {
+export function allCampaigns(
+  created: DCampaign[],
+  now: Date = new Date(),
+): DCampaign[] {
   const day = now.toISOString().slice(0, 10);
   if (!cache || cache.day !== day) cache = { day, list: fixtureCampaigns(now) };
   return [...created, ...cache.list];

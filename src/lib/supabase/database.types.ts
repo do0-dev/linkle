@@ -1,5 +1,11 @@
 // 자동 생성 파일 — 직접 수정하지 말 것 (npm run db:types)
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
 
 export type Database = {
   __InternalSupabase: { PostgrestVersion: "13" };
@@ -39,9 +45,7 @@ export type Database = {
           metadata?: Json;
           created_at?: string;
         };
-        Relationships: [
-
-        ];
+        Relationships: [];
       };
       bookmarks: {
         Row: {
@@ -62,9 +66,7 @@ export type Database = {
           target_id?: string;
           created_at?: string;
         };
-        Relationships: [
-
-        ];
+        Relationships: [];
       };
       bump_attempts: {
         Row: {
@@ -443,9 +445,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [
-
-        ];
+        Relationships: [];
       };
       campaigns: {
         Row: {
@@ -891,9 +891,7 @@ export type Database = {
           resolved_at?: string | null;
           created_at?: string;
         };
-        Relationships: [
-
-        ];
+        Relationships: [];
       };
       notifications: {
         Row: {
@@ -926,9 +924,7 @@ export type Database = {
           read_at?: string | null;
           created_at?: string;
         };
-        Relationships: [
-
-        ];
+        Relationships: [];
       };
       partnership_deliverables: {
         Row: {
@@ -1048,7 +1044,8 @@ export type Database = {
         Insert: {
           id?: number;
           partnership_id: string;
-          from_status?: Database["public"]["Enums"]["partnership_status"] | null;
+          from_status?:
+            Database["public"]["Enums"]["partnership_status"] | null;
           to_status: Database["public"]["Enums"]["partnership_status"];
           actor_id?: string | null;
           actor_side?: Database["public"]["Enums"]["party_side"] | null;
@@ -1058,7 +1055,8 @@ export type Database = {
         Update: {
           id?: number;
           partnership_id?: string;
-          from_status?: Database["public"]["Enums"]["partnership_status"] | null;
+          from_status?:
+            Database["public"]["Enums"]["partnership_status"] | null;
           to_status?: Database["public"]["Enums"]["partnership_status"];
           actor_id?: string | null;
           actor_side?: Database["public"]["Enums"]["party_side"] | null;
@@ -1254,9 +1252,7 @@ export type Database = {
           note?: string | null;
           created_at?: string;
         };
-        Relationships: [
-
-        ];
+        Relationships: [];
       };
       posts: {
         Row: {
@@ -1477,9 +1473,7 @@ export type Database = {
           is_demo?: boolean;
           created_at?: string;
         };
-        Relationships: [
-
-        ];
+        Relationships: [];
       };
     };
     Views: { [_ in never]: never };
@@ -1489,7 +1483,13 @@ export type Database = {
         Returns: string;
       };
       bump_checkin: {
-        Args: { p_claim_id: string; p_lat: number; p_lng: number; p_accuracy_m: number; p_measured_at: string };
+        Args: {
+          p_claim_id: string;
+          p_lat: number;
+          p_lng: number;
+          p_accuracy_m: number;
+          p_measured_at: string;
+        };
         Returns: Json;
       };
       bump_claim_qr: {
@@ -1518,7 +1518,12 @@ export type Database = {
       };
       club_activity_stats: {
         Args: { p_club_id: string };
-        Returns: { sessions_90d: number; checkins_90d: number; avg_participants: number; last_activity_at: string }[];
+        Returns: {
+          sessions_90d: number;
+          checkins_90d: number;
+          avg_participants: number;
+          last_activity_at: string;
+        }[];
       };
       decide_membership: {
         Args: { p_membership_id: string; p_approve: boolean };
@@ -1530,7 +1535,18 @@ export type Database = {
       };
       my_club_benefits: {
         Args: never;
-        Returns: { partnership_id: string; club_id: string; club_name: string; business_name: string; business_slug: string; type: Database["public"]["Enums"]["partnership_type"]; title: string; sponsored_items: string; activity_date: string; status: Database["public"]["Enums"]["partnership_status"] }[];
+        Returns: {
+          partnership_id: string;
+          club_id: string;
+          club_name: string;
+          business_name: string;
+          business_slug: string;
+          type: Database["public"]["Enums"]["partnership_type"];
+          title: string;
+          sponsored_items: string;
+          activity_date: string;
+          status: Database["public"]["Enums"]["partnership_status"];
+        }[];
       };
       partnership_accept_terms: {
         Args: { p_partnership_id: string; p_terms_id: string };
@@ -1538,7 +1554,13 @@ export type Database = {
       };
       partnership_bump_summary: {
         Args: { p_partnership_id: string };
-        Returns: { session_count: number; checkin_count: number; auto_count: number; manual_count: number; unique_participants: number }[];
+        Returns: {
+          session_count: number;
+          checkin_count: number;
+          auto_count: number;
+          manual_count: number;
+          unique_participants: number;
+        }[];
       };
       partnership_cancel: {
         Args: { p_partnership_id: string; p_reason?: string };
@@ -1553,7 +1575,15 @@ export type Database = {
         Returns: undefined;
       };
       partnership_propose: {
-        Args: { p_side: Database["public"]["Enums"]["party_side"]; p_club_id: string; p_business_id: string; p_campaign_id: string; p_title: string; p_message: string; p_terms: Json };
+        Args: {
+          p_side: Database["public"]["Enums"]["party_side"];
+          p_club_id: string;
+          p_business_id: string;
+          p_campaign_id: string;
+          p_title: string;
+          p_message: string;
+          p_terms: Json;
+        };
         Returns: string;
       };
       partnership_reject_terms: {
@@ -1561,11 +1591,20 @@ export type Database = {
         Returns: undefined;
       };
       partnership_review_report: {
-        Args: { p_partnership_id: string; p_approve: boolean; p_feedback?: string };
+        Args: {
+          p_partnership_id: string;
+          p_approve: boolean;
+          p_feedback?: string;
+        };
         Returns: undefined;
       };
       partnership_save_report: {
-        Args: { p_partnership_id: string; p_summary: string; p_self_reported_reach?: number; p_self_reported_note?: string };
+        Args: {
+          p_partnership_id: string;
+          p_summary: string;
+          p_self_reported_reach?: number;
+          p_self_reported_note?: string;
+        };
         Returns: string;
       };
       partnership_start: {
@@ -1577,7 +1616,10 @@ export type Database = {
         Returns: undefined;
       };
       set_member_role: {
-        Args: { p_membership_id: string; p_role: Database["public"]["Enums"]["club_role"] };
+        Args: {
+          p_membership_id: string;
+          p_role: Database["public"]["Enums"]["club_role"];
+        };
         Returns: undefined;
       };
     };
@@ -1585,19 +1627,46 @@ export type Database = {
       account_intent: "member" | "business";
       bookmark_target: "club" | "campaign" | "business";
       bump_session_status: "scheduled" | "active" | "ended" | "cancelled";
-      business_category: "food_beverage" | "sports_leisure" | "fashion_beauty" | "health_fitness" | "education_books" | "it_electronics" | "venue_space" | "etc";
+      business_category:
+        | "food_beverage"
+        | "sports_leisure"
+        | "fashion_beauty"
+        | "health_fitness"
+        | "education_books"
+        | "it_electronics"
+        | "venue_space"
+        | "etc";
       business_role: "owner" | "manager" | "staff";
       campaign_status: "draft" | "open" | "closed" | "archived";
       checkin_method: "qr_gps" | "manual";
-      club_category: "sports" | "culture_arts" | "academic" | "hobby" | "volunteer" | "etc";
+      club_category:
+        "sports" | "culture_arts" | "academic" | "hobby" | "volunteer" | "etc";
       club_role: "owner" | "manager" | "member";
-      deliverable_kind: "participants" | "sns_post" | "product_photo" | "custom";
+      deliverable_kind:
+        "participants" | "sns_post" | "product_photo" | "custom";
       evidence_type: "product_photo" | "group_photo" | "sns_post" | "other";
       manual_request_status: "pending" | "approved" | "rejected";
-      membership_status: "pending" | "approved" | "rejected" | "left" | "removed";
+      membership_status:
+        "pending" | "approved" | "rejected" | "left" | "removed";
       moderation_status: "open" | "reviewing" | "resolved" | "dismissed";
-      moderation_target: "post" | "comment" | "club" | "business" | "campaign" | "message" | "profile";
-      partnership_status: "proposed" | "negotiating" | "confirmed" | "in_progress" | "report_submitted" | "revision_requested" | "completed" | "declined" | "cancelled";
+      moderation_target:
+        | "post"
+        | "comment"
+        | "club"
+        | "business"
+        | "campaign"
+        | "message"
+        | "profile";
+      partnership_status:
+        | "proposed"
+        | "negotiating"
+        | "confirmed"
+        | "in_progress"
+        | "report_submitted"
+        | "revision_requested"
+        | "completed"
+        | "declined"
+        | "cancelled";
       partnership_type: "product_sponsorship" | "venue_partnership";
       party_side: "club" | "business";
       report_status: "draft" | "submitted" | "revision_requested" | "approved";
@@ -1610,7 +1679,11 @@ export type Database = {
 };
 
 type PublicSchema = Database["public"];
-export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"];
-export type TablesInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"];
-export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"];
-export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T];
+export type Tables<T extends keyof PublicSchema["Tables"]> =
+  PublicSchema["Tables"][T]["Row"];
+export type TablesInsert<T extends keyof PublicSchema["Tables"]> =
+  PublicSchema["Tables"][T]["Insert"];
+export type TablesUpdate<T extends keyof PublicSchema["Tables"]> =
+  PublicSchema["Tables"][T]["Update"];
+export type Enums<T extends keyof PublicSchema["Enums"]> =
+  PublicSchema["Enums"][T];

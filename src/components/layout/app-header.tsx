@@ -44,7 +44,13 @@ export function AppHeader({
           </Link>
         ) : null}
         {title && (
-          <h1 className={cn("min-w-0 flex-1 truncate text-title font-bold text-gray-900", !backHref && "px-2", showLogo && "lg:px-2")}>
+          <h1
+            className={cn(
+              "min-w-0 flex-1 truncate text-title font-bold text-gray-900",
+              !backHref && "px-2",
+              showLogo && "lg:px-2",
+            )}
+          >
             {title}
           </h1>
         )}

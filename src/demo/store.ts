@@ -17,7 +17,8 @@ function load(): DemoState {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed && parsed.v === 2 && Array.isArray(parsed.posts)) return parsed;
+      if (parsed && parsed.v === 2 && Array.isArray(parsed.posts))
+        return parsed;
     }
   } catch {
     // 저장소 접근 불가(사생활 보호 모드 등) → 메모리에서만 동작
@@ -71,14 +72,22 @@ export const demoStore = {
 export type RunResult = { ok: true } | { ok: false; message: string };
 
 export function useDemo() {
-  const state = useSyncExternalStore(demoStore.subscribe, demoStore.get, () => null);
+  const state = useSyncExternalStore(
+    demoStore.subscribe,
+    demoStore.get,
+    () => null,
+  );
   const run = useCallback((fn: (s: DemoState) => DemoState): RunResult => {
     try {
       demoStore.set(fn(demoStore.get()));
       return { ok: true };
     } catch (e) {
       const code = e instanceof DemoError ? e.code : "UNKNOWN";
-      return { ok: false, message: DEMO_ERROR_LABEL[code] ?? "처리하지 못했어요. 다시 시도해 주세요." };
+      return {
+        ok: false,
+        message:
+          DEMO_ERROR_LABEL[code] ?? "처리하지 못했어요. 다시 시도해 주세요.",
+      };
     }
   }, []);
   return { state, run, reset: demoStore.reset };

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { createShakeDetector, motionMagnitude } from "./shake";
+import {
+  createShakeDetector as make,
+  motionMagnitude,
+  type MotionSample,
+} from "./shake";
+
+// 테스트에서는 Bump(shake) 순간만 true 로 본다
+const createShakeDetector = () => {
+  const d = make();
+  return (s: MotionSample) => d(s).kind === "shake";
+};
 
 const sample = (t: number, a: number, includesGravity = false) => ({
   x: a,
@@ -10,6 +20,13 @@ const sample = (t: number, a: number, includesGravity = false) => ({
 });
 
 describe("흔들기 감지", () => {
+  it("흔들 때마다 몇 번째인지 알려준다", () => {
+    const d = make();
+    expect(d(sample(0, 15))).toEqual({ kind: "peak", count: 1 });
+    expect(d(sample(300, 15))).toEqual({ kind: "peak", count: 2 });
+    expect(d(sample(600, 15))).toEqual({ kind: "shake" });
+  });
+
   it("1.2초 안에 강한 움직임이 세 번이면 흔들기", () => {
     const d = createShakeDetector();
     expect(d(sample(0, 15))).toBe(false);

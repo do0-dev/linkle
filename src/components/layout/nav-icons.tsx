@@ -1,4 +1,12 @@
-import { Compass, Handshake, House, LayoutDashboard, MapPinCheck, UserRound, type LucideIcon } from "lucide-react";
+import {
+  Compass,
+  Handshake,
+  House,
+  LayoutDashboard,
+  MapPinCheck,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import type { NavKey } from "@/lib/navigation";
 
 export const NAV_ICONS: Record<NavKey, LucideIcon> = {

@@ -10,7 +10,13 @@ const DEMO_MODE = !isSupabaseConfigured();
 
 const NavContext = createContext<Promise<NavViewer | null> | null>(null);
 
-export function NavProvider({ navPromise, children }: { navPromise: Promise<NavViewer | null>; children: React.ReactNode }) {
+export function NavProvider({
+  navPromise,
+  children,
+}: {
+  navPromise: Promise<NavViewer | null>;
+  children: React.ReactNode;
+}) {
   return <NavContext value={navPromise}>{children}</NavContext>;
 }
 

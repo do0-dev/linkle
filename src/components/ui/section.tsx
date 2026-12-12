@@ -26,8 +26,12 @@ export function Section({
       {(title || moreHref) && (
         <div className="mb-2 flex items-end justify-between gap-3 px-5">
           <div className="min-w-0">
-            {title && <h2 className="text-title font-bold text-gray-900">{title}</h2>}
-            {description && <p className="mt-0.5 text-label text-gray-500">{description}</p>}
+            {title && (
+              <h2 className="text-title font-bold text-gray-900">{title}</h2>
+            )}
+            {description && (
+              <p className="mt-0.5 text-label text-gray-500">{description}</p>
+            )}
           </div>
           {moreHref && (
             <Link

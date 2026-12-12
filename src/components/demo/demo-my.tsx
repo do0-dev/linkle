@@ -414,7 +414,7 @@ function Footer() {
       <ul className="divide-y divide-gray-100">
         {[
           ["/about", "링클 소개"],
-          ["/about/bump", "Bump 인증 방식"],
+          ["/about/bump", "Bump 즐기는 법"],
           ["/legal/terms", "이용약관"],
           ["/legal/privacy", "개인정보 처리방침 · 위치정보 안내"],
         ].map(([href, label]) => (

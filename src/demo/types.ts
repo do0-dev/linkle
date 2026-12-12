@@ -1,7 +1,11 @@
 // 체험 모드 상태. 실서비스 DB 스키마(supabase/migrations)를 화면에 필요한 만큼 단순화한 구조다.
 // 데이터는 방문자 기기(localStorage)에만 저장되며 서버로 전송되지 않는다.
 import type { ActiveContext } from "@/lib/domain/context";
-import type { BusinessCategory, ClubCategory, PartnershipType } from "@/lib/domain/labels";
+import type {
+  BusinessCategory,
+  ClubCategory,
+  PartnershipType,
+} from "@/lib/domain/labels";
 import type { PartnershipStatus, PartySide } from "@/lib/domain/partnership";
 
 export type DMembership = {
@@ -87,7 +91,14 @@ export type DEvidence = {
   at: string;
 };
 
-export type DMessage = { id: string; partnershipId: string; side: PartySide; author: string; body: string; at: string };
+export type DMessage = {
+  id: string;
+  partnershipId: string;
+  side: PartySide;
+  author: string;
+  body: string;
+  at: string;
+};
 
 export type DSession = {
   id: string;
@@ -163,7 +174,15 @@ export type DCampaign = {
   createdAt: string;
 };
 
-export type DNotification = { id: string; to: string; title: string; body: string | null; link: string | null; at: string; read: boolean };
+export type DNotification = {
+  id: string;
+  to: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  at: string;
+  read: boolean;
+};
 
 export type DemoState = {
   v: 2;
@@ -200,4 +219,10 @@ export type DPost = {
   isDemo: boolean;
 };
 
-export type OrgRef = { id: string; slug: string; name: string; category: ClubCategory | BusinessCategory; region: string };
+export type OrgRef = {
+  id: string;
+  slug: string;
+  name: string;
+  category: ClubCategory | BusinessCategory;
+  region: string;
+};

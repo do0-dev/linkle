@@ -29,7 +29,13 @@ function ResolvedItems() {
   return <Items kind={viewer?.context.kind ?? "member"} pathname={pathname} />;
 }
 
-function Items({ kind, pathname }: { kind: ActiveContext["kind"]; pathname: string | null }) {
+function Items({
+  kind,
+  pathname,
+}: {
+  kind: ActiveContext["kind"];
+  pathname: string | null;
+}) {
   const items = navItemsFor(kind);
   return (
     <ul className="mx-auto flex h-[var(--bottom-nav-height)] max-w-2xl">
@@ -54,7 +60,9 @@ function Items({ kind, pathname }: { kind: ActiveContext["kind"]; pathname: stri
                 >
                   <BumpGlyph className="size-7" />
                 </span>
-                <span className={active ? "text-brand-700" : "text-gray-500"}>Bump</span>
+                <span className={active ? "text-brand-700" : "text-gray-500"}>
+                  Bump
+                </span>
               </Link>
             </li>
           );
@@ -69,7 +77,11 @@ function Items({ kind, pathname }: { kind: ActiveContext["kind"]; pathname: stri
                 active ? "text-gray-900" : "text-gray-400 hover:text-gray-600",
               )}
             >
-              <Icon className="size-[22px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+              <Icon
+                className="size-[22px]"
+                strokeWidth={active ? 2.2 : 1.8}
+                aria-hidden
+              />
               {item.label}
             </Link>
           </li>

@@ -19,21 +19,32 @@ async function activeSession(t: Tx, opts: { radius?: number } = {}) {
     [CLUB.fairway, CENTER.lat, CENTER.lng, opts.radius ?? 100],
   );
   await t.q(`select bump_start_session($1)`, [id]);
-  const { bump_issue_qr_token: qr } = await t.one<{ bump_issue_qr_token: { token: string } }>(
-    `select bump_issue_qr_token($1)`,
-    [id],
-  );
+  const { bump_issue_qr_token: qr } = await t.one<{
+    bump_issue_qr_token: { token: string };
+  }>(`select bump_issue_qr_token($1)`, [id]);
   return { id, token: qr.token };
 }
 
 async function claim(t: Tx, user: string, token: string) {
   await t.as(user);
-  return (await t.one<{ bump_claim_qr: Claim }>(`select bump_claim_qr($1)`, [token])).bump_claim_qr;
+  return (
+    await t.one<{ bump_claim_qr: Claim }>(`select bump_claim_qr($1)`, [token])
+  ).bump_claim_qr;
 }
 
-async function checkin(t: Tx, claimId: string, lat: number, lng: number, accuracy: number, measuredSql = "now()") {
+async function checkin(
+  t: Tx,
+  claimId: string,
+  lat: number,
+  lng: number,
+  accuracy: number,
+  measuredSql = "now()",
+) {
   return (
-    await t.one<{ bump_checkin: Result }>(`select bump_checkin($1, $2, $3, $4, ${measuredSql})`, [claimId, lat, lng, accuracy])
+    await t.one<{ bump_checkin: Result }>(
+      `select bump_checkin($1, $2, $3, $4, ${measuredSql})`,
+      [claimId, lat, lng, accuracy],
+    )
   ).bump_checkin;
 }
 
@@ -46,7 +57,9 @@ describe.skipIf(!hasDb)("Bump · QR 토큰", () => {
       expect(token).toMatch(/^L1\.[0-9a-f]{32}\.\d+\.[0-9a-f]{32}$/);
       expect(token).not.toContain(STAFF.replace(/-/g, ""));
       await t.as(MEMBER);
-      expect(await t.fails(`select bump_issue_qr_token('${id}')`)).toMatch(/FORBIDDEN/);
+      expect(await t.fails(`select bump_issue_qr_token('${id}')`)).toMatch(
+        /FORBIDDEN/,
+      );
     }));
 
   it("변조된 토큰, 형식이 틀린 토큰은 거부된다", () =>
@@ -54,10 +67,17 @@ describe.skipIf(!hasDb)("Bump · QR 토큰", () => {
       const { token } = await activeSession(t);
       const tampered = token.slice(0, -1) + (token.endsWith("0") ? "1" : "0");
       expect((await claim(t, MEMBER, tampered)).status).toBe("invalid_token");
-      expect((await claim(t, MEMBER, "https://evil.example/qr")).status).toBe("invalid_token");
+      expect((await claim(t, MEMBER, "https://evil.example/qr")).status).toBe(
+        "invalid_token",
+      );
       // 다른 윈도 번호로 바꾸면 서명이 맞지 않는다
       const parts = token.split(".");
-      const shifted = [parts[0], parts[1], String(Number(parts[2]) + 1), parts[3]].join(".");
+      const shifted = [
+        parts[0],
+        parts[1],
+        String(Number(parts[2]) + 1),
+        parts[3],
+      ].join(".");
       expect((await claim(t, MEMBER, shifted)).status).toBe("invalid_token");
     }));
 
@@ -102,9 +122,14 @@ describe.skipIf(!hasDb)("Bump · 위치 판정", () => {
       expect(r.distance_m).toBeLessThan(45);
       // 재스캔해도 already, claim 재사용도 불가
       expect((await claim(t, MEMBER, token)).status).toBe("already_checked_in");
-      expect((await checkin(t, c.claim_id!, north(40), CENTER.lng, 15)).status).toBe("claim_invalid");
+      expect(
+        (await checkin(t, c.claim_id!, north(40), CENTER.lng, 15)).status,
+      ).toBe("claim_invalid");
       await t.su();
-      const rows = await t.q(`select method, distance_m, accuracy_m from bump_checkins where user_id = $1 and session_id in (select id from bump_sessions where title = '테스트 라운딩')`, [MEMBER]);
+      const rows = await t.q(
+        `select method, distance_m, accuracy_m from bump_checkins where user_id = $1 and session_id in (select id from bump_sessions where title = '테스트 라운딩')`,
+        [MEMBER],
+      );
       expect(rows).toHaveLength(1);
     }));
 
@@ -112,20 +137,43 @@ describe.skipIf(!hasDb)("Bump · 위치 판정", () => {
     tx(async (t) => {
       const { token } = await activeSession(t);
       const c = await claim(t, MEMBER, token);
-      expect((await checkin(t, c.claim_id!, north(800), CENTER.lng, 20)).status).toBe("too_far");
-      expect((await checkin(t, c.claim_id!, north(130), CENTER.lng, 50)).status).toBe("uncertain");
-      expect((await checkin(t, c.claim_id!, north(10), CENTER.lng, 350)).status).toBe("low_accuracy");
+      expect(
+        (await checkin(t, c.claim_id!, north(800), CENTER.lng, 20)).status,
+      ).toBe("too_far");
+      expect(
+        (await checkin(t, c.claim_id!, north(130), CENTER.lng, 50)).status,
+      ).toBe("uncertain");
+      expect(
+        (await checkin(t, c.claim_id!, north(10), CENTER.lng, 350)).status,
+      ).toBe("low_accuracy");
       // 실패는 기록을 만들지 않는다 → 이후 정상 위치에서 성공
-      expect((await checkin(t, c.claim_id!, north(5), CENTER.lng, 10)).status).toBe("success");
+      expect(
+        (await checkin(t, c.claim_id!, north(5), CENTER.lng, 10)).status,
+      ).toBe("success");
     }));
 
   it("오래된 위치값(45초 초과)과 잘못된 좌표는 거부된다", () =>
     tx(async (t) => {
       const { token } = await activeSession(t);
       const c = await claim(t, MEMBER, token);
-      expect((await checkin(t, c.claim_id!, north(5), CENTER.lng, 10, "now() - interval '2 minutes'")).status).toBe("stale_location");
-      expect((await checkin(t, c.claim_id!, 120, CENTER.lng, 10)).status).toBe("invalid_location");
-      expect((await checkin(t, c.claim_id!, north(5), CENTER.lng, 0)).status).toBe("invalid_location");
+      expect(
+        (
+          await checkin(
+            t,
+            c.claim_id!,
+            north(5),
+            CENTER.lng,
+            10,
+            "now() - interval '2 minutes'",
+          )
+        ).status,
+      ).toBe("stale_location");
+      expect((await checkin(t, c.claim_id!, 120, CENTER.lng, 10)).status).toBe(
+        "invalid_location",
+      );
+      expect(
+        (await checkin(t, c.claim_id!, north(5), CENTER.lng, 0)).status,
+      ).toBe("invalid_location");
     }));
 
   it("다른 사람의 claim 은 사용할 수 없다", () =>
@@ -133,7 +181,9 @@ describe.skipIf(!hasDb)("Bump · 위치 판정", () => {
       const { token } = await activeSession(t);
       const c = await claim(t, MEMBER, token);
       await t.as(STAFF);
-      expect((await checkin(t, c.claim_id!, north(5), CENTER.lng, 10)).status).toBe("claim_invalid");
+      expect(
+        (await checkin(t, c.claim_id!, north(5), CENTER.lng, 10)).status,
+      ).toBe("claim_invalid");
     }));
 
   it("반복 시도는 10분에 30회로 제한된다", () =>
@@ -154,31 +204,55 @@ describe.skipIf(!hasDb)("Bump · 세션 기준 잠금과 수동 승인", () => {
       const { id } = await activeSession(t);
       await t.as(STAFF);
       // RLS: 시작된 세션은 운영진도 수정 대상에서 제외
-      expect(await t.q(`update bump_sessions set center_lat = 37.0 where id = $1 returning id`, [id])).toHaveLength(0);
+      expect(
+        await t.q(
+          `update bump_sessions set center_lat = 37.0 where id = $1 returning id`,
+          [id],
+        ),
+      ).toHaveLength(0);
       // 트리거: 권한을 우회해도 잠금 유지
       await t.su();
-      expect(await t.fails(`update bump_sessions set radius_m = 300 where id = '${id}'`)).toMatch(/SESSION_CRITERIA_LOCKED/);
+      expect(
+        await t.fails(
+          `update bump_sessions set radius_m = 300 where id = '${id}'`,
+        ),
+      ).toMatch(/SESSION_CRITERIA_LOCKED/);
     }));
 
   it("수동 승인: 부원 요청 → 운영진 승인 → manual 로 구분 저장, 사유 보존", () =>
     tx(async (t) => {
       const { id } = await activeSession(t);
       await t.as(MEMBER);
-      const { bump_request_manual: rid } = await t.one<{ bump_request_manual: string }>(
+      const { bump_request_manual: rid } = await t.one<{
+        bump_request_manual: string;
+      }>(
         `select bump_request_manual($1, '지하 타석이라 GPS가 잡히지 않아요')`,
         [id],
       );
-      expect(await t.fails(`select bump_decide_manual('${rid}', true)`)).toMatch(/FORBIDDEN/);
+      expect(
+        await t.fails(`select bump_decide_manual('${rid}', true)`),
+      ).toMatch(/FORBIDDEN/);
       await t.as(STAFF);
       await t.q(`select bump_decide_manual($1, true, '현장 확인')`, [rid]);
       await t.as(MEMBER);
-      const row = await t.one<{ method: string; manual_reason: string; approved_by: string }>(
+      const row = await t.one<{
+        method: string;
+        manual_reason: string;
+        approved_by: string;
+      }>(
         `select method, manual_reason, approved_by from bump_checkins where session_id = $1`,
         [id],
       );
-      expect(row).toEqual({ method: "manual", manual_reason: "지하 타석이라 GPS가 잡히지 않아요", approved_by: STAFF });
+      expect(row).toEqual({
+        method: "manual",
+        manual_reason: "지하 타석이라 GPS가 잡히지 않아요",
+        approved_by: STAFF,
+      });
       await t.su();
-      const audit = await t.q(`select action from audit_logs where entity_id = $1`, [rid]);
+      const audit = await t.q(
+        `select action from audit_logs where entity_id = $1`,
+        [rid],
+      );
       expect(audit).toEqual([{ action: "bump.manual_approve" }]);
     }));
 
@@ -186,17 +260,21 @@ describe.skipIf(!hasDb)("Bump · 세션 기준 잠금과 수동 승인", () => {
     tx(async (t) => {
       const { id } = await activeSession(t);
       await t.as(STAFF);
-      const { bump_request_manual: rid } = await t.one<{ bump_request_manual: string }>(
-        `select bump_request_manual($1, '본인 요청')`,
-        [id],
-      );
-      expect(await t.fails(`select bump_decide_manual('${rid}', true)`)).toMatch(/CANNOT_APPROVE_SELF/);
+      const { bump_request_manual: rid } = await t.one<{
+        bump_request_manual: string;
+      }>(`select bump_request_manual($1, '본인 요청')`, [id]);
+      expect(
+        await t.fails(`select bump_decide_manual('${rid}', true)`),
+      ).toMatch(/CANNOT_APPROVE_SELF/);
     }));
 
   it("종료된 데모 세션의 기록은 그대로 집계된다", () =>
     tx(async (t) => {
       await t.as(STAFF);
-      const rows = await t.q(`select method from bump_checkins where session_id = $1`, [SESSION.fairway2]);
+      const rows = await t.q(
+        `select method from bump_checkins where session_id = $1`,
+        [SESSION.fairway2],
+      );
       expect(rows.length).toBeGreaterThan(10);
     }));
 });

@@ -26,7 +26,11 @@ async function Board() {
   if (isSupabaseConfigured()) {
     return (
       <div className="bg-white">
-        <EmptyState icon={Trophy} title="리그는 준비 중이에요" description="실서비스 리그 집계는 다음 단계에서 서버 함수로 연결돼요." />
+        <EmptyState
+          icon={Trophy}
+          title="리그는 준비 중이에요"
+          description="실서비스 리그 집계는 다음 단계에서 서버 함수로 연결돼요."
+        />
       </div>
     );
   }

@@ -7,7 +7,9 @@ import { DemoSessionManage } from "@/components/demo/bump-staff";
 
 export const metadata = { title: "Bump 세션" };
 
-export default function SessionPage({ params }: PageProps<"/bump/sessions/[id]">) {
+export default function SessionPage({
+  params,
+}: PageProps<"/bump/sessions/[id]">) {
   return (
     <>
       <AppHeader title="Bump 세션" backHref="/bump" />
@@ -24,6 +26,10 @@ export default function SessionPage({ params }: PageProps<"/bump/sessions/[id]">
   );
 }
 
-async function Resolved({ params }: { params: PageProps<"/bump/sessions/[id]">["params"] }) {
+async function Resolved({
+  params,
+}: {
+  params: PageProps<"/bump/sessions/[id]">["params"];
+}) {
   return <DemoSessionManage id={(await params).id} />;
 }

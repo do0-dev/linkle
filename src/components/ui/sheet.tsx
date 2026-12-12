@@ -30,13 +30,22 @@ export function BottomSheet({
             "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-xl bg-white pb-safe shadow-sheet outline-none",
           )}
         >
-          <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-gray-200" aria-hidden />
+          <div
+            className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-gray-200"
+            aria-hidden
+          />
           <div className="px-5 pb-2 pt-4">
-            <Drawer.Title className="text-title font-bold text-gray-900">{title}</Drawer.Title>
+            <Drawer.Title className="text-title font-bold text-gray-900">
+              {title}
+            </Drawer.Title>
             {description ? (
-              <Drawer.Description className="mt-1 text-label text-gray-500">{description}</Drawer.Description>
+              <Drawer.Description className="mt-1 text-label text-gray-500">
+                {description}
+              </Drawer.Description>
             ) : (
-              <Drawer.Description className="sr-only">{title}</Drawer.Description>
+              <Drawer.Description className="sr-only">
+                {title}
+              </Drawer.Description>
             )}
           </div>
           <div className="overflow-y-auto px-2 pb-4">{children}</div>

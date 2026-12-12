@@ -26,7 +26,11 @@ async function Content() {
   const supabase = await createSupabaseServerClient();
   const [schools, profile] = await Promise.all([
     listSchools(),
-    supabase!.from("profiles").select("display_name, school_id, major, bio").eq("id", viewer.userId).single(),
+    supabase!
+      .from("profiles")
+      .select("display_name, school_id, major, bio")
+      .eq("id", viewer.userId)
+      .single(),
   ]);
   return (
     <ProfileForm

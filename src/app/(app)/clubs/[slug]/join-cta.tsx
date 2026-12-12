@@ -6,13 +6,24 @@ import { Textarea } from "@/components/ui/input";
 import { BottomSheet } from "@/components/ui/sheet";
 import { applyToClub } from "@/server/actions/membership";
 
-export function JoinSheet({ clubId, slug, clubName }: { clubId: string; slug: string; clubName: string }) {
+export function JoinSheet({
+  clubId,
+  slug,
+  clubName,
+}: {
+  clubId: string;
+  slug: string;
+  clubName: string;
+}) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(applyToClub, null);
 
   if (state?.ok) {
     return (
-      <p role="status" className="flex h-12 items-center justify-center rounded-md bg-success-50 text-label font-semibold text-success-600">
+      <p
+        role="status"
+        className="flex h-12 items-center justify-center rounded-md bg-success-50 text-label font-semibold text-success-600"
+      >
         가입 신청을 보냈어요
       </p>
     );
@@ -33,10 +44,19 @@ export function JoinSheet({ clubId, slug, clubName }: { clubId: string; slug: st
       <form action={action} className="flex flex-col gap-3 px-3 pb-2">
         <input type="hidden" name="clubId" value={clubId} />
         <input type="hidden" name="slug" value={slug} />
-        <label htmlFor="join-message" className="text-label font-semibold text-gray-700">
-          운영진에게 한마디 <span className="font-normal text-gray-400">(선택)</span>
+        <label
+          htmlFor="join-message"
+          className="text-label font-semibold text-gray-700"
+        >
+          운영진에게 한마디{" "}
+          <span className="font-normal text-gray-400">(선택)</span>
         </label>
-        <Textarea id="join-message" name="message" maxLength={300} placeholder="예: 입문자인데 함께하고 싶어요!" />
+        <Textarea
+          id="join-message"
+          name="message"
+          maxLength={300}
+          placeholder="예: 입문자인데 함께하고 싶어요!"
+        />
         {state && !state.ok && (
           <p role="alert" className="text-label text-danger-600">
             {state.message}

@@ -7,7 +7,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = { title: "제휴 상세" };
 
-export default function PartnershipPage({ params }: PageProps<"/partnerships/[id]">) {
+export default function PartnershipPage({
+  params,
+}: PageProps<"/partnerships/[id]">) {
   return (
     <>
       <AppHeader title="제휴 상세" backHref="/partnerships" />
@@ -24,7 +26,11 @@ export default function PartnershipPage({ params }: PageProps<"/partnerships/[id
   );
 }
 
-async function Resolved({ params }: { params: PageProps<"/partnerships/[id]">["params"] }) {
+async function Resolved({
+  params,
+}: {
+  params: PageProps<"/partnerships/[id]">["params"];
+}) {
   const { id } = await params;
   return <DemoPartnershipDetail id={id} />;
 }

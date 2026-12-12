@@ -33,11 +33,17 @@ export async function requestMotionPermission(): Promise<boolean> {
   }
 }
 
-/** enabled 인 동안 흔들기를 감지해 onShake 를 부른다 */
-export function useShake(enabled: boolean, onShake: () => void) {
+/** enabled 인 동안 흔들기를 감지해 onShake(Bump!) 를 부른다. onPeak 는 흔들 때마다 몇 번째인지 */
+export function useShake(
+  enabled: boolean,
+  onShake: () => void,
+  onPeak?: (count: number) => void,
+) {
   const cb = useRef(onShake);
+  const peakCb = useRef(onPeak);
   useEffect(() => {
     cb.current = onShake;
+    peakCb.current = onPeak;
   });
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return;
@@ -55,11 +61,12 @@ export function useShake(enabled: boolean, onShake: () => void) {
         t: performance.now(),
         includesGravity: !useA,
       };
-      if (detect(s)) {
-        if (typeof navigator !== "undefined" && "vibrate" in navigator)
-          navigator.vibrate?.(40);
-        cb.current();
-      }
+      const r = detect(s);
+      if (r.kind === "none") return;
+      if (typeof navigator !== "undefined" && "vibrate" in navigator)
+        navigator.vibrate?.(r.kind === "shake" ? 60 : 15);
+      if (r.kind === "peak") peakCb.current?.(r.count);
+      else cb.current();
     };
     window.addEventListener("devicemotion", handler);
     return () => window.removeEventListener("devicemotion", handler);

@@ -21,7 +21,7 @@ import { formatDate, formatTime } from "@/lib/utils";
 import { SwitchRoleButton } from "./partnership-detail";
 import { useNow } from "./use-now";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BumpGlyph } from "@/components/brand/bump-glyph";
 import { LeagueMini } from "@/components/bump/league";
 import { OrgAvatar, PersonAvatar } from "@/components/shared/org-avatar";
@@ -46,8 +46,8 @@ export function DemoBumpHome() {
       <div className="bg-white">
         <EmptyState
           icon={MapPinCheck}
-          title="Bump는 동아리 활동 현장 인증이에요"
-          description="업체는 제휴 리포트에서 참여 인원 집계(자동·수동 구분)만 확인해요. 개인 위치나 명단은 제공되지 않아요."
+          title="Bump는 부원들이 현장에서 즐기는 놀이예요"
+          description="활동 현장에서 폰을 흔들어 동아리 점수를 쌓고 리그에서 겨뤄요. 업체는 제휴 리포트에서 참여 인원 집계만 확인해요."
           action={
             <SwitchRoleButton
               ctx={{ kind: "member" }}
@@ -327,10 +327,9 @@ function MemberBump({ s }: { s: DemoState }) {
       )}
 
       <p className="px-5 pt-1 text-caption text-gray-400">
-        Bump는 활동 현장에서 QR을 찍거나 폰을 흔든 뒤, 기기 위치로 참여를
-        확인해요.{" "}
+        활동 현장에서 폰을 흔들면 Bump! 한 번에 우리 동아리 +10점이에요.{" "}
         <Link href="/about/bump" className="underline underline-offset-2">
-          인증 방식
+          Bump 즐기는 법
         </Link>
       </p>
 
@@ -483,7 +482,7 @@ function List({
             {ck ? (
               <Badge tone="success" size="md">
                 <CircleCheck className="size-3.5" aria-hidden />
-                {ck.method === "manual" ? "수동 인증" : "인증 완료"}
+                {ck.method === "manual" ? "운영진 확인" : "Bump 완료"}
               </Badge>
             ) : member && ph === "live" ? (
               <Button asChild size="sm">

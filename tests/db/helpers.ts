@@ -19,8 +19,14 @@ export type Tx = {
   as: (userId: string | null) => Promise<void>;
   /** 슈퍼유저로 복귀 (테스트 준비용) */
   su: () => Promise<void>;
-  q: <T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<T[]>;
-  one: <T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<T>;
+  q: <T extends Record<string, unknown> = Record<string, unknown>>(
+    sql: string,
+    params?: unknown[],
+  ) => Promise<T[]>;
+  one: <T extends Record<string, unknown> = Record<string, unknown>>(
+    sql: string,
+    params?: unknown[],
+  ) => Promise<T>;
   /** 실패를 기대하는 쿼리: savepoint 로 감싸 트랜잭션을 유지하고 에러 메시지를 반환 */
   fails: (sql: string, params?: unknown[]) => Promise<string>;
 };
@@ -34,17 +40,25 @@ export async function tx<T>(fn: (t: Tx) => Promise<T>): Promise<T> {
     const t: Tx = {
       as: async (userId) => {
         await client.query("reset role");
-        await client.query(`set local role ${userId ? "authenticated" : "anon"}`);
-        await client.query("select set_config('request.jwt.claim.sub', $1, true)", [userId ?? ""]);
+        await client.query(
+          `set local role ${userId ? "authenticated" : "anon"}`,
+        );
+        await client.query(
+          "select set_config('request.jwt.claim.sub', $1, true)",
+          [userId ?? ""],
+        );
       },
       su: async () => {
         await client.query("reset role");
-        await client.query("select set_config('request.jwt.claim.sub', '', true)");
+        await client.query(
+          "select set_config('request.jwt.claim.sub', '', true)",
+        );
       },
       q: async (sql, params) => (await client.query(sql, params)).rows,
       one: async (sql, params) => {
         const rows = (await client.query(sql, params)).rows;
-        if (rows.length !== 1) throw new Error(`expected 1 row, got ${rows.length}: ${sql}`);
+        if (rows.length !== 1)
+          throw new Error(`expected 1 row, got ${rows.length}: ${sql}`);
         return rows[0];
       },
       fails: async (sql, params) => {

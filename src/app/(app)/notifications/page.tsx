@@ -32,7 +32,11 @@ async function Content() {
   if (!viewer) {
     return (
       <div className="bg-white">
-        <LoginPrompt next="/notifications" title="로그인이 필요해요" description="가입 승인, 제휴 제안, Bump 결과를 알림으로 받아볼 수 있어요." />
+        <LoginPrompt
+          next="/notifications"
+          title="로그인이 필요해요"
+          description="가입 승인, 제휴 제안, Bump 결과를 알림으로 받아볼 수 있어요."
+        />
       </div>
     );
   }
@@ -40,7 +44,11 @@ async function Content() {
   if (items.length === 0) {
     return (
       <div className="bg-white">
-        <EmptyState icon={Bell} title="새 알림이 없어요" description="가입 승인, 제휴 제안, 리포트 검토 결과를 알려드려요." />
+        <EmptyState
+          icon={Bell}
+          title="새 알림이 없어요"
+          description="가입 승인, 제휴 제안, 리포트 검토 결과를 알려드려요."
+        />
       </div>
     );
   }
@@ -48,7 +56,10 @@ async function Content() {
   return (
     <div className="bg-white">
       {hasUnread && (
-        <form action={markAllNotificationsRead} className="flex justify-end px-3 pt-2">
+        <form
+          action={markAllNotificationsRead}
+          className="flex justify-end px-3 pt-2"
+        >
           <Button type="submit" variant="ghost" size="sm">
             모두 읽음
           </Button>
@@ -58,18 +69,40 @@ async function Content() {
         {items.map((n) => {
           const body = (
             <>
-              <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-brand-600")} aria-hidden />
+              <span
+                className={cn(
+                  "mt-1.5 size-2 shrink-0 rounded-full",
+                  n.read ? "bg-transparent" : "bg-brand-600",
+                )}
+                aria-hidden
+              />
               <span className="min-w-0 flex-1">
-                <span className={cn("block text-body", n.read ? "text-gray-600" : "font-semibold text-gray-900")}>{n.title}</span>
-                {n.body && <span className="mt-0.5 block truncate text-label text-gray-500">{n.body}</span>}
-                <span className="mt-1 block text-caption text-gray-400">{relativeTime(n.createdAt)}</span>
+                <span
+                  className={cn(
+                    "block text-body",
+                    n.read ? "text-gray-600" : "font-semibold text-gray-900",
+                  )}
+                >
+                  {n.title}
+                </span>
+                {n.body && (
+                  <span className="mt-0.5 block truncate text-label text-gray-500">
+                    {n.body}
+                  </span>
+                )}
+                <span className="mt-1 block text-caption text-gray-400">
+                  {relativeTime(n.createdAt)}
+                </span>
               </span>
             </>
           );
           return (
             <li key={n.id}>
               {n.link?.startsWith("/") ? (
-                <Link href={n.link} className="flex gap-3 px-5 py-4 hover:bg-gray-50">
+                <Link
+                  href={n.link}
+                  className="flex gap-3 px-5 py-4 hover:bg-gray-50"
+                >
                   {body}
                 </Link>
               ) : (

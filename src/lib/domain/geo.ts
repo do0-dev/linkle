@@ -10,11 +10,14 @@ export type LatLng = { lat: number; lng: number };
 export function haversineMeters(a: LatLng, b: LatLng): number {
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
 }
 
-export type LocationVerdict = "success" | "low_accuracy" | "uncertain" | "too_far";
+export type LocationVerdict =
+  "success" | "low_accuracy" | "uncertain" | "too_far";
 
 /**
  * - 정확도가 허용치보다 나쁘면 판단하지 않는다 → 재측정
@@ -22,7 +25,12 @@ export type LocationVerdict = "success" | "low_accuracy" | "uncertain" | "too_fa
  * - 측정 지점은 밖이지만 오차 원이 반경과 겹친다 → 불확실(재측정 또는 수동 승인)
  * - 오차를 감안해도 밖 → 너무 멂
  */
-export function classifyLocation(distanceM: number, accuracyM: number, radiusM: number, maxAccuracyM: number): LocationVerdict {
+export function classifyLocation(
+  distanceM: number,
+  accuracyM: number,
+  radiusM: number,
+  maxAccuracyM: number,
+): LocationVerdict {
   if (accuracyM > maxAccuracyM) return "low_accuracy";
   if (distanceM <= radiusM) return "success";
   if (distanceM - accuracyM <= radiusM) return "uncertain";

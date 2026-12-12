@@ -18,7 +18,10 @@ export async function GET(request: NextRequest) {
   if (code) {
     ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
   } else if (tokenHash && type) {
-    ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
+    ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash }))
+      .error;
   }
-  return NextResponse.redirect(new URL(ok ? next : "/login?error=auth_callback", url.origin));
+  return NextResponse.redirect(
+    new URL(ok ? next : "/login?error=auth_callback", url.origin),
+  );
 }

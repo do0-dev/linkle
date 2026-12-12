@@ -405,8 +405,8 @@ function Manage({ s, ses }: { s: DemoState; ses: DSession }) {
                 흔들어서 Bump 허용
               </span>
               <span className="block text-caption text-gray-500">
-                부원이 QR 없이 폰을 흔들고 위치만 확인해 인증해요. 협찬
-                리포트처럼 증빙이 중요한 활동이면 꺼서 QR로만 받으세요.
+                켜 두면 부원들이 현장에서 폰만 흔들어도 Bump 돼요. 업체에 낼
+                기록을 더 엄격하게 모으고 싶을 때만 꺼서 QR로 받으세요.
               </span>
             </span>
           </label>

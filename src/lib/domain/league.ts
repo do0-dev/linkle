@@ -27,9 +27,12 @@ export type LeagueRow = ClubPeriodStats & {
   gapToNext: number | null;
 };
 
-export const sizeOf = (members: number): LeagueSize => (members <= SMALL_CLUB_MAX ? "small" : "large");
+export const sizeOf = (members: number): LeagueSize =>
+  members <= SMALL_CLUB_MAX ? "small" : "large";
 
-export function participationRate(s: Pick<ClubPeriodStats, "participants" | "members">): number {
+export function participationRate(
+  s: Pick<ClubPeriodStats, "participants" | "members">,
+): number {
   if (s.members <= 0) return 0;
   return Math.min(1, s.participants / s.members);
 }
@@ -47,17 +50,23 @@ function sortKey(mode: LeagueMode) {
 }
 
 /** 이번 기간과 직전 기간 기록으로 순위표를 만든다. 같은 점수는 같은 순위가 아니라 안정적인 순서로 나눈다. */
-export function buildLeague(current: ClubPeriodStats[], previous: ClubPeriodStats[], mode: LeagueMode): LeagueRow[] {
+export function buildLeague(
+  current: ClubPeriodStats[],
+  previous: ClubPeriodStats[],
+  mode: LeagueMode,
+): LeagueRow[] {
   const prevOrder = [...previous].sort(sortKey(mode)).map((s) => s.clubId);
   const sorted = [...current].sort(sortKey(mode));
   return sorted.map((s, i) => {
     const above = sorted[i - 1];
     let gap: number | null = null;
     if (above) {
-      if (mode === "points") gap = (above.bumps - s.bumps) * POINTS_PER_BUMP + POINTS_PER_BUMP;
+      if (mode === "points")
+        gap = (above.bumps - s.bumps) * POINTS_PER_BUMP + POINTS_PER_BUMP;
       else {
         // 위 동아리의 참여율을 넘으려면 몇 명이 더 참여해야 하는지
-        const need = Math.floor(participationRate(above) * s.members) + 1 - s.participants;
+        const need =
+          Math.floor(participationRate(above) * s.members) + 1 - s.participants;
         gap = Math.max(1, Math.min(need, s.members - s.participants)) || null;
       }
     }
@@ -74,8 +83,9 @@ export function buildLeague(current: ClubPeriodStats[], previous: ClubPeriodStat
 }
 
 /** 순위 변화: 양수면 상승 */
-export const rankDelta = (r: Pick<LeagueRow, "rank" | "prevRank">): number | null =>
-  r.prevRank == null ? null : r.prevRank - r.rank;
+export const rankDelta = (
+  r: Pick<LeagueRow, "rank" | "prevRank">,
+): number | null => (r.prevRank == null ? null : r.prevRank - r.rank);
 
 /** 연속 활동 주 수(최근 주부터 거꾸로, 그 주에 Bump 가 1건 이상이면 이어짐) */
 export function streakWeeks(weeklyBumps: number[]): number {
@@ -91,12 +101,16 @@ export function streakWeeks(weeklyBumps: number[]): number {
 export function weekStartKst(now: Date): Date {
   const kst = new Date(now.getTime() + 9 * 3600_000);
   const day = (kst.getUTCDay() + 6) % 7; // 월=0
-  const start = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() - day) - 9 * 3600_000;
+  const start =
+    Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() - day) -
+    9 * 3600_000;
   return new Date(start);
 }
 
 /** 한국 시간 기준 이번 달 1일 0시 (UTC Date) */
 export function monthStartKst(now: Date): Date {
   const kst = new Date(now.getTime() + 9 * 3600_000);
-  return new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), 1) - 9 * 3600_000);
+  return new Date(
+    Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), 1) - 9 * 3600_000,
+  );
 }

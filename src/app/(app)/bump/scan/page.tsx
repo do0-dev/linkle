@@ -5,12 +5,12 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DemoScanEntry } from "@/components/demo/bump-scan-entry";
 
-export const metadata = { title: "Bump 인증" };
+export const metadata = { title: "Bump" };
 
 export default function ScanPage() {
   return (
     <>
-      <AppHeader title="Bump 인증" backHref="/bump" />
+      <AppHeader title="Bump" backHref="/bump" />
       {isSupabaseConfigured() ? (
         <div className="bg-white">
           <EmptyState title="Bump 인증 화면은 다음 업데이트에서 열려요" />

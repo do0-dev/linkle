@@ -8,11 +8,23 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(fieldBase, "h-12", className)} {...props} />;
 }
 
-export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return <textarea className={cn(fieldBase, "min-h-24 py-3 leading-6", className)} {...props} />;
+export function Textarea({
+  className,
+  ...props
+}: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      className={cn(fieldBase, "min-h-24 py-3 leading-6", className)}
+      {...props}
+    />
+  );
 }
 
-export function Select({ className, children, ...props }: React.ComponentProps<"select">) {
+export function Select({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"select">) {
   return (
     <select
       className={cn(
@@ -28,7 +40,12 @@ export function Select({ className, children, ...props }: React.ComponentProps<"
 }
 
 export function Label({ className, ...props }: React.ComponentProps<"label">) {
-  return <label className={cn("text-label font-semibold text-gray-700", className)} {...props} />;
+  return (
+    <label
+      className={cn("text-label font-semibold text-gray-700", className)}
+      {...props}
+    />
+  );
 }
 
 export function Field({
@@ -50,11 +67,17 @@ export function Field({
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={htmlFor}>
         {label}
-        {optional && <span className="ml-1 font-normal text-gray-400">(선택)</span>}
+        {optional && (
+          <span className="ml-1 font-normal text-gray-400">(선택)</span>
+        )}
       </Label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} className="text-label text-danger-600" role="alert">
+        <p
+          id={`${htmlFor}-error`}
+          className="text-label text-danger-600"
+          role="alert"
+        >
           {error}
         </p>
       ) : hint ? (

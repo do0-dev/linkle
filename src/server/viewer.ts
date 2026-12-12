@@ -1,7 +1,12 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { CONTEXT_COOKIE, parseContext, resolveContext, type ActiveContext } from "@/lib/domain/context";
+import {
+  CONTEXT_COOKIE,
+  parseContext,
+  resolveContext,
+  type ActiveContext,
+} from "@/lib/domain/context";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 // Data Access Layer: 현재 사용자와 권한(조직별 역할)을 한 번에 읽어 요청 단위로 캐시한다.
@@ -46,25 +51,41 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims?.sub;
   if (!userId) return null;
-  const email = typeof claimsData.claims.email === "string" ? claimsData.claims.email : null;
+  const email =
+    typeof claimsData.claims.email === "string"
+      ? claimsData.claims.email
+      : null;
 
-  const [profileRes, clubsRes, bizRes, adminRes, unreadRes, cookieStore] = await Promise.all([
-    supabase.from("profiles").select("display_name, intent, onboarded_at, school_id").eq("id", userId).maybeSingle(),
-    supabase
-      .from("club_memberships")
-      .select("role, status, clubs!inner(id, slug, name, category)")
-      .eq("user_id", userId)
-      .in("status", ["approved", "pending"])
-      .order("created_at"),
-    supabase
-      .from("business_memberships")
-      .select("role, businesses!inner(id, slug, name)")
-      .eq("user_id", userId)
-      .order("created_at"),
-    supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
-    cookies(),
-  ]);
+  const [profileRes, clubsRes, bizRes, adminRes, unreadRes, cookieStore] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("display_name, intent, onboarded_at, school_id")
+        .eq("id", userId)
+        .maybeSingle(),
+      supabase
+        .from("club_memberships")
+        .select("role, status, clubs!inner(id, slug, name, category)")
+        .eq("user_id", userId)
+        .in("status", ["approved", "pending"])
+        .order("created_at"),
+      supabase
+        .from("business_memberships")
+        .select("role, businesses!inner(id, slug, name)")
+        .eq("user_id", userId)
+        .order("created_at"),
+      supabase
+        .from("platform_admins")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle(),
+      supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .is("read_at", null),
+      cookies(),
+    ]);
 
   const clubs: ViewerClub[] = (clubsRes.data ?? []).map((m) => ({
     clubId: m.clubs.id,
@@ -81,19 +102,25 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     role: m.role,
   }));
 
-  const staffClubIds = clubs.filter((c) => c.status === "approved" && c.role !== "member").map((c) => c.clubId);
+  const staffClubIds = clubs
+    .filter((c) => c.status === "approved" && c.role !== "member")
+    .map((c) => c.clubId);
   const intent = profileRes.data?.intent ?? null;
-  const context = resolveContext(parseContext(cookieStore.get(CONTEXT_COOKIE)?.value), {
-    staffClubIds,
-    businessIds: businesses.map((b) => b.businessId),
-    intent,
-  });
+  const context = resolveContext(
+    parseContext(cookieStore.get(CONTEXT_COOKIE)?.value),
+    {
+      staffClubIds,
+      businessIds: businesses.map((b) => b.businessId),
+      intent,
+    },
+  );
 
   const contextName =
     context.kind === "club"
       ? (clubs.find((c) => c.clubId === context.clubId)?.name ?? null)
       : context.kind === "business"
-        ? (businesses.find((b) => b.businessId === context.businessId)?.name ?? null)
+        ? (businesses.find((b) => b.businessId === context.businessId)?.name ??
+          null)
         : null;
 
   return {
@@ -113,7 +140,10 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 });
 
 /** 클라이언트 컴포넌트(내비게이션 등)에 넘길 최소 정보 */
-export type NavViewer = Pick<Viewer, "displayName" | "context" | "contextName" | "isAdmin" | "unreadNotifications"> & {
+export type NavViewer = Pick<
+  Viewer,
+  "displayName" | "context" | "contextName" | "isAdmin" | "unreadNotifications"
+> & {
   staffClubs: { clubId: string; name: string; category: string }[];
   businesses: { businessId: string; name: string }[];
 };
@@ -129,6 +159,9 @@ export function toNavViewer(v: Viewer | null): NavViewer | null {
     staffClubs: v.clubs
       .filter((c) => c.status === "approved" && c.role !== "member")
       .map((c) => ({ clubId: c.clubId, name: c.name, category: c.category })),
-    businesses: v.businesses.map((b) => ({ businessId: b.businessId, name: b.name })),
+    businesses: v.businesses.map((b) => ({
+      businessId: b.businessId,
+      name: b.name,
+    })),
   };
 }

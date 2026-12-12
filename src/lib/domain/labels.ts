@@ -48,10 +48,26 @@ export const PARTNERSHIP_TYPE_LABEL: Record<PartnershipType, string> = {
   venue_partnership: "시설 제휴",
 };
 
-export const REGIONS = ["서울", "경기", "인천", "세종", "대전", "충청", "강원", "부산", "대구", "광주", "울산", "경상", "전라", "제주"] as const;
+export const REGIONS = [
+  "서울",
+  "경기",
+  "인천",
+  "세종",
+  "대전",
+  "충청",
+  "강원",
+  "부산",
+  "대구",
+  "광주",
+  "울산",
+  "경상",
+  "전라",
+  "제주",
+] as const;
 
 export function formatKrw(value: number | null | undefined): string | null {
   if (value == null) return null;
-  if (value >= 10000 && value % 10000 === 0) return `${(value / 10000).toLocaleString("ko-KR")}만 원`;
+  if (value >= 10000 && value % 10000 === 0)
+    return `${(value / 10000).toLocaleString("ko-KR")}만 원`;
   return `${value.toLocaleString("ko-KR")}원`;
 }

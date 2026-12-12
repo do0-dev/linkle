@@ -14,20 +14,35 @@ const DEMO_KEY = "linkle-demo-qr-v1";
 
 async function sign(data: string) {
   const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", enc.encode(DEMO_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(data)));
-  return Array.from(sig.slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(DEMO_KEY),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = new Uint8Array(
+    await crypto.subtle.sign("HMAC", key, enc.encode(data)),
+  );
+  return Array.from(sig.slice(0, 8), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
 const compact = (uuid: string) => uuid.replace(/-/g, "").toLowerCase();
-const expand = (hex: string) => `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+const expand = (hex: string) =>
+  `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 
 export function windowOf(ms: number) {
   return Math.floor(ms / QR_WINDOW_MS);
 }
 
-export async function issueToken(ses: DSession, nowMs = Date.now()): Promise<{ token: string; expiresAt: number }> {
-  if (ses.lat === null || ses.lng === null) throw new Error("SESSION_WITHOUT_LOCATION");
+export async function issueToken(
+  ses: DSession,
+  nowMs = Date.now(),
+): Promise<{ token: string; expiresAt: number }> {
+  if (ses.lat === null || ses.lng === null)
+    throw new Error("SESSION_WITHOUT_LOCATION");
   const w = windowOf(nowMs);
   const body = [
     compact(ses.id),
@@ -39,23 +54,45 @@ export async function issueToken(ses: DSession, nowMs = Date.now()): Promise<{ t
     Math.floor(new Date(ses.closesAt).getTime() / 1000),
     w,
   ].join(".");
-  return { token: `D1.${body}.${await sign(body)}`, expiresAt: (w + 1) * QR_WINDOW_MS };
+  return {
+    token: `D1.${body}.${await sign(body)}`,
+    expiresAt: (w + 1) * QR_WINDOW_MS,
+  };
 }
 
 export type TokenCheck =
-  | { ok: true; session: Pick<DSession, "id" | "clubId" | "title" | "lat" | "lng" | "radiusM" | "maxAccuracyM" | "opensAt" | "closesAt"> }
+  | {
+      ok: true;
+      session: Pick<
+        DSession,
+        | "id"
+        | "clubId"
+        | "title"
+        | "lat"
+        | "lng"
+        | "radiusM"
+        | "maxAccuracyM"
+        | "opensAt"
+        | "closesAt"
+      >;
+    }
   | { ok: false; code: "invalid_token" | "expired_token" };
 
-const PATTERN = /^D1\.([0-9a-f]{32})\.([0-9a-f]{32})\.(-?\d{1,3}\.\d{1,6})\.(-?\d{1,3}\.\d{1,6})\.(\d{2,3})\.(\d{2,3})\.(\d{9,11})\.(\d{1,12})\.([0-9a-f]{16})$/;
+const PATTERN =
+  /^D1\.([0-9a-f]{32})\.([0-9a-f]{32})\.(-?\d{1,3}\.\d{1,6})\.(-?\d{1,3}\.\d{1,6})\.(\d{2,3})\.(\d{2,3})\.(\d{9,11})\.(\d{1,12})\.([0-9a-f]{16})$/;
 
-export async function verifyToken(token: string, nowMs = Date.now()): Promise<TokenCheck> {
+export async function verifyToken(
+  token: string,
+  nowMs = Date.now(),
+): Promise<TokenCheck> {
   const m = PATTERN.exec(token.trim());
   if (!m) return { ok: false, code: "invalid_token" };
   const body = m.slice(1, 9).join(".");
   if ((await sign(body)) !== m[9]) return { ok: false, code: "invalid_token" };
   const w = Number(m[8]);
   const start = w * QR_WINDOW_MS;
-  if (nowMs < start - GRACE_MS || nowMs >= start + QR_WINDOW_MS + GRACE_MS) return { ok: false, code: "expired_token" };
+  if (nowMs < start - GRACE_MS || nowMs >= start + QR_WINDOW_MS + GRACE_MS)
+    return { ok: false, code: "expired_token" };
   const clubId = expand(m[2]);
   return {
     ok: true,

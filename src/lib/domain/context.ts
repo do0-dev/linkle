@@ -12,13 +12,16 @@ export const CONTEXT_COOKIE = "linkle_ctx";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function parseContext(raw: string | undefined | null): ActiveContext | null {
+export function parseContext(
+  raw: string | undefined | null,
+): ActiveContext | null {
   if (!raw) return null;
   if (raw === "member") return { kind: "member" };
   const [kind, id] = raw.split(":");
   if (!id || !UUID.test(id)) return null;
   if (kind === "club") return { kind: "club", clubId: id.toLowerCase() };
-  if (kind === "business") return { kind: "business", businessId: id.toLowerCase() };
+  if (kind === "business")
+    return { kind: "business", businessId: id.toLowerCase() };
   return null;
 }
 
@@ -35,9 +38,20 @@ export type ContextOptions = {
 };
 
 /** 요청한 컨텍스트가 실제 권한과 맞을 때만 사용하고, 아니면 안전한 기본값으로 돌린다 */
-export function resolveContext(requested: ActiveContext | null, opts: ContextOptions): ActiveContext {
-  if (requested?.kind === "club" && opts.staffClubIds.includes(requested.clubId)) return requested;
-  if (requested?.kind === "business" && opts.businessIds.includes(requested.businessId)) return requested;
+export function resolveContext(
+  requested: ActiveContext | null,
+  opts: ContextOptions,
+): ActiveContext {
+  if (
+    requested?.kind === "club" &&
+    opts.staffClubIds.includes(requested.clubId)
+  )
+    return requested;
+  if (
+    requested?.kind === "business" &&
+    opts.businessIds.includes(requested.businessId)
+  )
+    return requested;
   if (requested?.kind === "member") return requested;
   if (opts.intent === "business" && opts.businessIds.length > 0) {
     return { kind: "business", businessId: opts.businessIds[0] };

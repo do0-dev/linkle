@@ -9,8 +9,12 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   openGraph: { type: "website", locale: "ko_KR", siteName: "링클 Linkle" },
-  title: { default: "링클 Linkle · 동아리와 업체를 잇다", template: "%s · 링클" },
-  description: "대학 동아리와 제휴업체를 양방향으로 연결하고, 협찬의 실행과 성과를 Bump 참여 데이터로 증명합니다.",
+  title: {
+    default: "링클 Linkle · 동아리와 업체를 잇다",
+    template: "%s · 링클",
+  },
+  description:
+    "대학 동아리와 제휴업체를 양방향으로 연결하고, 협찬의 실행과 성과를 Bump 참여 데이터로 증명합니다.",
   applicationName: "링클",
   appleWebApp: { capable: true, title: "링클", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },

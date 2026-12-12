@@ -1,4 +1,9 @@
-import { CLUB, DEMO_ACCOUNTS, PARTNERSHIP, PARTNERSHIP_CURRENT_TERMS } from "@/lib/demo/fixtures";
+import {
+  CLUB,
+  DEMO_ACCOUNTS,
+  PARTNERSHIP,
+  PARTNERSHIP_CURRENT_TERMS,
+} from "@/lib/demo/fixtures";
 import type { PartnershipStatus, PartySide } from "@/lib/domain/partnership";
 import type { PartnershipType } from "@/lib/domain/labels";
 import { resolvedFixture } from "./directory";
@@ -38,7 +43,9 @@ export function createInitialState(now: Date = new Date()): DemoState {
     completedAt: null,
     closedReason: null,
     createdAt: new Date(now.getTime() - 20 * 86400000).toISOString(),
-    updatedAt: str(p.confirmed_at) ?? new Date(now.getTime() - 2 * 86400000).toISOString(),
+    updatedAt:
+      str(p.confirmed_at) ??
+      new Date(now.getTime() - 2 * 86400000).toISOString(),
   }));
 
   const terms = rows("partnership_terms").map((t) => ({
@@ -57,12 +64,21 @@ export function createInitialState(now: Date = new Date()): DemoState {
     otherConditions: str(t.other_conditions),
     submissionDeadline: str(t.submission_deadline),
     note: str(t.note),
-    createdAt: new Date(now.getTime() - (t.version === 2 ? 2 : 15) * 86400000).toISOString(),
+    createdAt: new Date(
+      now.getTime() - (t.version === 2 ? 2 : 15) * 86400000,
+    ).toISOString(),
     respondedAt: str(t.responded_at),
   }));
 
   const history: DHistory[] = partnerships.flatMap((p, i) => {
-    const h = (suffix: string, from: PartnershipStatus | null, to: PartnershipStatus, side: PartySide, note: string | null, at: string): DHistory => ({
+    const h = (
+      suffix: string,
+      from: PartnershipStatus | null,
+      to: PartnershipStatus,
+      side: PartySide,
+      note: string | null,
+      at: string,
+    ): DHistory => ({
       id: `h${i}${suffix}`,
       partnershipId: p.id,
       from,
@@ -72,10 +88,38 @@ export function createInitialState(now: Date = new Date()): DemoState {
       at,
     });
     const list = [h("a", null, "proposed", p.initiatedBy, null, p.createdAt)];
-    if (p.status === "negotiating") list.push(h("b", "proposed", "negotiating", "business", "조건 수정 제안", p.updatedAt));
+    if (p.status === "negotiating")
+      list.push(
+        h(
+          "b",
+          "proposed",
+          "negotiating",
+          "business",
+          "조건 수정 제안",
+          p.updatedAt,
+        ),
+      );
     if (p.status === "in_progress") {
-      list.push(h("c", "proposed", "confirmed", "business", "조건 합의", p.confirmedAt ?? p.updatedAt));
-      list.push(h("d", "confirmed", "in_progress", "club", "Bump 세션 시작", new Date(now.getTime() - 5 * 86400000).toISOString()));
+      list.push(
+        h(
+          "c",
+          "proposed",
+          "confirmed",
+          "business",
+          "조건 합의",
+          p.confirmedAt ?? p.updatedAt,
+        ),
+      );
+      list.push(
+        h(
+          "d",
+          "confirmed",
+          "in_progress",
+          "club",
+          "Bump 세션 시작",
+          new Date(now.getTime() - 5 * 86400000).toISOString(),
+        ),
+      );
     }
     return list;
   });
@@ -134,8 +178,16 @@ export function createInitialState(now: Date = new Date()): DemoState {
   }));
 
   // 부원(이지훈)의 지난 Bump 기록: 제휴와 연결되지 않은 새벽달리기 정기 러닝에 참여 (가상 예시)
-  const pastRun = sessions.find((x) => x.clubId === CLUB.running && x.status === "ended" && !x.partnershipId);
-  if (pastRun && !checkins.some((c) => c.sessionId === pastRun.id && c.userId === DEMO_ACCOUNTS.member.id)) {
+  const pastRun = sessions.find(
+    (x) =>
+      x.clubId === CLUB.running && x.status === "ended" && !x.partnershipId,
+  );
+  if (
+    pastRun &&
+    !checkins.some(
+      (c) => c.sessionId === pastRun.id && c.userId === DEMO_ACCOUNTS.member.id,
+    )
+  ) {
     checkins.push({
       id: "ck-member-1",
       sessionId: pastRun.id,
@@ -144,7 +196,9 @@ export function createInitialState(now: Date = new Date()): DemoState {
       method: "qr_gps",
       distanceM: 24,
       accuracyM: 12,
-      at: new Date(new Date(pastRun.opensAt).getTime() + 6 * 60_000).toISOString(),
+      at: new Date(
+        new Date(pastRun.opensAt).getTime() + 6 * 60_000,
+      ).toISOString(),
       manualReason: null,
       approvedBy: null,
     });
@@ -198,9 +252,33 @@ export function createInitialState(now: Date = new Date()): DemoState {
     })),
     favorites: {},
     notifications: [
-      { id: "n1", to: `club:${CLUB.running}`, title: "새 제휴 제안이 도착했어요", body: "새벽달리기 × 핏온 러닝데이 시음", link: `/partnerships/${PARTNERSHIP.runningFiton}`, at: new Date(now.getTime() - 86400000).toISOString(), read: false },
-      { id: "n2", to: `club:${CLUB.futsal}`, title: "제휴 조건 수정 제안이 왔어요", body: "안암 FC × 온더코트 유니폼", link: `/partnerships/${PARTNERSHIP.futsalOncourt}`, at: new Date(now.getTime() - 2 * 86400000).toISOString(), read: false },
-      { id: "n3", to: `club:${CLUB.photo}`, title: "새 가입 신청이 있어요", body: `${DEMO_ACCOUNTS.member.name}님`, link: "/manage", at: new Date(now.getTime() - 3 * 86400000).toISOString(), read: false },
+      {
+        id: "n1",
+        to: `club:${CLUB.running}`,
+        title: "새 제휴 제안이 도착했어요",
+        body: "새벽달리기 × 핏온 러닝데이 시음",
+        link: `/partnerships/${PARTNERSHIP.runningFiton}`,
+        at: new Date(now.getTime() - 86400000).toISOString(),
+        read: false,
+      },
+      {
+        id: "n2",
+        to: `club:${CLUB.futsal}`,
+        title: "제휴 조건 수정 제안이 왔어요",
+        body: "안암 FC × 온더코트 유니폼",
+        link: `/partnerships/${PARTNERSHIP.futsalOncourt}`,
+        at: new Date(now.getTime() - 2 * 86400000).toISOString(),
+        read: false,
+      },
+      {
+        id: "n3",
+        to: `club:${CLUB.photo}`,
+        title: "새 가입 신청이 있어요",
+        body: `${DEMO_ACCOUNTS.member.name}님`,
+        link: "/manage",
+        at: new Date(now.getTime() - 3 * 86400000).toISOString(),
+        read: false,
+      },
     ],
     seq: 1,
   };

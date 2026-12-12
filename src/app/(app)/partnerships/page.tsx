@@ -13,7 +13,10 @@ import { PARTNERSHIP_TYPE_LABEL } from "@/lib/domain/labels";
 import { isTerminal } from "@/lib/domain/partnership";
 import { formatDate, relativeTime } from "@/lib/utils";
 import { listMyBenefits } from "@/server/queries/member";
-import { listPartnerships, type PartnershipListItem } from "@/server/queries/org";
+import {
+  listPartnerships,
+  type PartnershipListItem,
+} from "@/server/queries/org";
 import { getViewer } from "@/server/viewer";
 import { DemoPartnerships } from "@/components/demo/demo-partnerships";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -37,21 +40,39 @@ async function Content() {
   if (!viewer) {
     return (
       <div className="bg-white">
-        <LoginPrompt next="/partnerships" title="로그인이 필요해요" description="소속 동아리의 협찬 혜택과 제휴 현황을 확인할 수 있어요." />
+        <LoginPrompt
+          next="/partnerships"
+          title="로그인이 필요해요"
+          description="소속 동아리의 협찬 혜택과 제휴 현황을 확인할 수 있어요."
+        />
       </div>
     );
   }
   if (viewer.context.kind === "member") return <MemberBenefits />;
   const side = viewer.context.kind === "club" ? "club" : "business";
-  const orgId = viewer.context.kind === "club" ? viewer.context.clubId : viewer.context.businessId;
+  const orgId =
+    viewer.context.kind === "club"
+      ? viewer.context.clubId
+      : viewer.context.businessId;
   const items = await listPartnerships(side, orgId);
-  return <OrgPartnerships items={items} side={side} orgName={viewer.contextName ?? ""} />;
+  return (
+    <OrgPartnerships
+      items={items}
+      side={side}
+      orgName={viewer.contextName ?? ""}
+    />
+  );
 }
 
 async function MemberBenefits() {
   const benefits = await listMyBenefits();
   return (
-    <Section title="우리 동아리 협찬·제휴 혜택" description="소속 동아리가 업체와 확정한 제휴예요" className="min-h-[50dvh]" flush>
+    <Section
+      title="우리 동아리 협찬·제휴 혜택"
+      description="소속 동아리가 업체와 확정한 제휴예요"
+      className="min-h-[50dvh]"
+      flush
+    >
       {benefits.length === 0 ? (
         <EmptyState
           icon={Gift}
@@ -68,13 +89,22 @@ async function MemberBenefits() {
           {benefits.map((b) => (
             <li key={b.partnershipId} className="px-5 py-4">
               <div className="flex items-center gap-1.5 text-caption text-gray-500">
-                <span className="font-semibold text-gray-700">{b.clubName}</span>
-                <span aria-hidden className="text-gray-300">·</span>
+                <span className="font-semibold text-gray-700">
+                  {b.clubName}
+                </span>
+                <span aria-hidden className="text-gray-300">
+                  ·
+                </span>
                 <span>{PARTNERSHIP_TYPE_LABEL[b.type]}</span>
               </div>
-              <p className="mt-1 text-body font-semibold text-gray-900">{b.sponsoredItems}</p>
+              <p className="mt-1 text-body font-semibold text-gray-900">
+                {b.sponsoredItems}
+              </p>
               <p className="mt-0.5 text-label text-gray-600">
-                <Link href={`/businesses/${b.businessSlug}`} className="underline-offset-2 hover:underline">
+                <Link
+                  href={`/businesses/${b.businessSlug}`}
+                  className="underline-offset-2 hover:underline"
+                >
                   {b.businessName}
                 </Link>
                 {b.activityDate && ` · 활동일 ${formatDate(b.activityDate)}`}
@@ -87,9 +117,21 @@ async function MemberBenefits() {
   );
 }
 
-function OrgPartnerships({ items, side, orgName }: { items: PartnershipListItem[]; side: "club" | "business"; orgName: string }) {
-  const needsAction = items.filter((p) => p.awaitingMyResponse && !isTerminal(p.status));
-  const active = items.filter((p) => !p.awaitingMyResponse && !isTerminal(p.status));
+function OrgPartnerships({
+  items,
+  side,
+  orgName,
+}: {
+  items: PartnershipListItem[];
+  side: "club" | "business";
+  orgName: string;
+}) {
+  const needsAction = items.filter(
+    (p) => p.awaitingMyResponse && !isTerminal(p.status),
+  );
+  const active = items.filter(
+    (p) => !p.awaitingMyResponse && !isTerminal(p.status),
+  );
   const closed = items.filter((p) => isTerminal(p.status));
 
   if (items.length === 0) {
@@ -98,10 +140,22 @@ function OrgPartnerships({ items, side, orgName }: { items: PartnershipListItem[
         <EmptyState
           icon={Handshake}
           title={`${orgName}의 제휴가 아직 없어요`}
-          description={side === "club" ? "업체와 캠페인을 둘러보고 제휴를 시작해 보세요." : "제휴 제안을 기다리는 동아리를 찾아보세요."}
+          description={
+            side === "club"
+              ? "업체와 캠페인을 둘러보고 제휴를 시작해 보세요."
+              : "제휴 제안을 기다리는 동아리를 찾아보세요."
+          }
           action={
             <Button asChild variant="secondary">
-              <Link href={side === "club" ? "/explore?tab=campaigns" : "/explore?tab=clubs"}>{side === "club" ? "캠페인 둘러보기" : "동아리 찾기"}</Link>
+              <Link
+                href={
+                  side === "club"
+                    ? "/explore?tab=campaigns"
+                    : "/explore?tab=clubs"
+                }
+              >
+                {side === "club" ? "캠페인 둘러보기" : "동아리 찾기"}
+              </Link>
             </Button>
           }
         />
@@ -111,7 +165,11 @@ function OrgPartnerships({ items, side, orgName }: { items: PartnershipListItem[
   return (
     <div className="flex flex-col gap-2">
       {needsAction.length > 0 && (
-        <Section title="응답이 필요해요" description="상대가 보낸 제안·조건에 답해 주세요" flush>
+        <Section
+          title="응답이 필요해요"
+          description="상대가 보낸 제안·조건에 답해 주세요"
+          flush
+        >
           <List items={needsAction} />
         </Section>
       )}
@@ -139,8 +197,12 @@ function List({ items }: { items: PartnershipListItem[] }) {
               <p className="text-caption text-gray-500">
                 {p.counterpartName} · {PARTNERSHIP_TYPE_LABEL[p.type]}
               </p>
-              <p className="mt-0.5 line-clamp-2 text-body font-semibold text-gray-900">{p.title}</p>
-              <p className="mt-1 text-caption text-gray-500">{relativeTime(p.updatedAt)} 업데이트</p>
+              <p className="mt-0.5 line-clamp-2 text-body font-semibold text-gray-900">
+                {p.title}
+              </p>
+              <p className="mt-1 text-caption text-gray-500">
+                {relativeTime(p.updatedAt)} 업데이트
+              </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <PartnershipStatusBadge status={p.status} />

@@ -1,5 +1,11 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { BIZ, CAMPAIGN, CLUB, DEMO_ACCOUNTS, PARTNERSHIP } from "@/lib/demo/fixtures";
+import {
+  BIZ,
+  CAMPAIGN,
+  CLUB,
+  DEMO_ACCOUNTS,
+  PARTNERSHIP,
+} from "@/lib/demo/fixtures";
 import { closePool, createUser, hasDb, tx, type Tx } from "./helpers";
 
 // 주사위(보드게임) owner, 모닝브루 owner — fixtures 규칙과 동일
@@ -81,23 +87,51 @@ describe.skipIf(!hasDb)("제휴: 제안부터 완료까지", () => {
       // 제안자는 자기 조건을 수락할 수 없다 (일방적 합의 방지)
       const v1 = await pendingTerms(t, pid);
       await t.as(DICE_OWNER);
-      expect(await t.fails(`select partnership_accept_terms('${pid}', '${v1.id}')`)).toMatch(/CANNOT_ACCEPT_OWN_TERMS/);
+      expect(
+        await t.fails(`select partnership_accept_terms('${pid}', '${v1.id}')`),
+      ).toMatch(/CANNOT_ACCEPT_OWN_TERMS/);
 
       // 업체 알림 수신
       await t.as(BREW_OWNER);
-      expect((await t.q(`select type from notifications where type = 'partnership.proposed'`)).length).toBe(1);
+      expect(
+        (
+          await t.q(
+            `select type from notifications where type = 'partnership.proposed'`,
+          )
+        ).length,
+      ).toBe(1);
 
       // 업체가 조건 수정 제안 → negotiating
-      await t.q(`select partnership_counter($1, $2::jsonb)`, [pid, terms({ sns_posts_required: 2, note: "게시물 2건 부탁드려요" })]);
-      expect(await t.fails(`select partnership_counter('${pid}', '${terms()}'::jsonb)`)).toMatch(/AWAITING_COUNTERPARTY/);
+      await t.q(`select partnership_counter($1, $2::jsonb)`, [
+        pid,
+        terms({ sns_posts_required: 2, note: "게시물 2건 부탁드려요" }),
+      ]);
+      expect(
+        await t.fails(
+          `select partnership_counter('${pid}', '${terms()}'::jsonb)`,
+        ),
+      ).toMatch(/AWAITING_COUNTERPARTY/);
       await t.su();
-      expect((await t.one<{ status: string }>(`select status from partnerships where id = $1`, [pid])).status).toBe("negotiating");
+      expect(
+        (
+          await t.one<{ status: string }>(
+            `select status from partnerships where id = $1`,
+            [pid],
+          )
+        ).status,
+      ).toBe("negotiating");
 
       // 양측 화면이 같은 레코드를 본다
       await t.as(DICE_OWNER);
-      const clubView = await t.one(`select status, current_terms_id from partnerships where id = $1`, [pid]);
+      const clubView = await t.one(
+        `select status, current_terms_id from partnerships where id = $1`,
+        [pid],
+      );
       await t.as(BREW_OWNER);
-      const bizView = await t.one(`select status, current_terms_id from partnerships where id = $1`, [pid]);
+      const bizView = await t.one(
+        `select status, current_terms_id from partnerships where id = $1`,
+        [pid],
+      );
       expect(clubView).toEqual(bizView);
 
       // 동아리가 v2 수락 → confirmed + 이행 항목 생성
@@ -106,11 +140,16 @@ describe.skipIf(!hasDb)("제휴: 제안부터 완료까지", () => {
       await t.as(DICE_OWNER);
       await t.q(`select partnership_accept_terms($1, $2)`, [pid, v2.id]);
       await t.su();
-      const confirmed = await t.one<{ status: string; current_terms_id: string }>(
-        `select status, current_terms_id from partnerships where id = $1`,
-        [pid],
-      );
-      expect(confirmed).toEqual({ status: "confirmed", current_terms_id: v2.id });
+      const confirmed = await t.one<{
+        status: string;
+        current_terms_id: string;
+      }>(`select status, current_terms_id from partnerships where id = $1`, [
+        pid,
+      ]);
+      expect(confirmed).toEqual({
+        status: "confirmed",
+        current_terms_id: v2.id,
+      });
       const deliverables = await t.q<{ kind: string; required_count: number }>(
         `select kind, required_count from partnership_deliverables where partnership_id = $1 order by kind`,
         [pid],
@@ -121,20 +160,39 @@ describe.skipIf(!hasDb)("제휴: 제안부터 완료까지", () => {
       ]);
 
       // 합의된 조건 내용은 DB 수준에서도 수정 불가
-      expect(await t.fails(`update partnership_terms set sponsored_items = '몰래 변경' where id = '${v2.id}'`)).toMatch(/TERMS_IMMUTABLE/);
+      expect(
+        await t.fails(
+          `update partnership_terms set sponsored_items = '몰래 변경' where id = '${v2.id}'`,
+        ),
+      ).toMatch(/TERMS_IMMUTABLE/);
 
       // 합의 이후 변경 요청 → 상대가 거절하면 기존 합의 유지
       await t.as(BREW_OWNER);
-      await t.q(`select partnership_counter($1, $2::jsonb)`, [pid, terms({ sponsored_items: "대관 시간 단축" })]);
+      await t.q(`select partnership_counter($1, $2::jsonb)`, [
+        pid,
+        terms({ sponsored_items: "대관 시간 단축" }),
+      ]);
       const amend = await pendingTerms(t, pid);
       await t.as(DICE_OWNER);
-      await t.q(`select partnership_reject_terms($1, $2, '기존 조건 유지 희망')`, [pid, amend.id]);
+      await t.q(
+        `select partnership_reject_terms($1, $2, '기존 조건 유지 희망')`,
+        [pid, amend.id],
+      );
       await t.su();
-      expect((await t.one<{ current_terms_id: string }>(`select current_terms_id from partnerships where id = $1`, [pid])).current_terms_id).toBe(v2.id);
+      expect(
+        (
+          await t.one<{ current_terms_id: string }>(
+            `select current_terms_id from partnerships where id = $1`,
+            [pid],
+          )
+        ).current_terms_id,
+      ).toBe(v2.id);
 
       // 진행 시작은 동아리만
       await t.as(BREW_OWNER);
-      expect(await t.fails(`select partnership_start('${pid}')`)).toMatch(/FORBIDDEN/);
+      expect(await t.fails(`select partnership_start('${pid}')`)).toMatch(
+        /FORBIDDEN/,
+      );
 
       // 동아리 측 부원 1명 준비 + Bump 세션(제휴 연결) 시작 → in_progress 자동 전환
       const member = await createUser(t, "주사위 부원");
@@ -150,52 +208,75 @@ describe.skipIf(!hasDb)("제휴: 제안부터 완료까지", () => {
         [CLUB.boardgame, pid],
       );
       await t.q(`select bump_start_session($1)`, [sid]);
-      const { bump_issue_qr_token: qr } = await t.one<{ bump_issue_qr_token: { token: string } }>(
-        `select bump_issue_qr_token($1)`,
-        [sid],
-      );
+      const { bump_issue_qr_token: qr } = await t.one<{
+        bump_issue_qr_token: { token: string };
+      }>(`select bump_issue_qr_token($1)`, [sid]);
       await t.su();
-      expect((await t.one<{ status: string }>(`select status from partnerships where id = $1`, [pid])).status).toBe("in_progress");
+      expect(
+        (
+          await t.one<{ status: string }>(
+            `select status from partnerships where id = $1`,
+            [pid],
+          )
+        ).status,
+      ).toBe("in_progress");
 
       await t.as(member);
-      const { bump_claim_qr: claim } = await t.one<{ bump_claim_qr: { status: string; claim_id: string } }>(
-        `select bump_claim_qr($1)`,
-        [qr.token],
-      );
+      const { bump_claim_qr: claim } = await t.one<{
+        bump_claim_qr: { status: string; claim_id: string };
+      }>(`select bump_claim_qr($1)`, [qr.token]);
       expect(claim.status).toBe("ok");
-      const { bump_checkin: res } = await t.one<{ bump_checkin: { status: string } }>(
-        `select bump_checkin($1, 37.5601, 126.9401, 15, now())`,
-        [claim.claim_id],
-      );
+      const { bump_checkin: res } = await t.one<{
+        bump_checkin: { status: string };
+      }>(`select bump_checkin($1, 37.5601, 126.9401, 15, now())`, [
+        claim.claim_id,
+      ]);
       expect(res.status).toBe("success");
 
       // 업체 리포트 화면용 집계
       await t.as(BREW_OWNER);
-      const summary = await t.one<{ checkin_count: number; auto_count: number }>(
-        `select * from partnership_bump_summary($1)`,
-        [pid],
-      );
+      const summary = await t.one<{
+        checkin_count: number;
+        auto_count: number;
+      }>(`select * from partnership_bump_summary($1)`, [pid]);
       expect(summary).toMatchObject({ checkin_count: 1, auto_count: 1 });
 
       // 리포트: 내용 부족 시 제출 불가 → 작성 후 제출
       await t.as(DICE_OWNER);
-      expect(await t.fails(`select partnership_submit_report('${pid}')`)).toMatch(/REPORT_INCOMPLETE/);
-      await t.q(`select partnership_save_report($1, '금요 정기모임 3회 진행, 매회 10명 내외 참석했습니다.', 1200, '인스타그램 인사이트 기준 (직접 입력)')`, [pid]);
+      expect(
+        await t.fails(`select partnership_submit_report('${pid}')`),
+      ).toMatch(/REPORT_INCOMPLETE/);
+      await t.q(
+        `select partnership_save_report($1, '금요 정기모임 3회 진행, 매회 10명 내외 참석했습니다.', 1200, '인스타그램 인사이트 기준 (직접 입력)')`,
+        [pid],
+      );
       await t.q(`select partnership_submit_report($1)`, [pid]);
 
       // 업체: 사유 없는 수정 요청 불가 → 수정 요청
       await t.as(BREW_OWNER);
-      expect(await t.fails(`select partnership_review_report('${pid}', false, null)`)).toMatch(/FEEDBACK_REQUIRED/);
-      await t.q(`select partnership_review_report($1, false, '단체 사진을 추가해 주세요')`, [pid]);
+      expect(
+        await t.fails(
+          `select partnership_review_report('${pid}', false, null)`,
+        ),
+      ).toMatch(/FEEDBACK_REQUIRED/);
+      await t.q(
+        `select partnership_review_report($1, false, '단체 사진을 추가해 주세요')`,
+        [pid],
+      );
 
       // 동아리: 수정 후 재제출
       await t.as(DICE_OWNER);
-      await t.q(`select partnership_save_report($1, '금요 정기모임 3회 진행, 단체 사진 추가했습니다.', 1200, null)`, [pid]);
+      await t.q(
+        `select partnership_save_report($1, '금요 정기모임 3회 진행, 단체 사진 추가했습니다.', 1200, null)`,
+        [pid],
+      );
       await t.q(`select partnership_submit_report($1)`, [pid]);
 
       // 업체 승인 → completed
       await t.as(BREW_OWNER);
-      await t.q(`select partnership_review_report($1, true, '감사합니다')`, [pid]);
+      await t.q(`select partnership_review_report($1, true, '감사합니다')`, [
+        pid,
+      ]);
       await t.su();
       const done = await t.one<{ status: string; completed_at: string | null }>(
         `select status, completed_at from partnerships where id = $1`,
@@ -215,33 +296,56 @@ describe.skipIf(!hasDb)("제휴: 제안부터 완료까지", () => {
         [pid],
       );
       expect(history.map((h) => h.to_status)).toEqual([
-        "proposed", "negotiating", "confirmed", "in_progress",
-        "report_submitted", "revision_requested", "report_submitted", "completed",
+        "proposed",
+        "negotiating",
+        "confirmed",
+        "in_progress",
+        "report_submitted",
+        "revision_requested",
+        "report_submitted",
+        "completed",
       ]);
 
       // 완료 후에는 어떤 전이도 불가
       await t.as(DICE_OWNER);
-      expect(await t.fails(`select partnership_cancel('${pid}')`)).toMatch(/INVALID_TRANSITION/);
+      expect(await t.fails(`select partnership_cancel('${pid}')`)).toMatch(
+        /INVALID_TRANSITION/,
+      );
     }));
 
   it("거절은 제안받은 측만, 철회는 양측 모두", () =>
     tx(async (t) => {
       const pid = await propose(t);
       await t.as(DICE_OWNER);
-      expect(await t.fails(`select partnership_decline('${pid}')`)).toMatch(/USE_CANCEL/);
+      expect(await t.fails(`select partnership_decline('${pid}')`)).toMatch(
+        /USE_CANCEL/,
+      );
       await t.as(BREW_OWNER);
       await t.q(`select partnership_decline($1, '해당 기간 대관 불가')`, [pid]);
       await t.su();
-      expect((await t.one<{ status: string }>(`select status from partnerships where id = $1`, [pid])).status).toBe("declined");
+      expect(
+        (
+          await t.one<{ status: string }>(
+            `select status from partnerships where id = $1`,
+            [pid],
+          )
+        ).status,
+      ).toBe("declined");
     }));
 
   it("확정 전 상태에서 진행(in_progress)으로 건너뛸 수 없다", () =>
     tx(async (t) => {
       await t.as(DEMO_ACCOUNTS.clubStaff.id);
       // 데모 데이터의 '협의 중' 제휴는 페어웨이 소관이 아니므로 권한부터 막힌다
-      expect(await t.fails(`select partnership_start('${PARTNERSHIP.futsalOncourt}')`)).toMatch(/FORBIDDEN/);
+      expect(
+        await t.fails(
+          `select partnership_start('${PARTNERSHIP.futsalOncourt}')`,
+        ),
+      ).toMatch(/FORBIDDEN/);
       const pid = await propose(t);
       await t.as(DICE_OWNER);
-      expect(await t.fails(`select partnership_start('${pid}')`)).toMatch(/INVALID_TRANSITION/);
+      expect(await t.fails(`select partnership_start('${pid}')`)).toMatch(
+        /INVALID_TRANSITION/,
+      );
     }));
 });
