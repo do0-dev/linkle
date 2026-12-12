@@ -384,6 +384,33 @@ function Manage({ s, ses }: { s: DemoState; ses: DSession }) {
           )}
         </div>
         {error && <p className="mt-2 text-label text-danger-600">{error}</p>}
+        {ses.status !== "ended" && ses.status !== "cancelled" && (
+          <label className="mt-4 flex items-start gap-3 rounded-md bg-gray-50 px-3 py-3">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-5 accent-brand-600"
+              checked={ses.allowShake !== false}
+              onChange={(e) => {
+                const allow = e.target.checked;
+                act((st) => E.setAllowShake(st, ses.id, allow));
+                toast(
+                  allow
+                    ? "흔들어서 Bump를 허용했어요"
+                    : "이 활동은 QR로만 Bump 해요",
+                );
+              }}
+            />
+            <span>
+              <span className="block text-label font-semibold text-gray-900">
+                흔들어서 Bump 허용
+              </span>
+              <span className="block text-caption text-gray-500">
+                부원이 QR 없이 폰을 흔들고 위치만 확인해 인증해요. 협찬
+                리포트처럼 증빙이 중요한 활동이면 꺼서 QR로만 받으세요.
+              </span>
+            </span>
+          </label>
+        )}
       </section>
 
       {open && ses.lat !== null && <QrPanel ses={ses} />}
@@ -395,7 +422,7 @@ function Manage({ s, ses }: { s: DemoState; ses: DSession }) {
 
       <Section
         title={`참여 인증 ${checkins.length}${ses.expected ? ` / ${ses.expected}` : ""}명`}
-        description={`자동 ${checkins.filter((c) => c.method === "qr_gps").length} · 수동 ${checkins.filter((c) => c.method === "manual").length}`}
+        description={`QR ${checkins.filter((c) => c.method === "qr_gps").length} · 흔들기 ${checkins.filter((c) => c.method === "shake_gps").length} · 수동 ${checkins.filter((c) => c.method === "manual").length}`}
         flush
       >
         {checkins.length === 0 ? (
@@ -414,7 +441,7 @@ function Manage({ s, ses }: { s: DemoState; ses: DSession }) {
                   {formatTime(c.at)} ·{" "}
                   {c.method === "manual"
                     ? "수동 승인"
-                    : `QR+위치${c.distanceM != null ? ` ${formatDistance(c.distanceM)}` : ""}`}
+                    : `${c.method === "shake_gps" ? "흔들기" : "QR"}+위치${c.distanceM != null ? ` ${formatDistance(c.distanceM)}` : ""}`}
                 </span>
               </li>
             ))}

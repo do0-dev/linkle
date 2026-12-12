@@ -86,7 +86,7 @@ test.describe("체험 모드 · 제휴", () => {
     await switchRole(page, /^스윙랩 스크린골프/);
     await page.goto("/partnerships/da000000-0000-4000-8000-000000000001/report");
     await expect(page.getByText("1,500 (직접 입력)")).toBeVisible();
-    await expect(page.getByText(/자동\(QR\+위치\) \d+건/)).toBeVisible();
+    await expect(page.getByText(/자동\(위치 확인\) \d+건/)).toBeVisible();
     await page.getByRole("button", { name: "승인 · 제휴 완료" }).click();
     await expect(page.getByText("제휴 완료").first()).toBeVisible();
   });
@@ -106,6 +106,54 @@ test.describe("체험 모드 · Bump", () => {
     await page.goto("/bump");
     await expect(page.getByText("진행 중인 활동은 모두 Bump 했어요")).toBeVisible();
     await expect(page.getByRole("heading", { name: "최근 Bump 기록" })).toBeVisible();
+  });
+
+  test("흔들어서 Bump: Bump 홈에서 폰을 흔들면 위치 확인 후 인증", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^이지훈/);
+    await page.goto("/bump");
+    // 센서가 있는 기기처럼 평소 움직임 값을 한 번 보낸다
+    await expect(page.getByRole("button", { name: "Bump 하기" })).toBeVisible();
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        new DeviceMotionEvent("devicemotion", {
+          acceleration: { x: 0.1, y: 0.1, z: 0 },
+          accelerationIncludingGravity: { x: 0.1, y: 0.1, z: 9.8 },
+          interval: 16,
+        }),
+      ),
+    );
+    await expect(page.getByText("폰을 흔들어도 Bump 돼요")).toBeVisible();
+    // 실제 기기 대신 가속도 센서 이벤트를 흉내 낸다 (0.3초 간격 강한 흔들림 3번)
+    await page.evaluate(async () => {
+      for (let i = 0; i < 3; i++) {
+        window.dispatchEvent(
+          new DeviceMotionEvent("devicemotion", {
+            acceleration: { x: i % 2 ? -16 : 16, y: 2, z: 1 },
+            accelerationIncludingGravity: { x: 16, y: 2, z: 10.8 },
+            interval: 16,
+          }),
+        );
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    });
+    await expect(page).toHaveURL(/via=shake/);
+    await expect(page.getByText("Bump!", { exact: true })).toBeVisible();
+    await expect(page.getByText(/흔들기 · /)).toBeVisible();
+  });
+
+  test("흔들기 대신 버튼으로도 인증할 수 있고, 운영진이 끄면 QR만 남는다", async ({ page }) => {
+    await page.goto("/");
+    await switchRole(page, /^페어웨이/);
+    await page.goto("/bump/sessions/f1000000-0000-4000-8000-0000000000aa");
+    await page.getByRole("checkbox", { name: /흔들어서 Bump 허용/ }).uncheck();
+    await expect(page.getByRole("status").getByText("이 활동은 QR로만 Bump 해요")).toBeVisible();
+    await switchRole(page, /^이지훈/);
+    await page.goto("/bump");
+    await expect(page.getByText("폰을 흔들어도 Bump 돼요")).toHaveCount(0);
+    await page.getByRole("button", { name: "Bump 하기" }).click();
+    await expect(page.getByRole("button", { name: "흔들어서 Bump 하기" })).toHaveCount(0);
+    await expect(page.getByText(/QR 인증만 허용했어요/)).toBeVisible();
   });
 
   test("운영진: 현재 위치로 세션 열기 → 15초 QR 표시 → 부원이 링크로 인증", async ({ page }) => {

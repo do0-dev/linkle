@@ -1,6 +1,12 @@
 "use client";
 
-import { CircleCheck, Clock, MapPinCheck, Plus } from "lucide-react";
+import {
+  motionSupport,
+  requestMotionPermission,
+  useMotionSeen,
+  useShake,
+} from "@/components/bump/use-shake";
+import { CircleCheck, Clock, MapPinCheck, Plus, Vibrate } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +21,7 @@ import { formatDate, formatTime } from "@/lib/utils";
 import { SwitchRoleButton } from "./partnership-detail";
 import { useNow } from "./use-now";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BumpGlyph } from "@/components/brand/bump-glyph";
 import { LeagueMini } from "@/components/bump/league";
 import { OrgAvatar, PersonAvatar } from "@/components/shared/org-avatar";
@@ -85,6 +91,20 @@ function MemberBump({ s }: { s: DemoState }) {
     else if (available.length > 1) setPick(true);
   };
 
+  // 흔들어서 Bump: 이 화면에서 폰을 흔들면 열려 있는 활동으로 바로 인증을 시작한다
+  const shakeable = available.filter((x) => x.allowShake !== false);
+  const [support] = useState(() => motionSupport());
+  const [granted, setGranted] = useState(false);
+  // 센서 값이 들어오는 기기(대부분의 Android)는 바로 듣고, 값이 없으면(iOS 권한 전) 켜기 버튼을 보여준다
+  const listening = shakeable.length > 0 && support !== "unsupported";
+  const seen = useMotionSeen(listening);
+  const active = seen || granted;
+  useShake(listening, () => {
+    if (shakeable.length === 1)
+      router.push(`/bump/check/${shakeable[0].id}?via=shake`);
+    else setPick(true);
+  });
+
   return (
     <div className="flex flex-col gap-2 pb-4">
       <section className="bg-white px-5 pb-6 pt-5">
@@ -145,6 +165,25 @@ function MemberBump({ s }: { s: DemoState }) {
               <span className="text-body font-bold">Bump</span>
             </span>
           </button>
+          {shakeable.length > 0 &&
+            (active || support === "needs-permission") && (
+              <p className="mt-3 flex items-center gap-1.5 text-caption font-semibold text-brand-700">
+                <Vibrate className="size-3.5" aria-hidden />
+                {active ? (
+                  "폰을 흔들어도 Bump 돼요"
+                ) : (
+                  <button
+                    type="button"
+                    className="underline underline-offset-2"
+                    onClick={async () =>
+                      setGranted(await requestMotionPermission())
+                    }
+                  >
+                    흔들어서 Bump 켜기
+                  </button>
+                )}
+              </p>
+            )}
           <p className="mt-4 text-center text-label text-gray-600">
             {available.length > 0 ? (
               <>
@@ -264,7 +303,11 @@ function MemberBump({ s }: { s: DemoState }) {
                     </span>
                     <span className="block truncate text-caption text-gray-500">
                       {club?.name} · {formatDate(c.at)} {formatTime(c.at)} ·{" "}
-                      {c.method === "manual" ? "운영진 승인" : "QR+위치"}
+                      {c.method === "manual"
+                        ? "운영진 승인"
+                        : c.method === "shake_gps"
+                          ? "흔들기+위치"
+                          : "QR+위치"}
                     </span>
                   </span>
                   <span className="text-label font-bold tabular text-brand-700">
@@ -284,7 +327,8 @@ function MemberBump({ s }: { s: DemoState }) {
       )}
 
       <p className="px-5 pt-1 text-caption text-gray-400">
-        Bump는 활동 현장에서 15초마다 바뀌는 QR과 기기 위치로 참여를 확인해요.{" "}
+        Bump는 활동 현장에서 QR을 찍거나 폰을 흔든 뒤, 기기 위치로 참여를
+        확인해요.{" "}
         <Link href="/about/bump" className="underline underline-offset-2">
           인증 방식
         </Link>

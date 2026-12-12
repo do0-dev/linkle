@@ -1,4 +1,4 @@
-import { EyeOff, MapPin, QrCode, ShieldAlert } from "lucide-react";
+import { EyeOff, MapPin, QrCode, ShieldAlert, Vibrate } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 
 export const metadata = { title: "Bump 인증 방식" };
@@ -10,9 +10,14 @@ const ITEMS = [
     body: "운영진 화면의 QR은 15초마다 새로 만들어지고 서명이 들어 있어요. 사진을 찍어 단톡방에 공유해도 금방 만료돼요.",
   },
   {
+    icon: Vibrate,
+    title: "흔들어서 Bump",
+    body: "현장에서 폰을 두세 번 흔들어도 Bump 할 수 있어요. 이때는 QR 없이 위치만 확인하기 때문에 QR보다 증거가 하나 적어요. 리포트에는 QR 인증과 흔들기 인증이 나뉘어 표시되고, 운영진은 증빙이 중요한 활동에서 흔들기를 끌 수 있어요.",
+  },
+  {
     icon: MapPin,
     title: "활동 장소 반경 안인지 확인",
-    body: "QR을 찍은 뒤 기기 위치를 한 번 측정해 활동 장소 반경 안인지 판정해요. 위치 정확도가 낮으면 다시 측정하고, 실내라 판정이 애매하면 운영진에게 수동 승인을 요청할 수 있어요.",
+    body: "QR을 찍거나 폰을 흔든 뒤 기기 위치를 한 번 측정해 활동 장소 반경 안인지 판정해요. 위치 정확도가 낮으면 다시 측정하고, 실내라 판정이 애매하면 운영진에게 수동 승인을 요청할 수 있어요.",
   },
   {
     icon: EyeOff,
@@ -32,7 +37,7 @@ export default function BumpAboutPage() {
       <AppHeader title="Bump 인증 방식" backHref="/about" />
       <section className="bg-white px-5 py-6">
         <h2 className="text-heading font-bold text-navy-900">
-          현장 QR + 위치, 두 단계로 확인해요
+          QR이나 흔들기, 그리고 위치로 확인해요
         </h2>
         <p className="mt-2 text-label text-gray-600">
           협찬받은 활동에 부원이 실제로 모였는지를 업체가 확인할 수 있도록, 활동

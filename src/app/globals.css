@@ -293,3 +293,29 @@
 input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
 }
+
+/* 흔들기 안내 아이콘 */
+@keyframes shake-wiggle {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30%,
+  50% {
+    transform: rotate(-12deg);
+  }
+  20%,
+  40% {
+    transform: rotate(12deg);
+  }
+}
+.shake-wiggle {
+  animation: shake-wiggle 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake-wiggle {
+    animation: none;
+  }
+}

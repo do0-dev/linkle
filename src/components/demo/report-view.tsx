@@ -151,7 +151,11 @@ export function DemoReportView({ id }: { id: string }) {
           sub={`인증 ${stats.checkinCount}건`}
         />
       </div>
-      <MethodBar auto={stats.autoCount} manual={stats.manualCount} />
+      <MethodBar
+        auto={stats.autoCount}
+        manual={stats.manualCount}
+        shake={stats.shakeCount}
+      />
       {stats.perSession.length > 0 && (
         <SessionBars
           rows={stats.perSession.map(({ session, count }) => ({
@@ -363,15 +367,23 @@ function Stat({
   );
 }
 
-/** 인증 방식 비율 (자동 QR+위치 / 운영진 수동 승인) */
-function MethodBar({ auto, manual }: { auto: number; manual: number }) {
+/** 인증 방식 비율 (자동: QR 또는 흔들기 + 위치 / 운영진 수동 승인) */
+function MethodBar({
+  auto,
+  manual,
+  shake,
+}: {
+  auto: number;
+  manual: number;
+  shake: number;
+}) {
   const total = auto + manual;
   const autoPct = total === 0 ? 0 : Math.round((auto / total) * 100);
   return (
     <div className="mt-3">
       <div className="flex justify-between text-caption text-gray-600">
         <span>
-          자동(QR+위치) <b className="text-gray-900 tabular">{auto}건</b>
+          자동(위치 확인) <b className="text-gray-900 tabular">{auto}건</b>
         </span>
         <span>
           운영진 수동 승인 <b className="text-gray-900 tabular">{manual}건</b>
@@ -395,6 +407,12 @@ function MethodBar({ auto, manual }: { auto: number; manual: number }) {
           </>
         )}
       </div>
+      {auto > 0 && (
+        <p className="mt-1.5 text-caption text-gray-500">
+          자동 인증 중 QR {auto - shake}건 · 흔들기 {shake}건 (흔들기는 QR 없이
+          위치만 확인)
+        </p>
+      )}
     </div>
   );
 }

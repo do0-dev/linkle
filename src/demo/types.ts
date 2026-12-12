@@ -109,6 +109,8 @@ export type DSession = {
   anchorOnFirstCheckin: boolean;
   /** 다른 기기의 운영진 QR로 알게 된 세션 */
   external: boolean;
+  /** 흔들어서 Bump(QR 없이 위치만 확인) 허용 여부. 없으면 허용 */
+  allowShake?: boolean;
 };
 
 export type DCheckin = {
@@ -116,7 +118,8 @@ export type DCheckin = {
   sessionId: string;
   clubId: string;
   userId: string;
-  method: "qr_gps" | "manual";
+  /** qr_gps: QR+위치, shake_gps: 흔들기+위치(QR 없음), manual: 운영진 수동 승인 */
+  method: "qr_gps" | "shake_gps" | "manual";
   distanceM: number | null;
   accuracyM: number | null;
   at: string;

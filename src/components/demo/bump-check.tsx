@@ -11,7 +11,9 @@ import {
   Loader2,
   MapPin,
   QrCode,
+  Smartphone,
   TriangleAlert,
+  Vibrate,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -35,12 +37,19 @@ import { cn, formatTime } from "@/lib/utils";
 import { SwitchRoleButton } from "./partnership-detail";
 import { QrScanner } from "./qr-scanner";
 import { measurePosition } from "./use-geolocation";
+import {
+  motionSupport,
+  requestMotionPermission,
+  useMotionSeen,
+  useShake,
+} from "@/components/bump/use-shake";
 
 const CLAIM_MS = 90000;
 
 type Phase =
   | { k: "intro" }
   | { k: "scan" }
+  | { k: "shake"; sensor: "ok" | "denied" | "none" }
   | { k: "locating" }
   | {
       k: "result";
@@ -62,15 +71,19 @@ type Phase =
 export function BumpCheckFlow({
   sessionId,
   preVerifiedAt,
+  shaken,
 }: {
   sessionId: string;
   preVerifiedAt?: number;
+  /** Bump 홈에서 이미 흔들어서 들어온 경우 */
+  shaken?: boolean;
 }) {
   const { state, run } = useDemo();
   const [phase, setPhase] = useState<Phase>(
     preVerifiedAt ? { k: "locating" } : { k: "intro" },
   );
   const claimAt = useRef<number | null>(preVerifiedAt ?? null);
+  const method = useRef<"qr_gps" | "shake_gps">("qr_gps");
   const [manualOpen, setManualOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [manualMsg, setManualMsg] = useState<string | null>(null);
@@ -93,7 +106,7 @@ export function BumpCheckFlow({
     let after: DemoState | null = null;
     run((s) => {
       before = s;
-      const r = E.checkin(s, sessionId, pos);
+      const r = E.checkin(s, sessionId, pos, new Date(), method.current);
       outcome = r.outcome;
       after = r.state;
       return r.state;
@@ -117,7 +130,7 @@ export function BumpCheckFlow({
         pointsAfter: a?.points ?? 0,
         gapToNext: a?.gapToNext ?? null,
         friendIds: [...new Set(bumpedWith(after, ses.id).map((c) => c.userId))],
-        detail: `${o.anchored ? "체험 세션: 이 위치를 활동 장소로 정했어요" : o.distanceM != null ? `활동 장소에서 약 ${formatDistance(o.distanceM)}` : ""}${pos.accuracyM ? ` · 측정 정확도 ±${Math.round(pos.accuracyM)}m` : ""} · 이 기기 안에서 판정했어요`,
+        detail: `${method.current === "shake_gps" ? "흔들기 · " : ""}${o.anchored ? "체험 세션: 이 위치를 활동 장소로 정했어요" : o.distanceM != null ? `활동 장소에서 약 ${formatDistance(o.distanceM)}` : ""}${pos.accuracyM ? ` · 측정 정확도 ±${Math.round(pos.accuracyM)}m` : ""} · 이 기기 안에서 판정했어요`,
       };
     }
     setPhase({
@@ -130,14 +143,40 @@ export function BumpCheckFlow({
     });
   };
 
-  // QR 링크로 들어온 경우: 바로 위치 측정
+  // QR 링크로 들어왔거나 Bump 홈에서 흔들어서 들어온 경우: 바로 위치 측정
   useEffect(() => {
-    if (preVerifiedAt && state && !started.current) {
+    if ((preVerifiedAt || shaken) && state && !started.current) {
       started.current = true;
-      void locate();
+      const target = state.sessions.find((x) => x.id === sessionId);
+      const viaShake = Boolean(shaken && !preVerifiedAt);
+      if (!viaShake || target?.allowShake !== false) {
+        if (viaShake) {
+          method.current = "shake_gps";
+          claimAt.current = Date.now();
+        }
+        queueMicrotask(() => void locate());
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 최초 1회
-  }, [preVerifiedAt, state]);
+  }, [preVerifiedAt, shaken, state]);
+
+  const onShake = () => {
+    method.current = "shake_gps";
+    claimAt.current = Date.now();
+    void locate();
+  };
+  // 권한 응답과 상관없이 센서 값이 들어오면 흔들기를 쓸 수 있는 기기로 본다
+  const motionSeen = useMotionSeen(phase.k === "shake");
+  const sensor =
+    phase.k === "shake" ? (motionSeen ? "ok" : phase.sensor) : "none";
+  useShake(phase.k === "shake" && sensor !== "none", onShake);
+  const startShake = async () => {
+    const support = motionSupport();
+    if (support === "unsupported")
+      return setPhase({ k: "shake", sensor: "none" });
+    const ok = await requestMotionPermission();
+    setPhase({ k: "shake", sensor: ok ? "ok" : "denied" });
+  };
 
   if (!state) return <ListSkeleton rows={4} />;
   if (!ses) {
@@ -171,6 +210,7 @@ export function BumpCheckFlow({
     );
   }
 
+  const shakeAllowed = ses.allowShake !== false;
   const already = state.checkins.find(
     (c) => c.sessionId === ses.id && c.userId === MEMBER_ID,
   );
@@ -182,10 +222,12 @@ export function BumpCheckFlow({
     if (!v.ok) return setPhase({ k: "result", code: v.code });
     if (v.session.id !== ses.id)
       return setPhase({ k: "result", code: "invalid_token" });
+    method.current = "qr_gps";
     claimAt.current = Date.now();
     void locate();
   };
   const simulateQr = () => {
+    method.current = "qr_gps";
     claimAt.current = Date.now();
     void locate();
   };
@@ -207,7 +249,7 @@ export function BumpCheckFlow({
             {formatTime(already.at)} ·{" "}
             {already.method === "manual"
               ? "운영진 수동 승인"
-              : `QR+위치 인증${already.distanceM != null ? ` · 활동 장소에서 ${formatDistance(already.distanceM)}` : ""}`}
+              : `${already.method === "shake_gps" ? "흔들기+위치" : "QR+위치"} 인증${already.distanceM != null ? ` · 활동 장소에서 ${formatDistance(already.distanceM)}` : ""}`}
           </p>
           <Button asChild variant="secondary" className="mt-5">
             <Link href="/bump">내 Bump 기록 보기</Link>
@@ -219,27 +261,45 @@ export function BumpCheckFlow({
 
           {phase.k === "intro" && (
             <div className="mt-5">
+              {shakeAllowed && (
+                <>
+                  <Button size="lg" block onClick={startShake}>
+                    <Vibrate aria-hidden />
+                    흔들어서 Bump 하기
+                  </Button>
+                  <p className="mt-2 text-center text-caption text-gray-500">
+                    폰을 두세 번 흔들면 현재 위치를 확인해 바로 인증해요
+                  </p>
+                  <div className="my-5 flex items-center gap-3 text-caption text-gray-400">
+                    <span className="h-px flex-1 bg-gray-150" aria-hidden />
+                    또는
+                    <span className="h-px flex-1 bg-gray-150" aria-hidden />
+                  </div>
+                </>
+              )}
               <ul className="flex flex-col gap-2 text-label text-gray-700">
                 <li className="flex gap-2">
                   <QrCode
                     className="mt-0.5 size-4 shrink-0 text-brand-600"
                     aria-hidden
                   />
-                  운영진 화면의 QR을 스캔해요. QR은 15초마다 바뀌어서 사진으로
-                  공유할 수 없어요.
+                  {shakeAllowed
+                    ? "운영진 화면의 QR을 스캔하면 현장에 있다는 증거가 하나 더 남아요. QR은 15초마다 바뀌어요."
+                    : "이 활동은 운영진이 QR 인증만 허용했어요. QR은 15초마다 바뀌어서 사진으로 공유할 수 없어요."}
                 </li>
                 <li className="flex gap-2">
                   <MapPin
                     className="mt-0.5 size-4 shrink-0 text-brand-600"
                     aria-hidden
                   />
-                  이어서 현재 위치를 한 번 확인해요. 좌표는 거리 계산에만 쓰고
-                  저장하지 않아요.
+                  어느 방법이든 현재 위치를 한 번 확인해요. 좌표는 거리 계산에만
+                  쓰고 저장하지 않아요.
                 </li>
               </ul>
               <Button
                 size="lg"
                 block
+                variant={shakeAllowed ? "outline" : "primary"}
                 className="mt-5"
                 onClick={() => setPhase({ k: "scan" })}
               >
@@ -254,6 +314,47 @@ export function BumpCheckFlow({
                   ? "체험 세션: QR 확인을 체험용으로 대신하고 위치 확인하기"
                   : "같은 기기로 체험 중이에요: QR 확인을 체험용으로 대신하기"}
               </button>
+            </div>
+          )}
+
+          {phase.k === "shake" && (
+            <div className="mt-6 flex flex-col items-center text-center">
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-24 items-center justify-center rounded-full bg-brand-50 text-brand-600",
+                  sensor === "ok" && "shake-wiggle",
+                )}
+              >
+                <Smartphone className="size-11" strokeWidth={1.6} />
+              </span>
+              <p className="mt-4 text-title font-bold text-gray-900">
+                {sensor === "ok"
+                  ? "폰을 두세 번 흔들어 주세요"
+                  : sensor === "denied"
+                    ? "동작 감지 권한이 꺼져 있어요"
+                    : "이 기기는 흔들기를 감지할 수 없어요"}
+              </p>
+              <p className="mt-1 text-label text-gray-600">
+                {sensor === "ok"
+                  ? "흔들림을 느끼면 바로 위치를 확인해요"
+                  : "아래 버튼으로 같은 인증을 할 수 있어요"}
+              </p>
+              <Button
+                variant={sensor === "ok" ? "ghost" : "primary"}
+                size="lg"
+                block
+                className="mt-6"
+                onClick={onShake}
+              >
+                {sensor === "ok"
+                  ? "흔들기 어려우면 눌러서 Bump"
+                  : "눌러서 Bump 하기"}
+              </Button>
+              <p className="mt-3 text-caption text-gray-500">
+                흔들기 인증은 QR 없이 위치만 확인해요. 운영진은 활동마다 흔들기
+                인증을 끌 수 있어요.
+              </p>
             </div>
           )}
 
@@ -423,12 +524,17 @@ function Steps({ phase }: { phase: Phase }) {
   const idx =
     phase.k === "intro"
       ? 0
-      : phase.k === "scan" || phase.k === "camera_error"
+      : phase.k === "scan" || phase.k === "camera_error" || phase.k === "shake"
         ? 1
         : phase.k === "locating" || phase.k === "geo_error"
           ? 2
           : 3;
-  const steps = ["시작", "QR 확인", "위치 확인", "결과"];
+  const steps = [
+    "시작",
+    phase.k === "shake" ? "흔들기" : "QR·흔들기",
+    "위치 확인",
+    "결과",
+  ];
   return (
     <ol className="flex items-center gap-2 text-caption" aria-label="인증 단계">
       {steps.map((s, i) => (

@@ -125,7 +125,7 @@ export function createInitialState(now: Date = new Date()): DemoState {
     sessionId: String(c.session_id),
     clubId: String(c.club_id),
     userId: String(c.user_id),
-    method: c.method as "qr_gps" | "manual",
+    method: c.method as "qr_gps" | "shake_gps" | "manual",
     distanceM: num(c.distance_m),
     accuracyM: num(c.accuracy_m),
     at: String(c.server_received_at),

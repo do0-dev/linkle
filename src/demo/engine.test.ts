@@ -150,6 +150,19 @@ describe("체험 모드 엔진 · 가입과 Bump", () => {
     expect(E.partnershipStats(ok.state, PARTNERSHIP.fairwaySwinglab).autoCount).toBeGreaterThan(0);
   });
 
+  it("흔들어서 Bump: 위치 판정은 같고 방식은 shake_gps, 운영진이 끄면 막힌다", () => {
+    const pos = { lat: 37.5864, lng: 127.0291, accuracyM: 20, measuredAt: Date.now() };
+    const r = E.checkin(asMember(), DEMO_TRY_SESSION_ID, pos, new Date(), "shake_gps");
+    expect(r.outcome.status).toBe("success");
+    expect(r.state.checkins.at(-1)?.method).toBe("shake_gps");
+
+    let s = E.setRole(createInitialState(), club(CLUB.fairway));
+    expect(() => E.setAllowShake(E.setRole(s, club(CLUB.futsal)), DEMO_TRY_SESSION_ID, false)).toThrow("FORBIDDEN");
+    s = E.setRole(E.setAllowShake(s, DEMO_TRY_SESSION_ID, false), { kind: "member" });
+    expect(E.checkin(s, DEMO_TRY_SESSION_ID, pos, new Date(), "shake_gps").outcome.status).toBe("shake_not_allowed");
+    expect(E.checkin(s, DEMO_TRY_SESSION_ID, pos, new Date(), "qr_gps").outcome.status).toBe("success");
+  });
+
   it("수동 승인: 요청 → 운영진 승인 → manual 로 기록", () => {
     let s = E.requestManual(asMember(), DEMO_TRY_SESSION_ID, "지하라 GPS가 안 잡혀요");
     const req = s.manualRequests[0];
