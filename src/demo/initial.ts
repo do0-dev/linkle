@@ -6,7 +6,7 @@ import {
 } from "@/lib/demo/fixtures";
 import type { PartnershipStatus, PartySide } from "@/lib/domain/partnership";
 import type { PartnershipType } from "@/lib/domain/labels";
-import { resolvedFixture } from "./directory";
+import { MEMBER_ID, resolvedFixture } from "./directory";
 import type { DemoState, DHistory, DSession } from "./types";
 
 const num = (v: unknown) => (v == null ? null : Number(v));
@@ -251,6 +251,7 @@ export function createInitialState(now: Date = new Date()): DemoState {
       isDemo: true,
     })),
     favorites: {},
+    ...seedReactions(rows("posts"), memberships, checkins),
     notifications: [
       {
         id: "n1",
@@ -282,4 +283,80 @@ export function createInitialState(now: Date = new Date()): DemoState {
     ],
     seq: 1,
   };
+}
+
+// -----------------------------------------------------------------------------
+// 예시 게시물 반응: 그 동아리 부원(가상)이 누른 좋아요와 남긴 댓글.
+// 숫자를 따로 지어내지 않고, 실제 부원 명단에서 결정적으로 골라 만든다.
+
+const ACTIVITY_COMMENTS = [
+  "오늘 진짜 재밌었어요!",
+  "수고 많으셨어요",
+  "다음 일정도 꼭 갈게요",
+  "분위기 너무 좋았어요",
+  "처음 갔는데 다들 반겨 주셔서 좋았어요",
+  "다음엔 친구도 데려갈게요",
+  "준비해 주신 운영진 감사해요",
+];
+const NOTICE_COMMENTS = ["확인했어요!", "공지 감사해요", "기대할게요"];
+
+function hash(s: string) {
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+function seedReactions(
+  posts: Record<string, unknown>[],
+  memberships: {
+    clubId: string;
+    userId: string;
+    status: string;
+    role: string;
+  }[],
+  checkins: { clubId: string; at: string }[],
+): Pick<DemoState, "likes" | "comments"> {
+  const kst = (iso: string) =>
+    new Date(new Date(iso).getTime() + 9 * 3600000).toISOString().slice(0, 10);
+  const likes: DemoState["likes"] = {};
+  const comments: DemoState["comments"] = [];
+  for (const p of posts) {
+    const id = String(p.id);
+    const clubId = String(p.club_id);
+    const at = String(p.created_at);
+    const members = memberships
+      .filter(
+        (m) =>
+          m.clubId === clubId && m.status === "approved" && m.role !== "owner",
+      )
+      .map((m) => m.userId)
+      .filter((u) => u !== MEMBER_ID);
+    const h = hash(id);
+    const ratio = 0.25 + (h % 40) / 100; // 25~64%
+    const start = h % Math.max(1, members.length);
+    const n = Math.round(members.length * ratio);
+    likes[id] = Array.from(
+      { length: n },
+      (_, i) => `u:${members[(start + i) % members.length]}`,
+    );
+    const activity = checkins.some(
+      (c) => c.clubId === clubId && kst(c.at) === kst(at),
+    );
+    const pool = activity ? ACTIVITY_COMMENTS : NOTICE_COMMENTS;
+    const count = activity ? 1 + ((h >> 5) % 3) : (h >> 5) % 2; // 활동 1~3개, 공지 0~1개
+    for (let i = 0; i < count && members.length > 0; i++) {
+      const author = members[(start + 3 + i * 5) % members.length];
+      comments.push({
+        id: `seed-c-${id.slice(-4)}-${i}`,
+        postId: id,
+        authorId: author,
+        authorKey: `u:${author}`,
+        body: pool[(h + i * 3) % pool.length],
+        createdAt: new Date(
+          new Date(at).getTime() + (i + 1) * 47 * 60000,
+        ).toISOString(),
+      });
+    }
+  }
+  return { likes, comments };
 }

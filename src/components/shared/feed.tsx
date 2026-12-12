@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CLUB_CATEGORY_LABEL } from "@/lib/domain/labels";
@@ -9,7 +10,17 @@ import { DemoBadge } from "./list-items";
 import { FillPhoto, PhotoCredit } from "./photo";
 
 /** 홈 피드: 가로로 넘기는 사진 카드 */
-export function FeedCarousel({ posts }: { posts: PublicPost[] }) {
+export function FeedCarousel({
+  posts,
+  renderMeta,
+  renderFooter,
+}: {
+  posts: PublicPost[];
+  /** 본문 위 한 줄 (예: 이날 Bump 수) */
+  renderMeta?: (post: PublicPost) => ReactNode;
+  /** 카드 아래 (예: 좋아요·댓글·공유) */
+  renderFooter?: (post: PublicPost) => ReactNode;
+}) {
   return (
     <ul
       className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1"
@@ -17,7 +28,11 @@ export function FeedCarousel({ posts }: { posts: PublicPost[] }) {
     >
       {posts.map((p) => (
         <li key={p.id} className="w-[78%] max-w-[300px] shrink-0 snap-start">
-          <FeedCard post={p} />
+          <FeedCard
+            post={p}
+            meta={renderMeta?.(p)}
+            footer={renderFooter?.(p)}
+          />
         </li>
       ))}
     </ul>
@@ -27,9 +42,13 @@ export function FeedCarousel({ posts }: { posts: PublicPost[] }) {
 export function FeedCard({
   post,
   showClub = true,
+  meta,
+  footer,
 }: {
   post: PublicPost;
   showClub?: boolean;
+  meta?: ReactNode;
+  footer?: ReactNode;
 }) {
   const photo = post.image ? null : postPhoto(post.id);
   return (
@@ -75,6 +94,7 @@ export function FeedCard({
             {post.isDemo && <DemoBadge />}
           </Link>
         )}
+        {meta && <div className="mb-1.5">{meta}</div>}
         <p className="line-clamp-3 text-label text-gray-800">{post.body}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           {!showClub && (
@@ -84,6 +104,9 @@ export function FeedCard({
           )}
           {photo && <PhotoCredit photo={photo} className="ml-auto" />}
         </div>
+        {footer && (
+          <div className="mt-1 border-t border-gray-100 pt-1.5">{footer}</div>
+        )}
       </div>
     </article>
   );

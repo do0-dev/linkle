@@ -1,6 +1,7 @@
 "use client";
 
 import { FeedCarousel } from "@/components/shared/feed";
+import { PostActions, PostBumpBadge } from "./post-actions";
 import { clubById, MEMBER_ID } from "@/demo/directory";
 import { useDemo } from "@/demo/store";
 import type { ClubCategory } from "@/lib/domain/labels";
@@ -40,5 +41,12 @@ export function DemoFeed({ posts }: { posts: PublicPost[] }) {
     )
     .slice(0, 10);
   // 정렬 후 다시 그려 가로 스크롤 위치를 처음으로
-  return <FeedCarousel key={`${state.role.kind}-${ids.join()}`} posts={list} />;
+  return (
+    <FeedCarousel
+      key={`${state.role.kind}-${ids.join()}`}
+      posts={list}
+      renderMeta={(p) => <PostBumpBadge postId={p.id} />}
+      renderFooter={(p) => <PostActions postId={p.id} compact />}
+    />
+  );
 }

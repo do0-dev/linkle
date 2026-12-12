@@ -8,7 +8,7 @@ import { createInitialState } from "./initial";
 import type { DemoState } from "./types";
 
 // v3: 게시물·관심 저장이 상태에 들어가며 형식이 바뀜 (이전 체험 데이터는 새로 시작)
-const KEY = "linkle-demo-v3";
+const KEY = "linkle-demo-v4";
 let current: DemoState | null = null;
 const listeners = new Set<() => void>();
 
@@ -17,7 +17,12 @@ function load(): DemoState {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed && parsed.v === 2 && Array.isArray(parsed.posts))
+      if (
+        parsed &&
+        parsed.v === 2 &&
+        Array.isArray(parsed.posts) &&
+        Array.isArray(parsed.comments)
+      )
         return parsed;
     }
   } catch {

@@ -364,3 +364,70 @@ describe("게시물·관심 저장", () => {
     expect(E.isFavorite(s, "clubs", CLUB.band)).toBe(false);
   });
 });
+
+describe("게시물 반응과 이날 Bump", () => {
+  it("좋아요는 계정마다 한 번, 다시 누르면 취소", () => {
+    let s = asMember();
+    const id = s.posts[0].id;
+    const base = (s.likes[id] ?? []).length;
+    s = E.toggleLike(s, id);
+    expect(E.isLiked(s, id)).toBe(true);
+    expect(s.likes[id].length).toBe(base + 1);
+    // 다른 역할(운영진)은 따로 센다
+    const staff = E.toggleLike(E.setRole(s, club(CLUB.fairway)), id);
+    expect(staff.likes[id].length).toBe(base + 2);
+    s = E.toggleLike(s, id);
+    expect(E.isLiked(s, id)).toBe(false);
+    expect(s.likes[id].length).toBe(base);
+  });
+
+  it("댓글: 빈 내용·300자 초과는 막고, 자기 댓글이나 그 동아리 운영진만 지운다", () => {
+    let s = asMember();
+    const post = s.posts.find((p) => p.clubId === CLUB.fairway)!;
+    expect(() => E.addComment(s, post.id, "   ")).toThrow("COMMENT_EMPTY");
+    expect(() => E.addComment(s, post.id, "가".repeat(301))).toThrow(
+      "COMMENT_TOO_LONG",
+    );
+    s = E.addComment(s, post.id, "다음엔 저도 갈게요");
+    const mine = s.comments.at(-1)!;
+    expect(mine.authorId).toBe(MEMBER_ID);
+    // 다른 동아리 운영진은 못 지운다
+    expect(() =>
+      E.deleteComment(E.setRole(s, club(CLUB.futsal)), mine.id),
+    ).toThrow("FORBIDDEN");
+    // 그 동아리 운영진은 지울 수 있다
+    const byStaff = E.deleteComment(E.setRole(s, club(CLUB.fairway)), mine.id);
+    expect(byStaff.comments.some((c) => c.id === mine.id)).toBe(false);
+    // 본인도 지울 수 있다
+    expect(
+      E.deleteComment(s, mine.id).comments.some((c) => c.id === mine.id),
+    ).toBe(false);
+  });
+
+  it("이날 Bump 수는 그날 그 동아리의 인증 기록에서만 센다", () => {
+    const s = createInitialState();
+    for (const p of s.posts) {
+      const day = (iso: string) =>
+        new Date(new Date(iso).getTime() + 9 * 3600000)
+          .toISOString()
+          .slice(0, 10);
+      const expected = s.checkins.filter(
+        (c) => c.clubId === p.clubId && day(c.at) === day(p.createdAt),
+      ).length;
+      expect(E.bumpsOnPostDay(s, p.id)).toBe(expected);
+    }
+    // 활동 게시물은 대부분 그날 기록이 있다
+    expect(
+      s.posts.filter((p) => E.bumpsOnPostDay(s, p.id) > 0).length,
+    ).toBeGreaterThanOrEqual(25);
+  });
+
+  it("게시물을 지우면 댓글·좋아요도 함께 지운다", () => {
+    let s = createInitialState(); // 페어웨이 운영진
+    const post = s.posts.find((p) => p.clubId === CLUB.fairway)!;
+    s = E.addComment(E.toggleLike(s, post.id), post.id, "공지 확인했어요");
+    s = E.deletePost(s, post.id);
+    expect(s.comments.some((c) => c.postId === post.id)).toBe(false);
+    expect(s.likes[post.id]).toBeUndefined();
+  });
+});

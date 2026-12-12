@@ -202,7 +202,9 @@ test.describe("체험 모드 · Bump", () => {
     await page.goto("/bump/check/f1000000-0000-4000-8000-0000000000aa");
     await expect(page.getByText("흔들어서 Bump!")).toBeVisible();
     await page.getByRole("button", { name: "흔들어서 Bump 시작" }).click();
-    await expect(page.getByText(/지금 흔들어요!|가운데를 눌러 Bump!/)).toBeVisible();
+    await expect(
+      page.getByText(/지금 흔들어요!|가운데를 눌러 Bump!/),
+    ).toBeVisible();
     const shake = (x: number) =>
       page.evaluate(
         (ax) =>
@@ -480,5 +482,60 @@ test.describe("Phase 4 · 데이터·검색·피드백", () => {
     ).toBeVisible();
     await page.getByRole("button", { name: /동아리 \d+곳 더 보기/ }).click();
     await expect(page.getByRole("button", { name: /한솥/ })).toBeVisible();
+  });
+});
+
+test.describe("피드 반응·이날 Bump", () => {
+  test("동아리 게시물: 이날 Bump, 좋아요, 댓글, 공유", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: async (data: ShareData) => {
+          (window as unknown as { __shared?: ShareData }).__shared = data;
+        },
+      });
+    });
+    await page.goto("/clubs/anam-second-serve");
+    const post = page
+      .locator("article")
+      .filter({ hasText: "오늘 아침 랠리반" });
+    await expect(post.getByText(/이날 Bump \d+번/)).toBeVisible();
+
+    const like = post.getByRole("button", { name: /^좋아요/ });
+    const before = Number((await like.innerText()).trim());
+    await like.click();
+    await expect(
+      post.getByRole("button", { name: /^좋아요 취소/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(post.getByRole("button", { name: /^좋아요 취소/ })).toHaveText(
+      String(before + 1),
+    );
+
+    await post.getByRole("button", { name: /^댓글/ }).click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByLabel("댓글 입력").fill("다음 랠리 때 저도 갈게요");
+    await sheet.getByRole("button", { name: "댓글 올리기" }).click();
+    await expect(sheet.getByText("다음 랠리 때 저도 갈게요")).toBeVisible();
+    await sheet.getByRole("button", { name: "댓글 삭제" }).last().click();
+    await expect(sheet.getByText("다음 랠리 때 저도 갈게요")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    await post.getByRole("button", { name: "공유" }).click();
+    const shared = await page.evaluate(
+      () => (window as unknown as { __shared?: ShareData }).__shared,
+    );
+    expect(shared?.url).toMatch(/\/clubs\/anam-second-serve#post-/);
+  });
+
+  test("홈 피드 카드에도 이날 Bump와 반응 버튼이 보인다", async ({ page }) => {
+    await page.goto("/");
+    const feed = page.getByRole("list", { name: "동아리 소식" });
+    await expect(feed.getByText(/이날 Bump \d+번/).first()).toBeVisible();
+    await expect(
+      feed.getByRole("button", { name: /^좋아요/ }).first(),
+    ).toBeVisible();
+    await expect(
+      feed.getByRole("button", { name: /^댓글/ }).first(),
+    ).toBeVisible();
   });
 });

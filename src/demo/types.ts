@@ -204,7 +204,21 @@ export type DemoState = {
   posts: DPost[];
   /** 관심 저장: 계정(역할 문자열)별 동아리·업체 id */
   favorites: Record<string, { clubs: string[]; businesses: string[] }>;
+  /** 게시물 좋아요: 게시물 id → 누른 사람 키 (체험 계정은 역할 문자열, 예시 부원은 "u:<id>") */
+  likes: Record<string, string[]>;
+  /** 게시물 댓글 */
+  comments: DComment[];
   seq: number;
+};
+
+export type DComment = {
+  id: string;
+  postId: string;
+  authorId: string;
+  /** 쓴 사람 키 (likes 와 같은 규칙). 자기 댓글만 지울 수 있다 */
+  authorKey: string;
+  body: string;
+  createdAt: string;
 };
 
 export type DPost = {

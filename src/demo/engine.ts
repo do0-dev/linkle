@@ -45,6 +45,8 @@ export const DEMO_ERROR_LABEL: Record<string, string> = {
   INVALID_INPUT: "입력값을 확인해 주세요.",
   CANNOT_APPROVE_SELF: "자기 자신의 요청은 승인할 수 없어요.",
   POST_TOO_SHORT: "내용을 5자 이상 적어 주세요.",
+  COMMENT_EMPTY: "댓글 내용을 적어 주세요.",
+  COMMENT_TOO_LONG: "댓글은 300자까지 쓸 수 있어요.",
   POST_TOO_LONG: "1,000자 이하로 적어 주세요.",
   NOT_FOUND: "찾을 수 없어요. 이미 삭제됐을 수 있어요.",
 };
@@ -1074,7 +1076,85 @@ export function deletePost(state: DemoState, postId: string): DemoState {
     throw new DemoError("FORBIDDEN");
   const s = clone(state);
   s.posts = s.posts.filter((x) => x.id !== postId);
+  s.comments = s.comments.filter((c) => c.postId !== postId);
+  delete s.likes[postId];
   return s;
+}
+
+// -----------------------------------------------------------------------------
+// 게시물 반응: 좋아요 · 댓글 (체험 계정 = 역할별 키)
+
+/** 지금 역할의 사람 id (댓글 작성자 표시용) */
+function actorUserId(state: DemoState): string {
+  const r = state.role;
+  if (r.kind === "club") return clubById(r.clubId)?.ownerId ?? MEMBER_ID;
+  if (r.kind === "business")
+    return businessById(r.businessId)?.ownerId ?? MEMBER_ID;
+  return MEMBER_ID;
+}
+
+export function isLiked(state: DemoState, postId: string): boolean {
+  return (state.likes[postId] ?? []).includes(favKey(state));
+}
+
+export function toggleLike(state: DemoState, postId: string): DemoState {
+  if (!state.posts.some((p) => p.id === postId))
+    throw new DemoError("NOT_FOUND");
+  const s = clone(state);
+  const key = favKey(s);
+  const cur = s.likes[postId] ?? [];
+  s.likes[postId] = cur.includes(key)
+    ? cur.filter((k) => k !== key)
+    : [...cur, key];
+  return s;
+}
+
+export function addComment(
+  state: DemoState,
+  postId: string,
+  body: string,
+): DemoState {
+  if (!state.posts.some((p) => p.id === postId))
+    throw new DemoError("NOT_FOUND");
+  const t = body.trim();
+  if (!t) throw new DemoError("COMMENT_EMPTY");
+  if (t.length > 300) throw new DemoError("COMMENT_TOO_LONG");
+  const s = clone(state);
+  s.comments.push({
+    id: uid(),
+    postId,
+    authorId: actorUserId(s),
+    authorKey: favKey(s),
+    body: t,
+    createdAt: now(),
+  });
+  return s;
+}
+
+/** 자기 댓글, 또는 그 게시물 동아리의 운영진만 지울 수 있다 */
+export function deleteComment(state: DemoState, commentId: string): DemoState {
+  const c = state.comments.find((x) => x.id === commentId);
+  if (!c) throw new DemoError("NOT_FOUND");
+  const post = state.posts.find((p) => p.id === c.postId);
+  const staff =
+    state.role.kind === "club" && post?.clubId === state.role.clubId;
+  if (c.authorKey !== favKey(state) && !staff) throw new DemoError("FORBIDDEN");
+  const s = clone(state);
+  s.comments = s.comments.filter((x) => x.id !== commentId);
+  return s;
+}
+
+const kstDay = (iso: string) =>
+  new Date(new Date(iso).getTime() + 9 * 3600000).toISOString().slice(0, 10);
+
+/** 게시물을 올린 날(한국 시간) 그 동아리에서 나온 Bump 수. 기록에서만 계산한다 */
+export function bumpsOnPostDay(state: DemoState, postId: string): number {
+  const p = state.posts.find((x) => x.id === postId);
+  if (!p) return 0;
+  const day = kstDay(p.createdAt);
+  return state.checkins.filter(
+    (c) => c.clubId === p.clubId && kstDay(c.at) === day,
+  ).length;
 }
 
 // -----------------------------------------------------------------------------

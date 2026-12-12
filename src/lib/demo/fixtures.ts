@@ -2152,6 +2152,8 @@ type ExtraSession = {
   hour: string;
   ratio?: number;
   partnershipId?: string;
+  /** 원래 동아리(확장 목록 밖)의 세션이면 직접 지정 */
+  club?: { id: string; owner: string; place: string; members: number };
 };
 const EXTRA_SESSIONS: ExtraSession[] = [
   {
@@ -2304,13 +2306,96 @@ const EXTRA_SESSIONS: ExtraSession[] = [
     hour: "18:00",
     ratio: 0.75,
   },
+  // 원래 동아리들: 게시물을 올린 날의 활동
+  {
+    clubKey: "",
+    title: "정기공연 합주",
+    day: -3,
+    hour: "18:00",
+    ratio: 0.8,
+    club: {
+      id: CLUB.band,
+      owner: uuid("ab", 3),
+      place: "안암 합주실",
+      members: 10,
+    },
+  },
+  {
+    clubKey: "",
+    title: "12월 경복궁 출사",
+    day: -2,
+    hour: "13:00",
+    ratio: 0.7,
+    club: {
+      id: CLUB.photo,
+      owner: uuid("ab", 4),
+      place: "경복궁 흥례문 앞",
+      members: 13,
+    },
+  },
+  {
+    clubKey: "",
+    title: "서울 대학 교류전",
+    day: -4,
+    hour: "15:00",
+    ratio: 0.85,
+    club: {
+      id: CLUB.futsal,
+      owner: uuid("ab", 1),
+      place: "교내 풋살장",
+      members: 19,
+    },
+  },
+  {
+    clubKey: "",
+    title: "겨울 캠프 멘토 모임",
+    day: -1,
+    hour: "17:00",
+    ratio: 0.75,
+    club: {
+      id: CLUB.volunteer,
+      owner: uuid("ab", 7),
+      place: "학생회관 세미나실",
+      members: 12,
+    },
+  },
+  {
+    clubKey: "",
+    title: "정기 세미나",
+    day: -6,
+    hour: "19:00",
+    ratio: 0.8,
+    club: {
+      id: CLUB.invest,
+      owner: uuid("ab", 5),
+      place: "경영관 세미나실",
+      members: 17,
+    },
+  },
+  {
+    clubKey: "",
+    title: "금요 보드게임 모임",
+    day: -8,
+    hour: "19:00",
+    ratio: 0.9,
+    club: {
+      id: CLUB.boardgame,
+      owner: uuid("ab", 6),
+      place: "안암 보드게임 카페",
+      members: 9,
+    },
+  },
 ];
 const extraCheckinPlan: [string, string, number, string, number][] = [];
 EXTRA_SESSIONS.forEach((x, i) => {
-  const ci = EXTRA_CLUBS.findIndex((c) => c.key === x.clubKey);
-  const club = EXTRA_CLUBS[ci];
-  const clubId = EXTRA_CLUB_IDS[x.clubKey];
-  const owner = extraOwner(ci);
+  const ci = x.club
+    ? i % 20
+    : EXTRA_CLUBS.findIndex((c) => c.key === x.clubKey);
+  const club = x.club
+    ? { place: x.club.place, members: x.club.members }
+    : EXTRA_CLUBS[ci];
+  const clubId = x.club ? x.club.id : EXTRA_CLUB_IDS[x.clubKey];
+  const owner = x.club ? x.club.owner : extraOwner(ci);
   const eventId = uuid("e1", 6 + i);
   const sessionId = uuid("f1", 6 + i);
   const past = x.day < 0;
@@ -2428,7 +2513,7 @@ const posts: Row[] = [
     club_id: CLUB.running,
     author_id: uuid("ab", 2),
     event_id: EVENT.running1,
-    body: "영하의 날씨에도 15명이 나왔습니다. 다음 주부터는 6시 40분 출발로 바뀌어요.",
+    body: "영하의 날씨에도 14명이 나왔습니다. 다음 주부터는 6시 40분 출발로 바뀌어요.",
     visibility: "public",
     is_demo: true,
     created_at: rel(-7, "08:00"),
@@ -2468,7 +2553,7 @@ const posts: Row[] = [
     club_id: CLUB.volunteer,
     author_id: uuid("ab", 7),
     event_id: null,
-    body: "겨울방학 학습 캠프 멘토 18명이 모였어요. 1월 둘째 주부터 성북구 지역아동센터 세 곳에서 진행합니다.",
+    body: "겨울방학 학습 캠프 멘토 모임에 9명이 모였어요. 1월 둘째 주부터 성북구 지역아동센터 세 곳에서 진행합니다.",
     visibility: "public",
     is_demo: true,
     created_at: rel(-1, "20:00"),

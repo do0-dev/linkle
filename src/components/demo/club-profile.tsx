@@ -28,6 +28,7 @@ import { postPhoto } from "@/lib/demo/media";
 import { PARTNERSHIP_TYPE_LABEL } from "@/lib/domain/labels";
 import { cn, formatDate, formatTime, relativeTime } from "@/lib/utils";
 import { shrinkImage } from "./report-editor";
+import { PostActions, PostBumpBadge } from "./post-actions";
 import { useNow } from "./use-now";
 
 type ClubInfo = {
@@ -294,7 +295,7 @@ function PostItem({ post, canEdit }: { post: DPost; canEdit: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const photo = post.image ? null : postPhoto(post.id);
   return (
-    <article className="px-5 py-4">
+    <article id={`post-${post.id}`} className="scroll-mt-28 px-5 py-4">
       <div className="flex items-center gap-2.5">
         <PersonAvatar
           name={personName(post.authorId)}
@@ -389,9 +390,12 @@ function PostItem({ post, canEdit }: { post: DPost; canEdit: boolean }) {
           </div>
         </form>
       ) : (
-        <p className="mt-2 whitespace-pre-line text-body text-gray-800">
-          {post.body}
-        </p>
+        <>
+          <PostBumpBadge postId={post.id} className="mt-2" />
+          <p className="mt-2 whitespace-pre-line text-body text-gray-800">
+            {post.body}
+          </p>
+        </>
       )}
       {(photo || post.image) && (
         <div className="relative mt-3 aspect-[4/3] overflow-hidden rounded-lg bg-gray-100">
@@ -411,6 +415,9 @@ function PostItem({ post, canEdit }: { post: DPost; canEdit: boolean }) {
       {photo && (
         <PhotoCredit photo={photo} className="mt-1.5 block text-right" />
       )}
+      <div className="mt-1">
+        <PostActions postId={post.id} />
+      </div>
     </article>
   );
 }
